@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Conversion Practice Suite</title>
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --background: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        h1 { text-align: center; color: var(--primary); margin-top: 0; }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .tab-btn {
+            flex: 1;
+            padding: 0.75rem;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .form-group { margin-bottom: 1.25rem; }
+        label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button.action-btn {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-primary { background: var(--primary); }
+        .btn-success { background: var(--secondary); }
+        .btn-warning { background: var(--warning); margin-top: 0.5rem;}
+        
+        /* Game & Feedback Panels */
+        .game-panel, .feedback-panel { background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-top: 1.5rem; }
+        .stats-bar { display: flex; justify-content: space-between; margin-bottom: 1rem; font-weight: bold; font-size: 1.1rem;}
+        .penalty-text { color: var(--danger); font-size: 0.85rem; display: none; text-align: center; margin-top: 0.25rem; }
+        .feedback { margin-top: 0.5rem; font-weight: bold; font-size: 1.2rem; }
+        .explanation { font-size: 0.95rem; color: #475569; margin-top: 0.5rem; line-height: 1.4; }
+        
+        /* Formula Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center; align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 2rem; border-radius: 8px; max-width: 450px; width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2); position: relative;
+        }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; }
+        .formula-box { background: #e2e8f0; padding: 0.4rem 0.6rem; border-radius: 4px; font-family: monospace; font-size: 1rem; display: inline-block; margin-top: 0.25rem;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌡️ Temperature Mastery Suite</h1>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('practice')">Practice Mode</button>
+        <button class="tab-btn" onclick="switchTab('game')">🏆 Game Challenge</button>
+    </div>
+
+    <div id="practiceMode">
+        <p class="explanation" style="margin-bottom: 1rem;">Set up your own conversion test. Input a value, select your target directions, and try to solve it!</p>
+        
+        <div class="grid-2" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div class="form-group">
+                <label>Test Value:</label>
+                <input type="number" id="pInput" value="100">
+            </div>
+            <div class="form-group">
+                <label>From:</label>
+                <select id="pFrom">
+                    <option value="C" selected>°C</option>
+                    <option value="F">°F</option>
+                    <option value="K">K</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>To:</label>
+                <select id="pTo">
+                    <option value="C">°C</option>
+                    <option value="F" selected>°F</option>
+                    <option value="K">K</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="pUserAnswer">Your Answer (Round to 1 decimal place):</label>
+            <input type="number" id="pUserAnswer" placeholder="Enter your calculated value" step="0.1">
+        </div>
+
+        <button class="action-btn btn-primary" onclick="submitPracticeAnswer()">Check Answer</button>
+
+        <div id="practiceFeedbackPanel" class="feedback-panel" style="display: none;">
+            <div id="pFeedbackStatus" class="feedback"></div>
+            <div id="pFeedbackDetails" class="explanation"></div>
+        </div>
+    </div>
+
+    <div id="gameMode" style="display: none;">
+        <div id="gameStartPanel" style="text-align: center; padding: 2rem 0;">
+            <p>Ready to test your skills? Answer 10 randomized temperature conversion problems covering all directions.</p>
+            <p><strong>Rules:</strong> +10 points per correct response. Viewing the formula toolkit slashes your final score by 50%!</p>
+            <button class="action-btn btn-success" onclick="startGame()">Start Game Challenge</button>
+        </div>
+
+        <div id="gameActivePanel" style="display: none;" class="game-panel">
+            <div class="stats-bar">
+                <span id="qTracker">Question 1 of 10</span>
+                <span id="scoreTracker">Score: 0</span>
+            </div>
+            
+            <div class="form-group" style="text-align: center; margin: 1.5rem 0;">
+                <div style="font-size: 1.3rem; margin-bottom: 0.5rem;">Convert the following target:</div>
+                <div id="questionDisplay" style="font-size: 2rem; font-weight: bold; color: var(--primary);">72 °F &rarr; ? K</div>
+            </div>
+
+            <div class="form-group">
+                <label for="gameAnswer">Your Answer (Round to 1 decimal place):</label>
+                <input type="number" id="gameAnswer" placeholder="e.g., 22.5" step="0.1">
+                <button class="action-btn btn-primary" style="margin-top: 1rem;" onclick="submitAnswer()">Submit Answer</button>
+            </div>
+            
+            <div id="gameFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <button class="action-btn btn-warning" onclick="openFormulaModal()">ℹ️ View Universal Formulas</button>
+    <div id="penaltyWarning" class="penalty-text">⚠️ Warning: Viewing formulas during a game triggers a 50% final score reduction!</div>
+</div>
+
+<div id="formulaModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeFormulaModal()">&times;</span>
+        <h3 style="color: var(--warning); margin-top: 0;">📐 Temperature Conversion Reference</h3>
+        <hr style="border: 0; border-top: 1px solid #cbd5e1; margin-bottom: 1rem;">
+        
+        <div style="max-height: 350px; overflow-y: auto; padding-right: 5px;">
+            <label>Celsius to Fahrenheit:</label><br><div class="formula-box">°F = (°C &times; 9/5) + 32</div><br><br>
+            <label>Fahrenheit to Celsius:</label><br><div class="formula-box">°C = (°F - 32) &times; 5/9</div><br><br>
+            <label>Celsius to Kelvin:</label><br><div class="formula-box">K = °C + 273.15</div><br><br>
+            <label>Kelvin to Celsius:</label><br><div class="formula-box">°C = K - 273.15</div><br><br>
+            <label>Fahrenheit to Kelvin:</label><br><div class="formula-box">K = (°F - 32) &times; 5/9 + 273.15</div><br><br>
+            <label>Kelvin to Fahrenheit:</label><br><div class="formula-box">°F = (K - 273.15) &times; 9/5 + 32</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mathematical Core Constants & Formula Maps
+const formulasText = {
+    'C_F': '°F = (°C &times; 9/5) + 32',
+    'F_C': '°C = (°F - 32) &times; 5/9',
+    'C_K': 'K = °C + 273.15',
+    'K_C': '°C = K - 273.15',
+    'F_K': 'K = (°F - 32) &times; 5/9 + 273.15',
+    'K_F': '°F = (K - 273.15) &times; 9/5 + 32'
+};
+
+function convertValue(value, from, to) {
+    let celsius;
+    if (from === 'C') celsius = value;
+    else if (from === 'F') celsius = (value - 32) * 5 / 9;
+    else if (from === 'K') celsius = value - 273.15;
+
+    if (to === 'C') return celsius;
+    else if (to === 'F') return (celsius * 9 / 5) + 32;
+    else if (to === 'K') return celsius + 273.15;
+}
+
+// NEW PRACTICE EVALUATION STEP HANDLER
+function submitPracticeAnswer() {
+    const val = parseFloat(document.getElementById('pInput').value);
+    const from = document.getElementById('pFrom').value;
+    const to = document.getElementById('pTo').value;
+    const playerAns = parseFloat(document.getElementById('pUserAnswer').value);
+
+    if (isNaN(val) || isNaN(playerAns)) {
+        alert("Please ensure both your test value input and calculated answer fields are complete numbers.");
+        return;
+    }
+
+    const feedbackPanel = document.getElementById('practiceFeedbackPanel');
+    const statusEl = document.getElementById('pFeedbackStatus');
+    const detailsEl = document.getElementById('pFeedbackDetails');
+
+    feedbackPanel.style.display = 'block';
+
+    if (from === to) {
+        statusEl.style.color = "var(--warning)";
+        statusEl.textContent = "Same Scales Selected!";
+        detailsEl.innerHTML = `Converting to the same scale requires no math! <br><div class="formula-box">${val} = ${val}</div>`;
+        return;
+    }
+
+    const exactValue = convertValue(val, from, to);
+    const isCorrect = Math.abs(playerAns - exactValue.toFixed(1)) <= 0.2 || Math.abs(playerAns - exactValue) <= 0.2;
+    const key = `${from}_${to}`;
+    const targetSymbol = to === 'K' ? 'K' : '°' + to;
+    const sourceSymbol = from === 'K' ? 'K' : '°' + from;
+
+    if (isCorrect) {
+        statusEl.style.color = "var(--secondary)";
+        statusEl.textContent = "✅ Correct!";
+    } else {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = `❌ Incorrect`;
+    }
+
+    detailsEl.innerHTML = `
+        <strong>Target Value:</strong> ${val}${sourceSymbol} &rarr; <strong>${exactValue.toFixed(1)}${targetSymbol}</strong> (Exact: ${exactValue.toFixed(3)})<br>
+        <strong>Formula Used for this Direction:</strong><br>
+        <div class="formula-box">${formulasText[key]}</div>
+    `;
+}
+
+// Global Game States
+let gameActive = false;
+let currentQuestionIndex = 0;
+let baseScore = 0;
+let formulaPenaltyTriggered = false;
+let currentQuestionObj = {};
+
+function switchTab(mode) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    if (mode === 'practice') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('practiceMode').style.display = 'block';
+        document.getElementById('gameMode').style.display = 'none';
+        document.getElementById('penaltyWarning').style.display = 'none';
+    } else {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('practiceMode').style.display = 'none';
+        document.getElementById('gameMode').style.display = 'block';
+        if (gameActive) document.getElementById('penaltyWarning').style.display = 'block';
+    }
+}
+
+function generateQuestion() {
+    const scales = ['C', 'F', 'K'];
+    const from = scales[Math.floor(Math.random() * 3)];
+    let to;
+    do { to = scales[Math.floor(Math.random() * 3)]; } while (from === to);
+
+    let startVal = 0;
+    if (from === 'C') startVal = Math.floor(Math.random() * 100);
+    else if (from === 'F') startVal = Math.floor(Math.random() * 150) + 32;
+    else if (from === 'K') startVal = Math.floor(Math.random() * 150) + 200;
+
+    const correctAnswer = convertValue(startVal, from, to);
+    return { from, to, startVal, correctAnswer };
+}
+
+function startGame() {
+    gameActive = true;
+    currentQuestionIndex = 1;
+    baseScore = 0;
+    formulaPenaltyTriggered = false;
+    
+    document.getElementById('gameStartPanel').style.display = 'none';
+    document.getElementById('gameActivePanel').style.display = 'block';
+    if (document.getElementById('gameMode').style.display !== 'none') {
+        document.getElementById('penaltyWarning').style.display = 'block';
+    }
+    
+    setupNextQuestion();
+}
+
+function setupNextQuestion() {
+    document.getElementById('gameAnswer').value = '';
+    document.getElementById('gameFeedback').textContent = '';
+    document.getElementById('qTracker').textContent = `Question ${currentQuestionIndex} of 10`;
+    document.getElementById('scoreTracker').textContent = `Score: ${getLiveScore()}`;
+
+    currentQuestionObj = generateQuestion();
+    document.getElementById('questionDisplay').innerHTML = `${currentQuestionObj.startVal}${currentQuestionObj.from === 'K' ? ' K' : '°' + currentQuestionObj.from} &rarr; ? ${currentQuestionObj.to === 'K' ? 'K' : '°' + currentQuestionObj.to}`;
+}
+
+function submitAnswer() {
+    const playerAns = parseFloat(document.getElementById('gameAnswer').value);
+    
+    if (isNaN(playerAns)) {
+        alert("Please enter a numeric response target value.");
+        return;
+    }
+
+    const exactValue = currentQuestionObj.correctAnswer;
+    const isCorrect = Math.abs(playerAns - exactValue.toFixed(1)) <= 0.2 || Math.abs(playerAns - exactValue) <= 0.2;
+
+    const feedbackEl = document.getElementById('gameFeedback');
+    if (isCorrect) {
+        baseScore += 10;
+        feedbackEl.style.color = "var(--secondary)";
+        feedbackEl.textContent = "✅ Correct! +10 Points.";
+    } else {
+        feedbackEl.style.color = "var(--danger)";
+        feedbackEl.textContent = `❌ Incorrect. Target was ${exactValue.toFixed(1)}${currentQuestionObj.to === 'K' ? ' K' : '°' + currentQuestionObj.to}`;
+    }
+
+    document.getElementById('scoreTracker').textContent = `Score: ${getLiveScore()}`;
+
+    setTimeout(() => {
+        if (currentQuestionIndex < 10) {
+            currentQuestionIndex++;
+            setupNextQuestion();
+        } else {
+            endGame();
+        }
+    }, 1800);
+}
+
+function getLiveScore() {
+    return formulaPenaltyTriggered ? Math.floor(baseScore * 0.5) : baseScore;
+}
+
+function endGame() {
+    gameActive = false;
+    document.getElementById('penaltyWarning').style.display = 'none';
+    document.getElementById('gameActivePanel').style.display = 'none';
+    
+    const finalScore = getLiveScore();
+    let scoreSummaryHTML = `<h3>Challenge Completed!</h3><p style="font-size:1.5rem; font-weight:bold;">Final Computed Score: ${finalScore} / 100</p>`;
+    
+    if (formulaPenaltyTriggered && baseScore > 0) {
+        scoreSummaryHTML += `<p style="color:var(--danger); font-size:0.9rem;">⚠️ A 50% structural deduction was applied because the formula reference chart was accessed during dynamic live play.</p>`;
+    }
+    
+    scoreSummaryHTML += `<button class="action-btn btn-success" onclick="startGame()">Try Again</button>`;
+    document.getElementById('gameStartPanel').innerHTML = scoreSummaryHTML;
+    document.getElementById('gameStartPanel').style.display = 'block';
+}
+
+function openFormulaModal() {
+    document.getElementById('formulaModal').style.display = 'flex';
+    if (gameActive) {
+        formulaPenaltyTriggered = true;
+        document.getElementById('scoreTracker').textContent = `Score: ${getLiveScore()} (Penalty Applied)`;
+    }
+}
+
+function closeFormulaModal() {
+    document.getElementById('formulaModal').style.display = 'none';
+}
+</script>
+
+</body>
+</html>

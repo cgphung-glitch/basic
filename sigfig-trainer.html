@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Significant Figures Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --paper:#141a24;
+    --paper-raised:#182130;
+    --grid-line:rgba(148,163,184,0.07);
+    --border:#2a3441;
+    --border-soft:#232c39;
+    --text:#e6edf3;
+    --text-muted:#8b98a8;
+    --text-faint:#4b5768;
+    --amber:#f0a83c;
+    --amber-dim:#8a642a;
+    --teal:#3ecfb2;
+    --teal-dim:#1f6f5f;
+    --success:#5fbf77;
+    --danger:#ef6461;
+    --danger-dim:#7a3634;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --serif:'Fraunces',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:22px 22px;
+    color:var(--text);
+    font-family:var(--mono);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px 14px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .shell{width:100%;max-width:720px;display:flex;flex-direction:column;gap:16px;}
+
+  /* ---------- Header ---------- */
+  header{display:flex;flex-direction:column;gap:2px;padding:4px 2px 8px;border-bottom:1px solid var(--border-soft);}
+  header .eyebrow{font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal);font-weight:600;}
+  header h1{font-family:var(--serif);font-weight:700;font-size:1.85rem;letter-spacing:-0.01em;color:var(--text);}
+  header p{font-size:0.82rem;color:var(--text-muted);margin-top:2px;}
+
+  /* ---------- Stamp / tally bar (signature element) ---------- */
+  .stampbar{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:0;
+    border:1px dashed var(--border);
+    border-radius:4px;
+    background:var(--paper);
+    overflow:hidden;
+  }
+  .stamp{
+    padding:10px 8px;
+    text-align:center;
+    border-right:1px dashed var(--border);
+    position:relative;
+  }
+  .stamp:last-child{border-right:none;}
+  .stamp .num{font-family:var(--mono);font-weight:700;font-size:1.25rem;line-height:1;color:var(--text);}
+  .stamp .lbl{font-size:0.62rem;letter-spacing:0.09em;text-transform:uppercase;color:var(--text-muted);margin-top:5px;}
+  .stamp.streak .num{color:var(--amber);}
+  .stamp.score .num{color:var(--teal);}
+  .stamp.high .num{color:var(--success);}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+  }
+
+  /* ---------- Mode select ---------- */
+  .mode-grid{display:flex;flex-direction:column;gap:10px;}
+  .mode-card{
+    background:var(--paper);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s, transform .1s;
+    text-align:left;
+  }
+  .mode-card:hover{border-color:var(--teal-dim);background:var(--paper-raised);}
+  .mode-card:active{transform:scale(0.99);}
+  .mode-card .m-left{display:flex;align-items:center;gap:12px;}
+  .mode-card .m-idx{
+    font-family:var(--serif);font-weight:600;font-size:1.4rem;color:var(--amber);
+    width:38px;text-align:center;flex-shrink:0;
+  }
+  .mode-card .m-name{font-weight:600;font-size:0.98rem;color:var(--text);}
+  .mode-card .m-desc{font-size:0.76rem;color:var(--text-muted);margin-top:2px;}
+  .mode-card .m-best{font-size:0.7rem;color:var(--text-faint);font-family:var(--mono);white-space:nowrap;}
+
+  .rules-link{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:none;border:1px solid var(--border);color:var(--text-muted);
+    padding:11px;border-radius:8px;font-family:var(--mono);font-size:0.8rem;cursor:pointer;
+    width:100%;
+  }
+  .rules-link:hover{border-color:var(--amber-dim);color:var(--amber);}
+
+  /* ---------- Count select ---------- */
+  .count-row{display:flex;gap:10px;}
+  .count-btn{
+    flex:1;background:var(--paper-raised);border:1px solid var(--border);color:var(--text);
+    padding:16px 8px;border-radius:8px;font-family:var(--mono);font-weight:700;font-size:1.1rem;
+    cursor:pointer;transition:all .15s;
+  }
+  .count-btn:hover{border-color:var(--teal);color:var(--teal);}
+  .count-btn small{display:block;font-weight:400;font-size:0.65rem;color:var(--text-muted);margin-top:3px;}
+
+  .back-link{background:none;border:none;color:var(--text-muted);font-family:var(--mono);font-size:0.78rem;cursor:pointer;text-align:left;padding:4px 0;width:fit-content;}
+  .back-link:hover{color:var(--teal);}
+
+  /* ---------- Practice screen ---------- */
+  .progress-row{display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--text-muted);}
+  .progress-track{height:5px;background:var(--border-soft);border-radius:3px;overflow:hidden;margin:6px 0 2px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:3px;transition:width .25s;}
+
+  .problem-label{font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:10px;}
+  .problem-text{font-family:var(--serif);font-size:1.35rem;line-height:1.5;color:var(--text);word-break:break-word;}
+  .problem-sub{font-size:0.78rem;color:var(--text-muted);margin-top:10px;}
+  .sig-note{
+    display:inline-block;margin-top:10px;font-size:0.72rem;color:var(--amber);
+    border:1px dashed var(--amber-dim);border-radius:6px;padding:6px 10px;
+  }
+
+  .answer-zone{margin-top:16px;display:flex;flex-direction:column;gap:10px;}
+  .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .keypad button{
+    background:var(--paper-raised);border:1px solid var(--border);color:var(--text);
+    padding:14px 4px;border-radius:8px;font-family:var(--mono);font-weight:700;font-size:1.05rem;cursor:pointer;
+  }
+  .keypad button.selected{border-color:var(--teal);color:var(--teal);background:rgba(62,207,178,0.08);}
+  .keypad button:hover{border-color:var(--teal-dim);}
+
+  .input-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .ans-input{
+    flex:1;min-width:120px;background:var(--paper-raised);border:1px solid var(--border);color:var(--text);
+    padding:12px 14px;border-radius:8px;font-family:var(--mono);font-size:1.05rem;outline:none;
+  }
+  .ans-input:focus{border-color:var(--teal);}
+  .sci-wrap{display:flex;align-items:center;gap:6px;}
+  .sci-wrap input{width:80px;}
+  .sci-wrap .times10{font-family:var(--mono);color:var(--text-muted);font-size:0.95rem;}
+  .toggle-sci{
+    background:none;border:1px solid var(--border);color:var(--text-muted);
+    padding:8px 10px;border-radius:8px;font-family:var(--mono);font-size:0.72rem;cursor:pointer;white-space:nowrap;
+  }
+  .toggle-sci.active{border-color:var(--amber);color:var(--amber);}
+
+  .btn-row{display:flex;gap:10px;margin-top:14px;}
+  .btn{
+    flex:1;padding:13px;border:none;border-radius:8px;font-weight:600;font-size:0.9rem;
+    font-family:var(--mono);cursor:pointer;transition:filter .15s;
+  }
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-primary{background:var(--teal);color:#04241d;}
+  .btn-primary:hover:not(:disabled){filter:brightness(1.1);}
+  .btn-ghost{background:none;border:1px solid var(--border);color:var(--text-muted);}
+  .btn-ghost:hover{border-color:var(--danger);color:var(--danger);}
+
+  .feedback{margin-top:14px;padding:14px;border-radius:8px;font-size:0.85rem;line-height:1.55;}
+  .feedback.correct{background:rgba(95,191,119,0.09);border:1px solid rgba(95,191,119,0.35);}
+  .feedback.incorrect{background:rgba(239,100,97,0.09);border:1px solid rgba(239,100,97,0.35);}
+  .feedback .verdict{font-weight:700;font-size:0.95rem;margin-bottom:4px;}
+  .feedback.correct .verdict{color:var(--success);}
+  .feedback.incorrect .verdict{color:var(--danger);}
+  .feedback .expl{color:var(--text-muted);}
+  .feedback .expl b, .feedback .expl code{color:var(--text);}
+  .feedback code{font-family:var(--mono);background:var(--paper-raised);padding:1px 5px;border-radius:4px;}
+
+  /* ---------- Summary screen ---------- */
+  .summary-hero{text-align:center;padding:14px 0 6px;}
+  .summary-hero .big{font-family:var(--serif);font-weight:700;font-size:2.6rem;color:var(--teal);}
+  .summary-hero .cap{font-size:0.78rem;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;margin-top:4px;}
+  .new-high{display:inline-block;margin-top:10px;color:var(--amber);border:1px dashed var(--amber-dim);border-radius:6px;padding:6px 12px;font-size:0.75rem;}
+  .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .summary-grid .cell{background:var(--paper-raised);border:1px solid var(--border-soft);border-radius:8px;padding:10px;text-align:center;}
+  .summary-grid .cell .v{font-weight:700;font-size:1.1rem;}
+  .summary-grid .cell .l{font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px;}
+
+  /* ---------- Modal (rules) ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(2,6,15,0.75);display:none;
+    align-items:flex-start;justify-content:center;padding:24px 14px;z-index:50;overflow-y:auto;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--paper);border:1px solid var(--border);border-radius:12px;
+    max-width:640px;width:100%;padding:22px;margin-top:20px;
+  }
+  .modal h2{font-family:var(--serif);font-size:1.3rem;margin-bottom:4px;color:var(--amber);}
+  .modal .close-x{float:right;background:none;border:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer;line-height:1;}
+  .rule-block{margin-top:14px;}
+  .rule-block h3{font-size:0.85rem;color:var(--teal);margin-bottom:6px;}
+  .rule-block ul{padding-left:18px;font-size:0.82rem;color:var(--text-muted);line-height:1.65;}
+  .rule-block ul li b{color:var(--text);}
+  .rule-block .ex{font-family:var(--mono);color:var(--text);background:var(--paper-raised);padding:1px 6px;border-radius:4px;}
+
+  footer{text-align:center;font-size:0.68rem;color:var(--text-faint);padding-top:6px;}
+
+  @media (max-width:420px){
+    header h1{font-size:1.5rem;}
+    .stamp .num{font-size:1.05rem;}
+    .problem-text{font-size:1.15rem;}
+    .summary-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="eyebrow">General Chemistry &middot; Measurement &amp; Uncertainty</div>
+    <h1>Significant Figures Trainer</h1>
+    <p>Counting &middot; Addition/Subtraction &middot; Multiplication/Division &middot; Logarithms &middot; Combinations</p>
+  </header>
+
+  <div class="stampbar">
+    <div class="stamp score"><div class="num" id="stamp-score">0/0</div><div class="lbl">Score</div></div>
+    <div class="stamp streak"><div class="num" id="stamp-streak">0</div><div class="lbl">Streak</div></div>
+    <div class="stamp"><div class="num" id="stamp-last">—</div><div class="lbl">Last</div></div>
+    <div class="stamp high"><div class="num" id="stamp-high">—</div><div class="lbl">High</div></div>
+  </div>
+
+  <!-- ============ SCREEN: MODE SELECT ============ -->
+  <div id="screen-modes">
+    <div class="mode-grid" id="mode-grid"></div>
+    <button class="rules-link" id="btn-rules" style="margin-top:12px;">&#9679; Show significant figure rules</button>
+  </div>
+
+  <!-- ============ SCREEN: COUNT SELECT ============ -->
+  <div id="screen-count" class="card" style="display:none;">
+    <button class="back-link" id="back-to-modes">&larr; Choose a different mode</button>
+    <div class="problem-label" id="count-mode-title" style="margin-top:8px;">Mode</div>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:14px;">How many problems?</div>
+    <div class="count-row">
+      <button class="count-btn" data-count="10">10<small>quick</small></button>
+      <button class="count-btn" data-count="20">20<small>standard</small></button>
+      <button class="count-btn" data-count="30">30<small>full set</small></button>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: PRACTICE ============ -->
+  <div id="screen-practice" style="display:none;">
+    <div class="progress-row">
+      <span id="practice-mode-name">Mode</span>
+      <span id="practice-progress">Problem 1 / 10</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%;"></div></div>
+
+    <div class="card" style="margin-top:12px;">
+      <div class="problem-label" id="problem-label">Question</div>
+      <div class="problem-text" id="problem-text"></div>
+      <div class="problem-sub" id="problem-sub"></div>
+      <div id="sig-note-wrap"></div>
+
+      <div class="answer-zone" id="answer-zone"></div>
+
+      <div id="feedback-wrap"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-end">End practice</button>
+        <button class="btn btn-primary" id="btn-submit">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SCREEN: SUMMARY ============ -->
+  <div id="screen-summary" class="card" style="display:none;">
+    <div class="summary-hero">
+      <div class="big" id="summary-score">0/0</div>
+      <div class="cap" id="summary-mode">Mode &middot; Accuracy</div>
+      <div id="summary-newhigh" style="display:none;" class="new-high">&#9733; New high score</div>
+    </div>
+    <div class="summary-grid">
+      <div class="cell"><div class="v" id="summary-streak">0</div><div class="l">Best streak this run</div></div>
+      <div class="cell"><div class="v" id="summary-high">0/0</div><div class="l">High score (this mode)</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btn-change-mode">Change mode</button>
+      <button class="btn btn-primary" id="btn-again">Practice again</button>
+    </div>
+  </div>
+
+  <footer>Single-file, offline-capable &middot; scores stored locally in this browser</footer>
+</div>
+
+<!-- ============ RULES MODAL ============ -->
+<div class="modal-overlay" id="rules-overlay">
+  <div class="modal">
+    <button class="close-x" id="rules-close">&times;</button>
+    <h2>Significant Figure Rules</h2>
+    <div style="font-size:0.78rem;color:var(--text-muted);">The reference sheet this trainer grades against.</div>
+
+    <div class="rule-block">
+      <h3>1. Counting significant figures</h3>
+      <ul>
+        <li><b>Nonzero digits</b> are always significant. <span class="ex">247</span> &rarr; 3 sig figs.</li>
+        <li><b>Captive zeros</b> (between two nonzero digits) are always significant. <span class="ex">1005</span> &rarr; 4 sig figs.</li>
+        <li><b>Leading zeros</b> (before the first nonzero digit) are never significant. <span class="ex">0.0045</span> &rarr; 2 sig figs.</li>
+        <li><b>Trailing zeros after a decimal point</b> are always significant. <span class="ex">12.30</span> &rarr; 4 sig figs; <span class="ex">45000.</span> &rarr; 5 sig figs (the decimal point makes every zero count).</li>
+        <li><b>Trailing zeros in a whole number with no decimal point shown</b> are ambiguous and, by convention, are <b>not</b> counted. <span class="ex">45000</span> &rarr; 2 sig figs. Write it as <span class="ex">4.5000 &times; 10&#8308;</span> or <span class="ex">45000.</span> to remove the ambiguity.</li>
+        <li>In scientific notation <span class="ex">a &times; 10&#8319;</span>, every digit in the coefficient is significant &mdash; the power of ten never counts.</li>
+        <li>Exact numbers (counted objects, defined conversion factors) have infinite sig figs and never limit precision.</li>
+      </ul>
+    </div>
+
+    <div class="rule-block">
+      <h3>2. Addition &amp; subtraction</h3>
+      <ul>
+        <li>Round the result to the <b>same number of decimal places</b> as the operand with the <b>fewest decimal places</b>.</li>
+        <li><span class="ex">12.11 + 18.0 + 1.013 = 31.123</span> &rarr; report as <span class="ex">31.1</span> (limited by 18.0's one decimal place).</li>
+      </ul>
+    </div>
+
+    <div class="rule-block">
+      <h3>3. Multiplication &amp; division</h3>
+      <ul>
+        <li>Round the result to the <b>same number of significant figures</b> as the operand with the <b>fewest sig figs</b>.</li>
+        <li><span class="ex">4.51 &times; 3.6666 = 16.536966</span> &rarr; report as <span class="ex">16.5</span> (limited by 4.51's 3 sig figs).</li>
+      </ul>
+    </div>
+
+    <div class="rule-block">
+      <h3>4. Logarithms &amp; antilogarithms</h3>
+      <ul>
+        <li>For <span class="ex">log(x)</span> or <span class="ex">ln(x)</span>: the number of digits <b>after the decimal point</b> in the answer equals the number of <b>sig figs</b> in x. The digits before the decimal point (the characteristic) locate the decimal point and are not counted as significant.</li>
+        <li>For antilogs <span class="ex">10&#775;</span> or <span class="ex">e&#775;</span>: the number of <b>sig figs</b> in the answer equals the number of <b>decimal places</b> in the exponent.</li>
+        <li>When combining several log terms, apply each log's own rule first, then combine the rounded logs using the addition/subtraction (decimal-place) rule.</li>
+      </ul>
+    </div>
+
+    <div class="rule-block">
+      <h3>5. Multi-step combinations</h3>
+      <ul>
+        <li>Work inside-out, respecting order of operations. Apply the decimal-place rule at every +/&minus; step and the sig-fig rule at every &times;/&divide; step, rounding at each step before carrying the result into the next.</li>
+        <li>The precision rule of the <b>last operation performed</b> determines how the final answer should be reported.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ======================================================================
+   MATH CORE — precision-tracking arithmetic (validated independently
+   in Node before integration; see design notes)
+   ====================================================================== */
+
+function roundToDecimalPlaces(value, dp){
+  const factor = Math.pow(10, dp);
+  return Math.round((value + Number.EPSILON) * factor) / factor;
+}
+function roundToSigFigs(value, sf){
+  if (value === 0) return 0;
+  const p = Math.floor(Math.log10(Math.abs(value)) + 1e-12);
+  const dp = sf - p - 1;
+  return roundToDecimalPlaces(value, dp);
+}
+function sigFigsFromValueAndDecimalPlaces(value, decimalPlaces){
+  if (value === 0) return decimalPlaces + 1;
+  const p = Math.floor(Math.log10(Math.abs(value)) + 1e-12);
+  return p + decimalPlaces + 1;
+}
+function decimalPlacesFromValueAndSigFigs(value, sigFigs){
+  if (value === 0) return sigFigs - 1;
+  const p = Math.floor(Math.log10(Math.abs(value)) + 1e-12);
+  return sigFigs - p - 1;
+}
+function numNode(value, sigFigs, decimalPlaces){ return {type:'num', value, sigFigs, decimalPlaces}; }
+function opNode(op, left, right){ return {type:'op', op, left, right}; }
+
+function evalNode(node){
+  if (node.type === 'num') return {value:node.value, sigFigs:node.sigFigs, decimalPlaces:node.decimalPlaces, ruleApplied:null};
+  const L = evalNode(node.left), R = evalNode(node.right);
+  let raw;
+  if (node.op === '+') raw = L.value + R.value;
+  else if (node.op === '-') raw = L.value - R.value;
+  else if (node.op === '*') raw = L.value * R.value;
+  else raw = L.value / R.value;
+
+  if (node.op === '+' || node.op === '-'){
+    const dp = Math.min(L.decimalPlaces, R.decimalPlaces);
+    const rounded = roundToDecimalPlaces(raw, dp);
+    const sf = sigFigsFromValueAndDecimalPlaces(rounded, dp);
+    return {value:rounded, decimalPlaces:dp, sigFigs:sf, raw, ruleApplied:'add'};
+  } else {
+    const sf = Math.min(L.sigFigs, R.sigFigs);
+    const rounded = roundToSigFigs(raw, sf);
+    const dp = decimalPlacesFromValueAndSigFigs(rounded, sf);
+    return {value:rounded, sigFigs:sf, decimalPlaces:dp, raw, ruleApplied:'mul'};
+  }
+}
+
+/* Build a random number with an EXACT known sigFigs & decimalPlaces,
+   unambiguous by construction (used for arithmetic-mode operands). */
+function buildCleanNumber(sigFigs, p){
+  const digits = [1 + Math.floor(Math.random()*9)];
+  for (let i=1;i<sigFigs;i++) digits.push(Math.floor(Math.random()*10));
+  const intLen = p + 1;
+  let str;
+  if (intLen >= sigFigs){
+    // Defensive fallback only — callers should use randPForSF so this never
+    // triggers for arithmetic-mode operands (it would create an ambiguous
+    // whole number, e.g. "6800" standing in for just 2 sig figs).
+    str = digits.join('') + '0'.repeat(intLen - sigFigs);
+    const value = parseFloat(str);
+    return {value, str, sigFigs: sigFigs, decimalPlaces:0};
+  }
+  if (intLen > 0){
+    const intPart = digits.slice(0,intLen).join('');
+    const fracPart = digits.slice(intLen).join('');
+    str = fracPart.length ? (intPart+'.'+fracPart) : intPart;
+  } else {
+    const leadingZeros = -intLen;
+    str = '0.' + '0'.repeat(leadingZeros) + digits.join('');
+  }
+  const value = parseFloat(str);
+  const decimalPlaces = sigFigs - p - 1;
+  return {value, str, sigFigs, decimalPlaces};
+}
+function randP(minP,maxP){ return minP + Math.floor(Math.random()*(maxP-minP+1)); }
+function randPForSF(minP,maxP,sigFigs){ return randP(minP, Math.min(maxP, sigFigs-1)); }
+function randSF(minSF,maxSF){ return minSF + Math.floor(Math.random()*(maxSF-minSF+1)); }
+function randInt(min,max){ return min + Math.floor(Math.random()*(max-min+1)); }
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function fmt(value){
+  // trims float artifacts for display of already-rounded numbers
+  return value.toString();
+}
+function fixedStr(value, dp){
+  return value.toFixed(Math.max(0,dp));
+}
+function sciHTML(coef, exp){
+  const sign = exp < 0 ? '&minus;' : '';
+  return coef + ' &times; 10<sup>' + sign + Math.abs(exp) + '</sup>';
+}
+function requiresSciNotation(value, precisionType, precisionCount){
+  if (precisionType !== 'sigFigs') return false;
+  if (Math.abs(value - Math.round(value)) > 1e-9) return false;
+  if (value === 0) return false;
+  const natural = Math.floor(Math.log10(Math.abs(value)) + 1e-12) + 1;
+  return natural !== precisionCount;
+}
+// Express a value to N sig figs as {coef, exp} scientific notation
+function toSci(value, sigFigs){
+  if (value === 0) return {coef:'0', exp:0};
+  const neg = value < 0; value = Math.abs(value);
+  let exp = Math.floor(Math.log10(value) + 1e-12);
+  let coef = value / Math.pow(10, exp);
+  coef = roundToDecimalPlaces(coef, sigFigs-1);
+  if (coef >= 10){ coef/=10; exp+=1; }
+  let coefStr = coef.toFixed(sigFigs-1);
+  return {coef:(neg?'-':'')+coefStr, exp};
+}
+
+/* ======================================================================
+   MODE 1 — COUNTING
+   ====================================================================== */
+function genCountingProblem(){
+  const sigFigs = randSF(2,5);
+  const style = choice(['ambiguousWhole','wholeDecimalPoint','leadingZeroDecimal','trailingZeroDecimal','captiveZero','plainClean','scientific','scientific','ambiguousWhole','trailingZeroDecimal']);
+
+  if (style === 'scientific'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs;i++) digits.push(Math.floor(Math.random()*10));
+    const exp = randInt(-6,6);
+    const coefStr = digits.length>1 ? (digits[0]+'.'+digits.slice(1).join('')) : String(digits[0]);
+    return {
+      display: sciHTML(coefStr, exp),
+      answer: sigFigs,
+      explanation: 'In scientific notation, every digit in the coefficient <code>'+coefStr+'</code> is significant &mdash; the power of ten is never counted. That\u2019s <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  if (style === 'ambiguousWhole'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs;i++) digits.push(Math.floor(Math.random()*10));
+    // avoid a trailing zero right at the significant boundary to keep the trick clean
+    if (digits[digits.length-1]===0 && sigFigs>1) digits[digits.length-1]=1+Math.floor(Math.random()*9);
+    const trailing = randInt(1,3);
+    const display = digits.join('') + '0'.repeat(trailing);
+    return {
+      display,
+      answer: sigFigs,
+      explanation: 'No decimal point is shown, so the '+trailing+' trailing zero'+(trailing>1?'s are':' is')+' ambiguous and, by convention, <b>not</b> significant. Only <code>'+digits.join('')+'</code> counts &rarr; <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  if (style === 'wholeDecimalPoint'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs-1;i++) digits.push(Math.floor(Math.random()*10));
+    digits.push(0); // force a trailing zero that becomes significant thanks to the point
+    const display = digits.join('') + '.';
+    return {
+      display,
+      answer: sigFigs,
+      explanation: 'The explicit decimal point after the trailing zero removes the ambiguity: every digit in <code>'+digits.join('')+'.</code> is significant &rarr; <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  if (style === 'leadingZeroDecimal'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs;i++) digits.push(Math.floor(Math.random()*10));
+    const leading = randInt(1,3);
+    const display = '0.' + '0'.repeat(leading) + digits.join('');
+    return {
+      display,
+      answer: sigFigs,
+      explanation: 'Leading zeros (before the first nonzero digit) only locate the decimal point &mdash; they\u2019re never significant. Counting from the first nonzero digit <code>'+digits.join('')+'</code> gives <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  if (style === 'trailingZeroDecimal'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs-1;i++) digits.push(Math.floor(Math.random()*10));
+    digits.push(0);
+    const intLen = randInt(1, Math.max(1,sigFigs-1));
+    const intPart = digits.slice(0,intLen).join('');
+    const fracPart = digits.slice(intLen).join('') || '0';
+    const display = intPart + '.' + fracPart;
+    return {
+      display,
+      answer: sigFigs,
+      explanation: 'Because a decimal point is present, the trailing zero after it <b>is</b> significant (it shows the measurement\u2019s precision reaches that place) &rarr; <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  if (style === 'captiveZero'){
+    const digits=[1+Math.floor(Math.random()*9)];
+    for(let i=1;i<sigFigs;i++) digits.push(Math.floor(Math.random()*10));
+    if (sigFigs>=3) digits[1+Math.floor(Math.random()*(sigFigs-2))] = 0;
+    const p = randP(-2, sigFigs-1);
+    const n = digitsToNumber(digits, p);
+    return {
+      display: n.str,
+      answer: sigFigs,
+      explanation: 'Zeros sandwiched between nonzero digits (captive zeros) always count. <code>'+n.str+'</code> has <b>'+sigFigs+'</b> sig figs.'
+    };
+  }
+  // plainClean
+  const digits=[1+Math.floor(Math.random()*9)];
+  for(let i=1;i<sigFigs;i++){ let d=1+Math.floor(Math.random()*9); digits.push(d); }
+  const p = randP(-2, sigFigs-1);
+  const n = digitsToNumber(digits, p);
+  return {
+    display: n.str,
+    answer: sigFigs,
+    explanation: 'Every digit shown is nonzero, so all of them are significant &rarr; <b>'+sigFigs+'</b> sig figs.'
+  };
+}
+function digitsToNumber(digits, p){
+  const sigFigs = digits.length;
+  const intLen = p+1;
+  let str;
+  if (intLen >= sigFigs){ str = digits.join('') + '0'.repeat(intLen-sigFigs); }
+  else if (intLen > 0){
+    const intPart = digits.slice(0,intLen).join('');
+    const fracPart = digits.slice(intLen).join('');
+    str = fracPart.length ? intPart+'.'+fracPart : intPart;
+  } else {
+    str = '0.' + '0'.repeat(-intLen) + digits.join('');
+  }
+  return {str, value:parseFloat(str)};
+}
+
+/* ======================================================================
+   MODE 2 — ADDITION / SUBTRACTION
+   ====================================================================== */
+function genAddSubProblem(){
+  const n = choice([2,2,3,3,4]);
+  const nums = [];
+  for (let i=0;i<n;i++){
+    const sf = randSF(2,4);
+    const p = randPForSF(-2,3,sf);
+    nums.push(buildCleanNumber(sf, p));
+  }
+  const signs = [''];
+  for (let i=1;i<n;i++) signs.push(choice(['+','\u2212']));
+
+  let tree = numNode(nums[0].value, nums[0].sigFigs, nums[0].decimalPlaces);
+  for (let i=1;i<n;i++){
+    const op = signs[i]==='+' ? '+' : '-';
+    tree = opNode(op, tree, numNode(nums[i].value, nums[i].sigFigs, nums[i].decimalPlaces));
+  }
+  const result = evalNode(tree);
+  const exprParts = [nums[0].str];
+  for (let i=1;i<n;i++) exprParts.push(' '+signs[i]+' '+nums[i].str);
+  const display = exprParts.join('');
+
+  const minDP = Math.min(...nums.map(x=>x.decimalPlaces));
+  const limiter = nums.findIndex(x=>x.decimalPlaces===minDP);
+  const answerStr = fixedStr(result.value, minDP);
+
+  return {
+    display: display + ' = ?',
+    precisionType: 'decimalPlaces',
+    precisionCount: minDP,
+    expectedValue: result.value,
+    expectedDisplay: answerStr,
+    requireSci: false,
+    explanation: 'Raw sum: <code>'+trimRaw(result.raw)+'</code>. In addition/subtraction, round to the <b>fewest decimal places</b> among the terms &mdash; here that\u2019s <code>'+nums[limiter].str+'</code> with '+minDP+' decimal place'+(minDP===1?'':'s')+'. Answer: <code>'+answerStr+'</code>.'
+  };
+}
+function trimRaw(v){
+  const r = Math.round(v*1e8)/1e8;
+  return r.toString();
+}
+
+/* ======================================================================
+   MODE 3 — MULTIPLICATION / DIVISION
+   ====================================================================== */
+function genMulDivProblem(){
+  const n = choice([2,2,3,3,4]);
+  const nums = [];
+  for (let i=0;i<n;i++){
+    const sf = randSF(2,4);
+    const p = randPForSF(-2,3,sf);
+    nums.push(buildCleanNumber(sf, p));
+  }
+  const ops = [''];
+  for (let i=1;i<n;i++) ops.push(choice(['\u00d7','\u00f7']));
+
+  let tree = numNode(nums[0].value, nums[0].sigFigs, nums[0].decimalPlaces);
+  for (let i=1;i<n;i++){
+    const op = ops[i]==='\u00d7' ? '*' : '/';
+    tree = opNode(op, tree, numNode(nums[i].value, nums[i].sigFigs, nums[i].decimalPlaces));
+  }
+  const result = evalNode(tree);
+  const exprParts = [nums[0].str];
+  for (let i=1;i<n;i++) exprParts.push(' '+ops[i]+' '+nums[i].str);
+  const display = exprParts.join('');
+
+  const minSF = Math.min(...nums.map(x=>x.sigFigs));
+  const limiter = nums.findIndex(x=>x.sigFigs===minSF);
+  const reqSci = requiresSciNotation(result.value, 'sigFigs', minSF);
+  let answerDisplay;
+  if (reqSci){
+    const s = toSci(result.value, minSF);
+    answerDisplay = sciHTML(s.coef, s.exp);
+  } else {
+    answerDisplay = result.decimalPlaces>0 ? fixedStr(result.value, result.decimalPlaces) : String(Math.round(result.value));
+  }
+
+  return {
+    display: display + ' = ?',
+    precisionType: 'sigFigs',
+    precisionCount: minSF,
+    expectedValue: result.value,
+    expectedDisplay: answerDisplay,
+    requireSci: reqSci,
+    explanation: 'Raw result: <code>'+trimRaw(result.raw)+'</code>. In multiplication/division, round to the <b>fewest sig figs</b> among the factors &mdash; here that\u2019s <code>'+nums[limiter].str+'</code> with '+minSF+' sig fig'+(minSF===1?'':'s')+'. Answer: <code>'+answerDisplay+'</code>'+(reqSci?' (scientific notation needed here so the trailing zeros aren\u2019t ambiguous)':'')+'.'
+  };
+}
+
+/* ======================================================================
+   MODE 4 — LOGARITHMS
+   ====================================================================== */
+function genLogProblem(){
+  const kind = choice(['log','ln','antilog','antiln','combo2','combo2','combo3']);
+
+  if (kind==='log' || kind==='ln'){
+    const sf = randSF(2,4);
+    const p = randPForSF(-3,3,sf);
+    const n = buildCleanNumber(sf,p);
+    const raw = kind==='log' ? Math.log10(n.value) : Math.log(n.value);
+    const dp = sf;
+    const rounded = roundToDecimalPlaces(raw, dp);
+    const fname = kind==='log' ? 'log' : 'ln';
+    return {
+      display: fname+'('+n.str+') = ?',
+      precisionType: 'decimalPlaces',
+      precisionCount: dp,
+      expectedValue: rounded,
+      expectedDisplay: fixedStr(rounded,dp),
+      requireSci: false,
+      explanation: '<code>'+n.str+'</code> has '+sf+' sig figs, so the answer keeps '+dp+' digit'+(dp===1?'':'s')+' after the decimal point (the characteristic before the point isn\u2019t counted). Raw: <code>'+trimRaw(raw)+'</code> &rarr; <code>'+fixedStr(rounded,dp)+'</code>.'
+    };
+  }
+  if (kind==='antilog' || kind==='antiln'){
+    const dp = randInt(1,4);
+    const intPart = randInt(-3,4);
+    const fracDigits = [];
+    for(let i=0;i<dp;i++) fracDigits.push(Math.floor(Math.random()*10));
+    const xVal = parseFloat(intPart + '.' + (fracDigits.join('')||'0'));
+    const xStr = intPart + '.' + (fracDigits.join('')||'0');
+    const raw = kind==='antilog' ? Math.pow(10,xVal) : Math.exp(xVal);
+    const sf = dp;
+    const rounded = roundToSigFigs(raw, sf);
+    const s = toSci(rounded, sf);
+    const base = kind==='antilog' ? '10' : 'e';
+    const exprHTML = base==='10' ? ('10<sup>'+xStr+'</sup>') : ('e<sup>'+xStr+'</sup>');
+    return {
+      display: exprHTML + ' = ?',
+      precisionType: 'sigFigs',
+      precisionCount: sf,
+      expectedValue: rounded,
+      expectedDisplay: sciHTML(s.coef, s.exp),
+      requireSci: true,
+      explanation: 'The exponent has '+dp+' decimal place'+(dp===1?'':'s')+', so the antilog answer keeps '+sf+' sig fig'+(sf===1?'':'s')+'. Raw: <code>'+trimRaw(raw)+'</code> &rarr; <code>'+s.coef+' \u00d7 10'+(s.exp<0?'\u207b':'')+String(Math.abs(s.exp))+'</code> (enter in scientific notation).'
+    };
+  }
+  if (kind==='combo2'){
+    const sfA = randSF(2,4), sfB = randSF(2,4);
+    const pA = randPForSF(-3,3,sfA), pB = randPForSF(-3,3,sfB);
+    const A = buildCleanNumber(sfA,pA), B = buildCleanNumber(sfB,pB);
+    const fnA = choice(['log','ln']), fnB = choice(['log','ln']);
+    const sign = choice(['+','\u2212']);
+    const rawA = fnA==='log' ? Math.log10(A.value) : Math.log(A.value);
+    const rawB = fnB==='log' ? Math.log10(B.value) : Math.log(B.value);
+    const logA = roundToDecimalPlaces(rawA, sfA);
+    const logB = roundToDecimalPlaces(rawB, sfB);
+    const dp = Math.min(sfA,sfB);
+    const raw = sign==='+' ? logA+logB : logA-logB;
+    const rounded = roundToDecimalPlaces(raw, dp);
+    const display = fnA+'('+A.str+') '+sign+' '+fnB+'('+B.str+') = ?';
+    return {
+      display,
+      precisionType:'decimalPlaces',
+      precisionCount: dp,
+      expectedValue: rounded,
+      expectedDisplay: fixedStr(rounded,dp),
+      requireSci:false,
+      explanation: fnA+'('+A.str+') = <code>'+fixedStr(logA,sfA)+'</code> ('+sfA+' decimal places, from '+sfA+' sig figs). '+fnB+'('+B.str+') = <code>'+fixedStr(logB,sfB)+'</code> ('+sfB+' decimal places). Combining two logs follows the addition/subtraction rule: keep the fewest decimal places, '+dp+' &rarr; <code>'+fixedStr(rounded,dp)+'</code>.'
+    };
+  }
+  // combo3
+  {
+    const parts = [1,2,3].map(()=>{
+      const sf = randSF(2,4), p = randPForSF(-3,3,sf);
+      return {n:buildCleanNumber(sf,p), fn:choice(['log','ln'])};
+    });
+    const signs = ['', choice(['+','\u2212']), choice(['+','\u2212'])];
+    const logs = parts.map(pt => roundToDecimalPlaces(pt.fn==='log'?Math.log10(pt.n.value):Math.log(pt.n.value), pt.n.sigFigs));
+    let raw = logs[0];
+    for (let i=1;i<3;i++) raw = signs[i]==='+' ? raw+logs[i] : raw-logs[i];
+    const dp = Math.min(...parts.map(pt=>pt.n.sigFigs));
+    const rounded = roundToDecimalPlaces(raw, dp);
+    const display = parts.map((pt,i)=> (i===0?'':' '+signs[i]+' ') + pt.fn+'('+pt.n.str+')').join('') + ' = ?';
+    const stepsExpl = parts.map((pt,i)=> pt.fn+'('+pt.n.str+') = <code>'+fixedStr(logs[i],pt.n.sigFigs)+'</code>').join(', ');
+    return {
+      display,
+      precisionType:'decimalPlaces',
+      precisionCount: dp,
+      expectedValue: rounded,
+      expectedDisplay: fixedStr(rounded,dp),
+      requireSci:false,
+      explanation: stepsExpl+'. Keep the fewest decimal places among the three ('+dp+') &rarr; <code>'+fixedStr(rounded,dp)+'</code>.'
+    };
+  }
+}
+
+/* ======================================================================
+   MODE 5 — COMBINATIONS (3–5 numbers, mixed operations)
+   ====================================================================== */
+function mkNum(sfRange, pRange){
+  const sf = randSF(sfRange[0],sfRange[1]);
+  const p = randPForSF(pRange[0],pRange[1],sf);
+  return buildCleanNumber(sf,p);
+}
+function renderNum(n){ return n.str; }
+
+function genCombinationProblem(){
+  const templates = ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11'];
+  const t = choice(templates);
+  const sfR=[2,4], pR=[-2,3];
+
+  function finalize(display, rootResult){
+    let type = rootResult.ruleApplied==='add' ? 'decimalPlaces' : 'sigFigs';
+    let count = type==='decimalPlaces' ? rootResult.decimalPlaces : rootResult.sigFigs;
+    let magnitudeNote = '';
+    if (type==='decimalPlaces' && count < 0){
+      // A negative decimal-place count (e.g. "round to the nearest hundred") has no
+      // natural fill-in-the-blank form. Re-express the same precision as sig figs,
+      // which is unambiguous and already has scientific-notation handling below.
+      type = 'sigFigs';
+      count = rootResult.sigFigs;
+      const placeNames = {1:'tens',2:'hundreds',3:'thousands',4:'ten-thousands',5:'hundred-thousands',6:'millions'};
+      magnitudeNote = ' (the least-precise term in that step only reaches the '+(placeNames[-rootResult.decimalPlaces]||('10^'+(-rootResult.decimalPlaces)))+' place)';
+    }
+    const reqSci = requiresSciNotation(rootResult.value, type, count);
+    let answerDisplay;
+    if (reqSci){ const s=toSci(rootResult.value,count); answerDisplay = sciHTML(s.coef,s.exp); }
+    else answerDisplay = type==='decimalPlaces' ? fixedStr(rootResult.value,count) : (count>0?fixedStr(rootResult.value,rootResult.decimalPlaces):String(Math.round(rootResult.value)));
+    const ruleTxt = type==='decimalPlaces' ? ('the final step was addition/subtraction, so the answer keeps '+count+' decimal place'+(count===1?'':'s')) : ('the final step was multiplication/division, so the answer keeps '+count+' sig fig'+(count===1?'':'s')+magnitudeNote);
+    return {
+      display: display+' = ?',
+      precisionType:type, precisionCount:count,
+      expectedValue: rootResult.value, expectedDisplay: answerDisplay, requireSci: reqSci,
+      explanation: 'Working inside-out: '+ruleTxt+'. Answer: <code>'+answerDisplay+'</code>.'
+    };
+  }
+
+  if (t==='t1' || t==='t2'){ // (A±B) op C   [op = × or ÷]
+    const A=mkNum(sfR,pR), B=mkNum(sfR,pR), C=mkNum(sfR,pR);
+    const sign = choice(['+','\u2212']);
+    const opSym = t==='t1' ? '\u00d7' : '\u00f7';
+    const sumTree = opNode(sign==='+'?'+':'-', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const tree = opNode(opSym==='\u00d7'?'*':'/', sumTree, numNode(C.value,C.sigFigs,C.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '('+A.str+' '+sign+' '+B.str+') '+opSym+' '+C.str;
+    return finalize(display, r);
+  }
+  if (t==='t3' || t==='t4'){ // (A op B) ± C   [op = × or ÷]
+    const A=mkNum(sfR,pR), B=mkNum(sfR,pR), C=mkNum(sfR,pR);
+    const sign = choice(['+','\u2212']);
+    const opSym = t==='t3' ? '\u00d7' : '\u00f7';
+    const prodTree = opNode(opSym==='\u00d7'?'*':'/', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const tree = opNode(sign==='+'?'+':'-', prodTree, numNode(C.value,C.sigFigs,C.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '('+A.str+' '+opSym+' '+B.str+') '+sign+' '+C.str;
+    return finalize(display, r);
+  }
+  if (t==='t5'){ // (A±B) × (C±D)
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR);
+    const s1=choice(['+','\u2212']), s2=choice(['+','\u2212']);
+    const left = opNode(s1==='+'?'+':'-', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const right = opNode(s2==='+'?'+':'-', numNode(C.value,C.sigFigs,C.decimalPlaces), numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const tree = opNode('*', left, right);
+    const r = evalNode(tree);
+    const display = '('+A.str+' '+s1+' '+B.str+') \u00d7 ('+C.str+' '+s2+' '+D.str+')';
+    return finalize(display, r);
+  }
+  if (t==='t6'){ // (A×B) ± (C×D)
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR);
+    const sign = choice(['+','\u2212']);
+    const left = opNode('*', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const right = opNode('*', numNode(C.value,C.sigFigs,C.decimalPlaces), numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const tree = opNode(sign==='+'?'+':'-', left, right);
+    const r = evalNode(tree);
+    const display = '('+A.str+' \u00d7 '+B.str+') '+sign+' ('+C.str+' \u00d7 '+D.str+')';
+    return finalize(display, r);
+  }
+  if (t==='t7'){ // (A±B±C) × D
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR);
+    const s1=choice(['+','\u2212']), s2=choice(['+','\u2212']);
+    let sumTree = opNode(s1==='+'?'+':'-', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    sumTree = opNode(s2==='+'?'+':'-', sumTree, numNode(C.value,C.sigFigs,C.decimalPlaces));
+    const tree = opNode('*', sumTree, numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '('+A.str+' '+s1+' '+B.str+' '+s2+' '+C.str+') \u00d7 '+D.str;
+    return finalize(display, r);
+  }
+  if (t==='t8'){ // ((A±B)×C) ÷ D
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR);
+    const sign=choice(['+','\u2212']);
+    const sumTree = opNode(sign==='+'?'+':'-', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const prodTree = opNode('*', sumTree, numNode(C.value,C.sigFigs,C.decimalPlaces));
+    const tree = opNode('/', prodTree, numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '(('+A.str+' '+sign+' '+B.str+') \u00d7 '+C.str+') \u00f7 '+D.str;
+    return finalize(display, r);
+  }
+  if (t==='t9'){ // (A×B) ÷ (C±D)
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR);
+    const sign=choice(['+','\u2212']);
+    const prodTree = opNode('*', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const sumTree = opNode(sign==='+'?'+':'-', numNode(C.value,C.sigFigs,C.decimalPlaces), numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const tree = opNode('/', prodTree, sumTree);
+    const r = evalNode(tree);
+    const display = '('+A.str+' \u00d7 '+B.str+') \u00f7 ('+C.str+' '+sign+' '+D.str+')';
+    return finalize(display, r);
+  }
+  if (t==='t10'){ // ((A±B)×(C±D)) ÷ E   [5 numbers]
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR),E=mkNum(sfR,pR);
+    const s1=choice(['+','\u2212']), s2=choice(['+','\u2212']);
+    const left = opNode(s1==='+'?'+':'-', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const right = opNode(s2==='+'?'+':'-', numNode(C.value,C.sigFigs,C.decimalPlaces), numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const prodTree = opNode('*', left, right);
+    const tree = opNode('/', prodTree, numNode(E.value,E.sigFigs,E.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '(('+A.str+' '+s1+' '+B.str+') \u00d7 ('+C.str+' '+s2+' '+D.str+')) \u00f7 '+E.str;
+    return finalize(display, r);
+  }
+  // t11: (A×B + C×D) ÷ E   [5 numbers]
+  {
+    const A=mkNum(sfR,pR),B=mkNum(sfR,pR),C=mkNum(sfR,pR),D=mkNum(sfR,pR),E=mkNum(sfR,pR);
+    const sign = choice(['+','\u2212']);
+    const p1 = opNode('*', numNode(A.value,A.sigFigs,A.decimalPlaces), numNode(B.value,B.sigFigs,B.decimalPlaces));
+    const p2 = opNode('*', numNode(C.value,C.sigFigs,C.decimalPlaces), numNode(D.value,D.sigFigs,D.decimalPlaces));
+    const sumTree = opNode(sign==='+'?'+':'-', p1, p2);
+    const tree = opNode('/', sumTree, numNode(E.value,E.sigFigs,E.decimalPlaces));
+    const r = evalNode(tree);
+    const display = '(('+A.str+' \u00d7 '+B.str+') '+sign+' ('+C.str+' \u00d7 '+D.str+')) \u00f7 '+E.str;
+    return finalize(display, r);
+  }
+}
+
+/* ======================================================================
+   MODES REGISTRY
+   ====================================================================== */
+const MODES = [
+  {id:'counting', name:'Counting', desc:'Whole numbers, decimals & scientific notation \u2014 spot which zeros count.', gen:genCountingProblem, kind:'counting'},
+  {id:'addsub', name:'Addition / Subtraction', desc:'Mix 2\u20134 numbers with different decimal places.', gen:genAddSubProblem, kind:'value'},
+  {id:'muldiv', name:'Multiplication / Division', desc:'Mix 2\u20134 numbers with different sig figs.', gen:genMulDivProblem, kind:'value'},
+  {id:'log', name:'LogRhythm', desc:'Logs, antilogs, and combinations of log terms.', gen:genLogProblem, kind:'value'},
+  {id:'combo', name:'Combinations', desc:'3\u20135 numbers, every operation, order of operations included.', gen:genCombinationProblem, kind:'value'},
+];
+
+/* ======================================================================
+   PERSISTENCE
+   ====================================================================== */
+const STORE_KEY = 'sigfig-trainer-stats-v1';
+function loadStats(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveStats(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){} }
+let stats = loadStats();
+function modeStats(id){
+  if (!stats[id]) stats[id] = {highAcc:0, highText:'0/0', lastAcc:0, lastText:'0/0', bestStreak:0};
+  return stats[id];
+}
+
+/* ======================================================================
+   APP STATE & UI
+   ====================================================================== */
+let state = {
+  modeId: null,
+  total: 0,
+  index: 0,
+  correct: 0,
+  streak: 0,
+  bestStreakThisRun: 0,
+  current: null,
+  answered: false,
+};
+
+const el = id => document.getElementById(id);
+
+function renderModeGrid(){
+  const grid = el('mode-grid');
+  grid.innerHTML = '';
+  MODES.forEach((m, i) => {
+    const s = modeStats(m.id);
+    const card = document.createElement('div');
+    card.className = 'mode-card';
+    card.innerHTML = `
+      <div class="m-left">
+        <div class="m-idx">${i+1}</div>
+        <div>
+          <div class="m-name">${m.name}</div>
+          <div class="m-desc">${m.desc}</div>
+        </div>
+      </div>
+      <div class="m-best">${s.highText!=='0/0' ? 'best '+s.highText : ''}</div>
+    `;
+    card.onclick = () => selectMode(m.id);
+    grid.appendChild(card);
+  });
+  updateStampbar();
+}
+
+function selectMode(id){
+  state.modeId = id;
+  const m = MODES.find(x=>x.id===id);
+  el('screen-modes').style.display='none';
+  el('screen-count').style.display='block';
+  el('count-mode-title').textContent = m.name;
+}
+
+function startPractice(count){
+  state.total = count;
+  state.index = 0;
+  state.correct = 0;
+  state.streak = 0;
+  state.bestStreakThisRun = 0;
+  el('screen-count').style.display='none';
+  el('screen-summary').style.display='none';
+  el('screen-practice').style.display='block';
+  el('practice-mode-name').textContent = MODES.find(m=>m.id===state.modeId).name;
+  nextProblem();
+}
+
+function currentModeObj(){ return MODES.find(m=>m.id===state.modeId); }
+
+function nextProblem(){
+  state.index += 1;
+  state.answered = false;
+  if (state.index > state.total){ finishPractice(); return; }
+  const m = currentModeObj();
+  state.current = m.gen();
+  renderProblem();
+  updateProgress();
+  updateStampbar();
+}
+
+function renderProblem(){
+  const p = state.current;
+  const m = currentModeObj();
+  el('problem-label').textContent = m.name+' \u2014 Problem '+state.index+' of '+state.total;
+  el('problem-text').innerHTML = p.display;
+  el('feedback-wrap').innerHTML = '';
+  el('btn-submit').disabled = false;
+  el('btn-submit').textContent = 'Submit';
+  state.pendingEndConfirm = false;
+  clearTimeout(state.endConfirmTimer);
+  const endBtn = el('btn-end');
+  endBtn.textContent = 'End practice';
+  endBtn.style.borderColor = '';
+  endBtn.style.color = '';
+
+  const noteWrap = el('sig-note-wrap');
+  noteWrap.innerHTML='';
+
+  const zone = el('answer-zone');
+  zone.innerHTML = '';
+
+  if (m.kind === 'counting'){
+    el('problem-sub').textContent = 'How many significant figures?';
+    const keypad = document.createElement('div');
+    keypad.className='keypad';
+    for (let n=1;n<=8;n++){
+      const b = document.createElement('button');
+      b.textContent = n;
+      b.onclick = () => {
+        [...keypad.children].forEach(c=>c.classList.remove('selected'));
+        b.classList.add('selected');
+        zone.dataset.selected = n;
+      };
+      keypad.appendChild(b);
+    }
+    zone.appendChild(keypad);
+  } else {
+    el('problem-sub').textContent = 'Enter the correctly rounded answer.';
+    if (p.requireSci){
+      noteWrap.innerHTML = '<div class="sig-note">Scientific notation required here \u2014 plain digits would hide an ambiguous trailing zero.</div>';
+    }
+    const row = document.createElement('div');
+    row.className='input-row';
+
+    const plainInput = document.createElement('input');
+    plainInput.className='ans-input'; plainInput.type='text'; plainInput.placeholder='e.g. 31.1'; plainInput.id='ans-plain';
+    plainInput.autocomplete='off'; plainInput.inputMode='decimal';
+
+    const sciWrap = document.createElement('div');
+    sciWrap.className='sci-wrap'; sciWrap.style.display='none';
+    sciWrap.innerHTML = `<input class="ans-input" type="text" id="ans-coef" placeholder="1.50" inputmode="decimal">
+      <span class="times10">&times; 10</span>
+      <input class="ans-input" type="text" id="ans-exp" placeholder="3" style="width:60px;" inputmode="numeric">`;
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type='button';
+    toggleBtn.className='toggle-sci';
+    toggleBtn.textContent = 'sci notation';
+    let sciMode = !!p.requireSci;
+    function applySciMode(){
+      plainInput.style.display = sciMode ? 'none' : 'block';
+      sciWrap.style.display = sciMode ? 'flex' : 'none';
+      toggleBtn.classList.toggle('active', sciMode);
+    }
+    toggleBtn.onclick = () => { sciMode = !sciMode; applySciMode(); };
+    applySciMode();
+
+    row.appendChild(plainInput);
+    row.appendChild(sciWrap);
+    row.appendChild(toggleBtn);
+    zone.appendChild(row);
+    setTimeout(()=>{ (sciMode? el('ans-coef') : plainInput).focus(); }, 30);
+
+    zone.dataset.getAnswer = 'value';
+  }
+}
+
+function updateProgress(){
+  el('practice-progress').textContent = 'Problem '+state.index+' / '+state.total;
+  el('progress-fill').style.width = (100*(state.index-1)/state.total)+'%';
+}
+
+function updateStampbar(){
+  el('stamp-score').textContent = state.total ? state.correct+'/'+(state.index-1>0?Math.min(state.index-1,state.total):0) : '0/0';
+  el('stamp-streak').textContent = state.streak;
+  if (state.modeId){
+    const s = modeStats(state.modeId);
+    el('stamp-last').textContent = s.lastText==='0/0' ? '\u2014' : s.lastText;
+    el('stamp-high').textContent = s.highText==='0/0' ? '\u2014' : s.highText;
+  } else {
+    el('stamp-last').textContent='\u2014';
+    el('stamp-high').textContent='\u2014';
+  }
+}
+
+/* ---------- Answer parsing & grading ---------- */
+function parsePlainNumber(str){
+  str = str.trim().replace(/\u2212/g,'-');
+  if (str==='') return null;
+  const v = parseFloat(str);
+  if (isNaN(v)) return null;
+  return v;
+}
+function countDecimalPlacesTyped(str){
+  str = str.trim();
+  const idx = str.indexOf('.');
+  if (idx===-1) return 0;
+  return str.length - idx - 1;
+}
+function countSigFigsTypedPlain(str){
+  let s = str.trim().replace(/^-/,'');
+  if (s==='') return 0;
+  const explicitTrailingPoint = s.endsWith('.');
+  const hasDecimalPoint = s.includes('.');
+  if (explicitTrailingPoint) s = s.slice(0,-1);
+  const [intPart, fracPart=''] = s.split('.');
+  const combined = (intPart+fracPart);
+  if (!hasDecimalPoint){
+    const trimmed = intPart.replace(/0+$/,'');
+    if (trimmed==='') return 1;
+    return trimmed.replace(/^0+/,'').length || 1;
+  }
+  if (fracPart.length===0 && explicitTrailingPoint){
+    return intPart.replace(/^0+/,'').length;
+  }
+  const firstNonZero = combined.search(/[1-9]/);
+  if (firstNonZero===-1) return 1;
+  return combined.length - firstNonZero;
+}
+
+function gradeCurrentAnswer(){
+  const p = state.current;
+  const m = currentModeObj();
+  if (m.kind==='counting'){
+    const sel = el('answer-zone').dataset.selected;
+    if (!sel) return null;
+    const userVal = parseInt(sel,10);
+    const isCorrect = userVal === p.answer;
+    return { isCorrect, userDisplay: String(userVal), correctDisplay: String(p.answer), reason: p.explanation };
+  }
+  // value-based modes
+  const sciWrapVisible = el('ans-coef') && el('ans-coef').closest('.sci-wrap').style.display !== 'none';
+  let userValue = null, userTyped = '', usedSci = false;
+  if (sciWrapVisible){
+    const coefStr = el('ans-coef').value.trim();
+    const expStr = el('ans-exp').value.trim();
+    if (coefStr==='' || expStr==='') return null;
+    const coef = parseFloat(coefStr);
+    const exp = parseFloat(expStr);
+    if (isNaN(coef) || isNaN(exp)) return null;
+    userValue = coef * Math.pow(10, exp);
+    userTyped = coefStr;
+    usedSci = true;
+  } else {
+    const plainStr = el('ans-plain').value.trim();
+    if (plainStr==='') return null;
+    userValue = parsePlainNumber(plainStr);
+    if (userValue===null) return null;
+    userTyped = plainStr.replace(/\u2212/g,'-');
+  }
+
+  const tolerance = Math.max(Math.abs(p.expectedValue) * 1e-6, Math.pow(10, -(p.precisionCount+3)));
+  const valueClose = Math.abs(userValue - p.expectedValue) <= Math.max(tolerance, Math.abs(p.expectedValue)*0.02 + 1e-9);
+  // precision typed by user
+  let precisionOK;
+  if (usedSci){
+    const coefDigits = userTyped.replace('-','').replace('.','').replace(/^0+/,'');
+    const typedSF = coefDigits.length || 1;
+    precisionOK = typedSF === p.precisionCount;
+  } else if (p.precisionType==='decimalPlaces'){
+    precisionOK = countDecimalPlacesTyped(userTyped) === p.precisionCount;
+  } else {
+    precisionOK = countSigFigsTypedPlain(userTyped) === p.precisionCount;
+  }
+
+  const isCorrect = valueClose && precisionOK;
+  let reason = p.explanation;
+  if (valueClose && !precisionOK){
+    reason = 'Your value is right, but the rounding isn\u2019t \u2014 '+ p.explanation;
+  } else if (!valueClose){
+    reason = p.explanation;
+  }
+  return { isCorrect, userDisplay: userTyped, correctDisplay: p.expectedDisplay, reason };
+}
+
+function submitAnswer(){
+  if (state.pendingEndConfirm){
+    state.pendingEndConfirm = false;
+    clearTimeout(state.endConfirmTimer);
+    const endBtn = el('btn-end');
+    endBtn.textContent = 'End practice';
+    endBtn.style.borderColor = '';
+    endBtn.style.color = '';
+  }
+  if (state.answered){ nextProblem(); return; }
+  const result = gradeCurrentAnswer();
+  if (!result){
+    // no answer given yet — nudge, don't crash
+    const fb = el('feedback-wrap');
+    fb.innerHTML = '<div class="feedback incorrect"><div class="verdict">Enter an answer first</div></div>';
+    return;
+  }
+  state.answered = true;
+  if (result.isCorrect){
+    state.correct += 1;
+    state.streak += 1;
+    state.bestStreakThisRun = Math.max(state.bestStreakThisRun, state.streak);
+  } else {
+    state.streak = 0;
+  }
+  const fb = el('feedback-wrap');
+  fb.innerHTML = `<div class="feedback ${result.isCorrect?'correct':'incorrect'}">
+    <div class="verdict">${result.isCorrect ? 'Correct' : 'Not quite \u2014 correct answer: '+result.correctDisplay}</div>
+    <div class="expl">${result.reason}</div>
+  </div>`;
+  el('btn-submit').textContent = state.index >= state.total ? 'See results' : 'Next problem';
+  updateStampbar();
+}
+
+function finishPractice(){
+  const s = modeStats(state.modeId);
+  const acc = state.total ? state.correct/state.total : 0;
+  s.lastAcc = acc;
+  s.lastText = state.correct+'/'+state.total;
+  const isNewHigh = acc > s.highAcc || (acc===s.highAcc && state.correct > parseInt((s.highText.split('/')[0]||'0')));
+  if (isNewHigh){ s.highAcc = acc; s.highText = state.correct+'/'+state.total; }
+  s.bestStreak = Math.max(s.bestStreak||0, state.bestStreakThisRun);
+  saveStats(stats);
+
+  el('screen-practice').style.display='none';
+  el('screen-summary').style.display='block';
+  el('summary-score').textContent = state.correct+'/'+state.total;
+  el('summary-mode').textContent = MODES.find(m=>m.id===state.modeId).name+' \u00b7 '+Math.round(acc*100)+'% accuracy';
+  el('summary-newhigh').style.display = isNewHigh ? 'inline-block' : 'none';
+  el('summary-streak').textContent = state.bestStreakThisRun;
+  el('summary-high').textContent = s.highText;
+  updateStampbar();
+}
+
+function endPracticeEarly(){
+  const btn = el('btn-end');
+  if (!state.pendingEndConfirm){
+    state.pendingEndConfirm = true;
+    btn.textContent = 'Click again to end';
+    btn.style.borderColor = 'var(--danger)';
+    btn.style.color = 'var(--danger)';
+    clearTimeout(state.endConfirmTimer);
+    state.endConfirmTimer = setTimeout(()=>{
+      state.pendingEndConfirm = false;
+      btn.textContent = 'End practice';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 3000);
+    return;
+  }
+  clearTimeout(state.endConfirmTimer);
+  state.pendingEndConfirm = false;
+  state.total = Math.max(state.correct, state.index - (state.answered ? 0 : 1));
+  if (state.total < 1) state.total = 1;
+  finishPractice();
+}
+
+/* ---------- Wiring ---------- */
+el('btn-rules').onclick = () => el('rules-overlay').classList.add('open');
+el('rules-close').onclick = () => el('rules-overlay').classList.remove('open');
+el('rules-overlay').addEventListener('click', (e)=>{ if(e.target.id==='rules-overlay') el('rules-overlay').classList.remove('open'); });
+
+el('back-to-modes').onclick = () => {
+  el('screen-count').style.display='none';
+  el('screen-modes').style.display='block';
+};
+document.querySelectorAll('.count-btn').forEach(b=>{
+  b.onclick = () => startPractice(parseInt(b.dataset.count,10));
+});
+el('btn-submit').onclick = submitAnswer;
+el('btn-end').onclick = endPracticeEarly;
+el('btn-change-mode').onclick = () => {
+  el('screen-summary').style.display='none';
+  el('screen-modes').style.display='block';
+  renderModeGrid();
+};
+el('btn-again').onclick = () => {
+  el('screen-summary').style.display='none';
+  el('screen-count').style.display='block';
+};
+
+document.addEventListener('keydown', (e)=>{
+  if (e.key==='Enter' && el('screen-practice').style.display!=='none'){
+    e.preventDefault();
+    submitAnswer();
+  }
+});
+
+renderModeGrid();
+</script>
+</body>
+</html>

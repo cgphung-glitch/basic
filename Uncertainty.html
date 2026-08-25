@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Percent Uncertainty Practice</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #22c55e;
+      --error: #ef4444;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      font-size: 0.8rem;
+    }
+
+    .stat-val {
+      display: block;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    button.action-btn {
+      flex: 1;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 0.95rem;
+    }
+
+    button.action-btn:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    button.secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .select-count {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .count-opt {
+      flex: 1;
+      padding: 0.5rem;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .count-opt.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .problem-box {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .problem-text {
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 1rem;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090d16;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .unit-label {
+      display: flex;
+      align-items: center;
+      padding: 0 0.5rem;
+      color: var(--text-muted);
+      font-weight: bold;
+    }
+
+    .work-details {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 0 8px 8px 0;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .work-details.correct {
+      border-color: var(--success);
+    }
+
+    .work-details.incorrect {
+      border-color: var(--error);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      z-index: 10;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      max-height: 90%;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .modal-content h2 {
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-content p, .modal-content ul {
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .modal-content ul {
+      padding-left: 1.25rem;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1>Percent Uncertainty</h1>
+    <button class="icon-btn" id="rulesBtn" aria-label="Rules">?</button>
+  </header>
+
+  <div class="stats-bar">
+    <div>
+      <span class="stat-lbl">Score</span>
+      <span class="stat-val" id="scoreVal">0/0</span>
+    </div>
+    <div>
+      <span class="stat-lbl">Streak</span>
+      <span class="stat-val" id="streakVal">0</span>
+    </div>
+    <div>
+      <span class="stat-lbl">Last</span>
+      <span class="stat-val" id="lastVal">--</span>
+    </div>
+    <div>
+      <span class="stat-lbl">High</span>
+      <span class="stat-val" id="highVal">0%</span>
+    </div>
+  </div>
+
+  <div id="setupScreen">
+    <label style="color: var(--text-muted); font-size: 0.85rem; display: block; margin-bottom: 0.5rem;">Select Question Count:</label>
+    <div class="select-count">
+      <div class="count-opt active" data-count="10">10</div>
+      <div class="count-opt" data-count="20">20</div>
+      <div class="count-opt" data-count="30">30</div>
+    </div>
+    <button class="action-btn" id="startBtn">Start Practice</button>
+  </div>
+
+  <div id="practiceScreen" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    
+    <div class="problem-box">
+      <div class="problem-text" id="problemText">Loading problem...</div>
+      
+      <div class="input-wrapper">
+        <input type="number" id="answerInput" step="0.01" placeholder="Enter answer">
+        <span class="unit-label" id="unitLabel">%</span>
+      </div>
+
+      <div class="btn-group">
+        <button class="action-btn" id="submitBtn">Submit Answer</button>
+        <button class="action-btn secondary-btn hidden" id="nextBtn">Next</button>
+      </div>
+
+      <div class="work-details hidden" id="workDetails"></div>
+    </div>
+
+    <button class="action-btn secondary-btn" id="restartBtn" style="width:100%;">Restart Session</button>
+  </div>
+
+  <div class="modal-overlay hidden" id="rulesModal">
+    <div class="modal-content">
+      <h2>Rules & Formulas</h2>
+      <p><strong>1. Percent Uncertainty Formula:</strong></p>
+      <p style="color: var(--text); text-align: center;">% Uncertainty = (&delta;x / x) &times; 100%</p>
+      <p>Where <em>&delta;x</em> is the absolute uncertainty and <em>x</em> is the measured value.</p>
+      
+      <p><strong>2. Operations Rules:</strong></p>
+      <ul>
+        <li><strong>Multiplication/Division:</strong> Add the percentage uncertainties of each value together.</li>
+        <li><strong>Powers (x<sup>n</sup>):</strong> Multiply the percentage uncertainty by the exponent <em>n</em>.</li>
+      </ul>
+
+      <p><strong>3. Rounding:</strong> Round final answers to 2 decimal places unless otherwise specified.</p>
+      
+      <button class="action-btn" id="closeRulesBtn" style="margin-top: 1rem; width: 100%;">Got It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // App State
+  let selectedCount = 10;
+  let currentQuestion = 0;
+  let currentScore = 0;
+  let streak = 0;
+  let lastScore = localStorage.getItem('lastScore') || '--';
+  let highScore = localStorage.getItem('highScore') || 0;
+  let currentProblem = null;
+  let isSubmitted = false;
+
+  // DOM Elements
+  const setupScreen = document.getElementById('setupScreen');
+  const practiceScreen = document.getElementById('practiceScreen');
+  const rulesModal = document.getElementById('rulesModal');
+  const rulesBtn = document.getElementById('rulesBtn');
+  const closeRulesBtn = document.getElementById('closeRulesBtn');
+  const startBtn = document.getElementById('startBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const countOpts = document.querySelectorAll('.count-opt');
+  
+  const scoreVal = document.getElementById('scoreVal');
+  const streakVal = document.getElementById('streakVal');
+  const lastVal = document.getElementById('lastVal');
+  const highVal = document.getElementById('highVal');
+  const progressFill = document.getElementById('progressFill');
+  
+  const problemText = document.getElementById('problemText');
+  const answerInput = document.getElementById('answerInput');
+  const unitLabel = document.getElementById('unitLabel');
+  const workDetails = document.getElementById('workDetails');
+
+  // Initialize Dashboard Stats
+  lastVal.textContent = lastScore === '--' ? '--' : `${lastScore}%`;
+  highVal.textContent = `${highScore}%`;
+
+  // UI Event Listeners
+  countOpts.forEach(opt => {
+    opt.addEventListener('click', () => {
+      countOpts.forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      selectedCount = parseInt(opt.dataset.count);
+    });
+  });
+
+  rulesBtn.addEventListener('click', () => rulesModal.classList.remove('hidden'));
+  closeRulesBtn.addEventListener('click', () => rulesModal.classList.add('hidden'));
+
+  startBtn.addEventListener('click', startPractice);
+  restartBtn.addEventListener('click', resetToSetup);
+  submitBtn.addEventListener('click', checkAnswer);
+  nextBtn.addEventListener('click', loadNextQuestion);
+
+  answerInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      if (!isSubmitted) checkAnswer();
+      else loadNextQuestion();
+    }
+  });
+
+  function startPractice() {
+    currentQuestion = 0;
+    currentScore = 0;
+    streak = 0;
+    streakVal.textContent = streak;
+    scoreVal.textContent = `0/${selectedCount}`;
+    setupScreen.classList.add('hidden');
+    practiceScreen.classList.remove('hidden');
+    loadNextQuestion();
+  }
+
+  function resetToSetup() {
+    practiceScreen.classList.add('hidden');
+    setupScreen.classList.remove('hidden');
+  }
+
+  function loadNextQuestion() {
+    if (currentQuestion >= selectedCount) {
+      finishPractice();
+      return;
+    }
+
+    currentQuestion++;
+    isSubmitted = false;
+    
+    // UI Reset
+    progressFill.style.width = `${((currentQuestion - 1) / selectedCount) * 100}%`;
+    scoreVal.textContent = `${currentScore}/${currentQuestion - 1}`;
+    answerInput.value = '';
+    answerInput.disabled = false;
+    workDetails.classList.add('hidden');
+    submitBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+
+    // Generate Problem
+    currentProblem = generateProblem();
+    problemText.innerHTML = currentProblem.text;
+    unitLabel.textContent = currentProblem.unit;
+    answerInput.focus();
+  }
+
+  // Generator for various uncertainty problem types
+  function generateProblem() {
+    const types = ['basic', 'basic_reverse', 'multiplication', 'power'];
+    const type = types[Math.floor(Math.random() * types.length)];
+
+    let val1, unc1, val2, unc2, ans, text, work, unit = '%';
+
+    switch (type) {
+      case 'basic':
+        val1 = (Math.random() * 80 + 10).toFixed(1);
+        unc1 = (Math.random() * (val1 * 0.1) + 0.1).toFixed(1);
+        ans = ((unc1 / val1) * 100).toFixed(2);
+        text = `Calculate the percent uncertainty for a measurement of <strong>(${val1} &plusmn; ${unc1}) units</strong>.`;
+        work = `
+          <strong>Formula:</strong> % Uncertainty = (&delta;x / x) &times; 100%<br>
+          <strong>Step 1:</strong> Identify values: Absolute Uncertainty (&delta;x) = ${unc1}, Value (x) = ${val1}<br>
+          <strong>Step 2:</strong> (${unc1} / ${val1}) &times; 100% = <strong>${ans}%</strong>
+        `;
+        break;
+
+      case 'basic_reverse':
+        val1 = (Math.random() * 100 + 20).toFixed(0);
+        let pct = (Math.random() * 8 + 1).toFixed(1);
+        ans = ((pct / 100) * val1).toFixed(2);
+        unit = 'units';
+        text = `Find the absolute uncertainty (&delta;x) if a value is <strong>${val1} units</strong> with a percent uncertainty of <strong>${pct}%</strong>.`;
+        work = `
+          <strong>Formula:</strong> Absolute Uncertainty = Value &times; (% Uncertainty / 100)<br>
+          <strong>Step 1:</strong> ${val1} &times; (${pct} / 100)<br>
+          <strong>Step 2:</strong> ${val1} &times; ${(pct/100).toFixed(3)} = <strong>${ans} units</strong>
+        `;
+        break;
+
+      case 'multiplication':
+        val1 = (Math.random() * 20 + 5).toFixed(1);
+        unc1 = (Math.random() * 0.8 + 0.2).toFixed(1);
+        val2 = (Math.random() * 10 + 2).toFixed(1);
+        unc2 = (Math.random() * 0.5 + 0.1).toFixed(1);
+
+        let pct1 = (unc1 / val1) * 100;
+        let pct2 = (unc2 / val2) * 100;
+        ans = (pct1 + pct2).toFixed(2);
+
+        text = `Calculate the total percent uncertainty for the area product of length <strong>A = (${val1} &plusmn; ${unc1}) m</strong> and width <strong>B = (${val2} &plusmn; ${unc2}) m</strong>.`;
+        work = `
+          <strong>Rule:</strong> Total % Uncertainty = % Uncertainty(A) + % Uncertainty(B)<br>
+          <strong>Step 1 (%A):</strong> (${unc1} / ${val1}) &times; 100% = ${pct1.toFixed(2)}%<br>
+          <strong>Step 2 (%B):</strong> (${unc2} / ${val2}) &times; 100% = ${pct2.toFixed(2)}%<br>
+          <strong>Step 3:</strong> ${pct1.toFixed(2)}% + ${pct2.toFixed(2)}% = <strong>${ans}%</strong>
+        `;
+        break;
+
+      case 'power':
+        val1 = (Math.random() * 15 + 2).toFixed(1);
+        unc1 = (Math.random() * 0.6 + 0.1).toFixed(1);
+        const power = Math.floor(Math.random() * 2) + 2; // Power 2 or 3
+
+        let basePct = (unc1 / val1) * 100;
+        ans = (basePct * power).toFixed(2);
+
+        text = `If a side of a cube is <strong>(${val1} &plusmn; ${unc1}) cm</strong>, what is the percent uncertainty in its ${power === 2 ? 'area (s²)' : 'volume (s³)'}?`;
+        work = `
+          <strong>Rule:</strong> % Uncertainty (x<sup>n</sup>) = n &times; (% Uncertainty of x)<br>
+          <strong>Step 1 (Base %):</strong> (${unc1} / ${val1}) &times; 100% = ${basePct.toFixed(2)}%<br>
+          <strong>Step 2:</strong> ${power} &times; ${basePct.toFixed(2)}% = <strong>${ans}%</strong>
+        `;
+        break;
+    }
+
+    return { text, ans: parseFloat(ans), work, unit };
+  }
+
+  function checkAnswer() {
+    const userAns = parseFloat(answerInput.value);
+    
+    if (isNaN(userAns)) return;
+
+    isSubmitted = true;
+    answerInput.disabled = true;
+
+    // Allow a small tolerance of +/- 0.05 due to intermediate rounding variations
+    const isCorrect = Math.abs(userAns - currentProblem.ans) <= 0.05;
+
+    if (isCorrect) {
+      currentScore++;
+      streak++;
+      workDetails.className = 'work-details correct';
+      workDetails.innerHTML = `<strong>Correct!</strong><br>` + currentProblem.work;
+    } else {
+      streak = 0;
+      workDetails.className = 'work-details incorrect';
+      workDetails.innerHTML = `<strong>Incorrect.</strong> Correct Answer: <strong>${currentProblem.ans} ${currentProblem.unit}</strong><br>` + currentProblem.work;
+    }
+
+    streakVal.textContent = streak;
+    scoreVal.textContent = `${currentScore}/${currentQuestion}`;
+    workDetails.classList.remove('hidden');
+    submitBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    nextBtn.focus();
+  }
+
+  function finishPractice() {
+    const finalPct = Math.round((currentScore / selectedCount) * 100);
+    
+    // Save Local Storage
+    localStorage.setItem('lastScore', finalPct);
+    if (finalPct > highScore) {
+      highScore = finalPct;
+      localStorage.setItem('highScore', highScore);
+    }
+
+    // Update Display
+    lastVal.textContent = `${finalPct}%`;
+    highVal.textContent = `${highScore}%`;
+
+    alert(`Practice Completed!\nYour Score: ${currentScore}/${selectedCount} (${finalPct}%)`);
+    resetToSetup();
+  }
+</script>
+</body>
+</html>

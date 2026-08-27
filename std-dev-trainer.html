@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Standard Deviation Trainer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&display=swap');
+
+:root{
+  --bg:#14171a;
+  --bg-panel:#1b1f23;
+  --bg-inset:#101315;
+  --grid-line: rgba(233,196,106,0.06);
+  --line: #2a2f34;
+  --line-soft: #22262a;
+  --text: #e8e6de;
+  --text-dim: #9aa0a6;
+  --text-faint: #6b7278;
+  --amber: #e9c46a;
+  --amber-dim: #c9a24d;
+  --teal: #4ecdc4;
+  --teal-dim: #3aa39b;
+  --bad: #e0645a;
+  --good: #6fcf7c;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --serif: 'Fraunces', Georgia, serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/28px 28px,
+    var(--bg);
+  color:var(--text);
+  font-family:var(--mono);
+  min-height:100vh;
+  padding:14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app{max-width:760px;margin:0 auto;}
+
+header.top{
+  border:1px solid var(--line);
+  background:var(--bg-panel);
+  border-radius:10px;
+  padding:16px 18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+header.top::before{
+  content:"";
+  position:absolute; left:0; top:0; bottom:0; width:4px;
+  background:linear-gradient(var(--amber),var(--teal));
+}
+header.top h1{
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:1.5rem;
+  margin:0 0 2px 0;
+  color:var(--text);
+  letter-spacing:0.2px;
+}
+header.top p{
+  margin:0;
+  color:var(--text-dim);
+  font-size:0.82rem;
+  line-height:1.4;
+}
+.eyebrow{
+  font-size:0.68rem;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--teal);
+  font-weight:600;
+  margin-bottom:6px;
+}
+
+.panel{
+  border:1px solid var(--line);
+  background:var(--bg-panel);
+  border-radius:10px;
+  padding:18px;
+  margin-bottom:14px;
+}
+
+.hidden{display:none !important;}
+
+/* --- mode select --- */
+.choice-grid{display:grid; gap:10px; margin-top:12px;}
+.choice-card{
+  border:1px solid var(--line);
+  background:var(--bg-inset);
+  border-radius:8px;
+  padding:14px 16px;
+  cursor:pointer;
+  text-align:left;
+  color:var(--text);
+  font-family:var(--mono);
+  transition:border-color 0.15s, transform 0.1s;
+}
+.choice-card:hover{border-color:var(--amber-dim);}
+.choice-card:active{transform:scale(0.99);}
+.choice-card:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+.choice-card .ct{font-weight:700; font-size:1.02rem; color:var(--amber);}
+.choice-card .cd{font-size:0.8rem; color:var(--text-dim); margin-top:3px; line-height:1.4;}
+
+.stats-bar{
+  display:flex; flex-wrap:wrap; gap:8px;
+  margin-bottom:14px;
+}
+.stat-chip{
+  border:1px solid var(--line);
+  background:var(--bg-inset);
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:0.72rem;
+  color:var(--text-dim);
+  flex:1 1 auto;
+  min-width:74px;
+  text-align:center;
+}
+.stat-chip b{
+  display:block;
+  font-size:1.05rem;
+  color:var(--amber);
+  font-weight:700;
+  font-family:var(--mono);
+}
+.stat-chip.streak b{color:var(--teal);}
+
+.scenario-box{
+  border-left:3px solid var(--teal-dim);
+  background:var(--bg-inset);
+  border-radius:6px;
+  padding:12px 14px;
+  margin-bottom:14px;
+  font-size:0.87rem;
+  line-height:1.55;
+  color:var(--text);
+}
+.scenario-box .acc{color:var(--amber); font-weight:600;}
+
+h2.sec{
+  font-family:var(--serif);
+  font-size:1.02rem;
+  font-weight:600;
+  color:var(--text);
+  margin:0 0 8px 0;
+  display:flex; align-items:center; gap:8px;
+}
+h2.sec .n{
+  color:var(--bg);
+  background:var(--amber);
+  border-radius:50%;
+  width:20px; height:20px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:0.68rem; font-weight:700;
+  flex-shrink:0;
+}
+
+.table-wrap{overflow-x:auto; margin-bottom:6px; border:1px solid var(--line-soft); border-radius:8px;}
+table.datatable{border-collapse:collapse; width:100%; min-width:480px; font-size:0.82rem;}
+table.datatable th, table.datatable td{
+  padding:8px 8px;
+  text-align:center;
+  border-bottom:1px solid var(--line-soft);
+  white-space:nowrap;
+}
+table.datatable th{
+  color:var(--text-dim);
+  font-weight:600;
+  font-size:0.7rem;
+  text-transform:uppercase;
+  letter-spacing:0.04em;
+  background:var(--bg-inset);
+}
+table.datatable td.trial{color:var(--text-faint); font-size:0.78rem;}
+table.datatable td.given{color:var(--amber); font-weight:600;}
+table.datatable tr:last-child td{border-bottom:none;}
+
+input.cell-input, input.field-input{
+  width:82px;
+  background:var(--bg-inset);
+  border:1px solid var(--line);
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:0.85rem;
+  padding:6px 6px;
+  border-radius:5px;
+  text-align:center;
+}
+input.cell-input:focus, input.field-input:focus{
+  outline:none; border-color:var(--teal);
+}
+input.correct{border-color:var(--good); background:rgba(111,207,124,0.08);}
+input.incorrect{border-color:var(--bad); background:rgba(224,100,90,0.08);}
+input:disabled{opacity:0.75;}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:14px 0;
+}
+.field{
+  border:1px solid var(--line-soft);
+  background:var(--bg-inset);
+  border-radius:7px;
+  padding:9px 10px;
+}
+.field label{
+  display:block;
+  font-size:0.68rem;
+  color:var(--text-dim);
+  text-transform:uppercase;
+  letter-spacing:0.05em;
+  margin-bottom:5px;
+}
+.field .fieldrow{display:flex; align-items:center; gap:6px;}
+.field .unit{font-size:0.72rem; color:var(--text-faint);}
+.field input.field-input{width:100%;}
+
+.btn-row{display:flex; flex-wrap:wrap; gap:9px; margin-top:12px;}
+button{
+  font-family:var(--mono);
+  font-weight:600;
+  font-size:0.82rem;
+  border-radius:7px;
+  border:1px solid var(--line);
+  background:var(--bg-inset);
+  color:var(--text);
+  padding:10px 15px;
+  cursor:pointer;
+  transition:border-color 0.15s, background 0.15s, transform 0.1s;
+}
+button:hover{border-color:var(--amber-dim);}
+button:active{transform:scale(0.98);}
+button:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+button:disabled{opacity:0.4; cursor:not-allowed;}
+button.primary{background:var(--amber); color:#1a1a1a; border-color:var(--amber);}
+button.primary:hover{background:var(--amber-dim); border-color:var(--amber-dim);}
+button.secondary{background:var(--teal); color:#0d1f1e; border-color:var(--teal);}
+button.secondary:hover{background:var(--teal-dim); border-color:var(--teal-dim);}
+button.ghost{background:transparent; color:var(--text-dim);}
+button.danger-ghost{background:transparent; color:var(--bad); border-color:rgba(224,100,90,0.35);}
+
+.feedback{
+  margin-top:12px;
+  border-radius:7px;
+  padding:11px 13px;
+  font-size:0.85rem;
+  line-height:1.5;
+  border:1px solid var(--line-soft);
+  background:var(--bg-inset);
+}
+.feedback.win{border-color:rgba(111,207,124,0.4); color:var(--good);}
+.feedback.lose{border-color:rgba(224,100,90,0.4); color:var(--bad);}
+.feedback .score-frac{font-weight:700; font-family:var(--mono);}
+
+.solution{
+  margin-top:12px;
+  border:1px dashed var(--line);
+  border-radius:8px;
+  padding:12px 14px;
+  background:var(--bg-inset);
+  font-size:0.8rem;
+  line-height:1.7;
+  color:var(--text-dim);
+}
+.solution .step{margin-bottom:6px;}
+.solution .step b{color:var(--amber);}
+.solution code{color:var(--teal); font-family:var(--mono);}
+
+.final-summary{
+  text-align:center;
+  padding:10px 0 4px 0;
+}
+.final-summary .bignum{
+  font-family:var(--serif);
+  font-size:2.6rem;
+  font-weight:700;
+  color:var(--amber);
+  line-height:1;
+  margin-bottom:4px;
+}
+.final-summary .label{color:var(--text-dim); font-size:0.85rem; margin-bottom:14px;}
+.final-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;}
+.final-grid .stat-chip b{color:var(--teal);}
+
+footer.tip{
+  text-align:center;
+  color:var(--text-faint);
+  font-size:0.7rem;
+  margin-top:6px;
+  padding-bottom:10px;
+}
+
+@media (max-width:420px){
+  .summary-grid{grid-template-columns:1fr;}
+  header.top h1{font-size:1.28rem;}
+  input.cell-input, input.field-input{width:68px; font-size:0.78rem;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="eyebrow">Lab Statistics Bench</div>
+    <h1>Standard Deviation Trainer</h1>
+    <p>Practice the full workflow: mean &rarr; deviations &rarr; squares &rarr; sum &rarr; sample standard deviation &rarr; percent error &amp; accuracy against an accepted value.</p>
+  </header>
+
+  <!-- SCREEN 1: mode select -->
+  <div id="screen-mode" class="panel">
+    <h2 class="sec"><span class="n">1</span>Choose a mode</h2>
+    <div class="choice-grid">
+      <button type="button" class="choice-card" data-mode="practice">
+        <div class="ct">Practice Mode</div>
+        <div class="cd">One problem at a time, no problem limit. Each problem is scored as correct values / total values, with a Next Problem button to keep going.</div>
+      </button>
+      <button type="button" class="choice-card" data-mode="game">
+        <div class="ct">Game Mode</div>
+        <div class="cd">Run a fixed set of problems (5, 10, or 15). Tracks your score, streak, last score, and high score across runs.</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: game length select -->
+  <div id="screen-gamelen" class="panel hidden">
+    <h2 class="sec"><span class="n">2</span>How many problems?</h2>
+    <div class="choice-grid">
+      <button type="button" class="choice-card" data-len="5">
+        <div class="ct">5 Problems</div>
+        <div class="cd">Quick round.</div>
+      </button>
+      <button type="button" class="choice-card" data-len="10">
+        <div class="ct">10 Problems</div>
+        <div class="cd">Standard round.</div>
+      </button>
+      <button type="button" class="choice-card" data-len="15">
+        <div class="ct">15 Problems</div>
+        <div class="cd">Full round.</div>
+      </button>
+    </div>
+    <div class="btn-row"><button type="button" class="ghost" id="btn-back-to-mode">&larr; Back</button></div>
+  </div>
+
+  <!-- SCREEN 3: problem -->
+  <div id="screen-problem" class="hidden">
+
+    <div class="stats-bar" id="stats-bar"></div>
+
+    <div class="panel">
+      <h2 class="sec"><span class="n">&bull;</span>Scenario</h2>
+      <div class="scenario-box" id="scenario-text"></div>
+
+      <h2 class="sec"><span class="n">2</span>Fill in the deviation table</h2>
+      <p style="font-size:0.78rem;color:var(--text-dim);margin:0 0 10px 0;">First calculate the mean below, then use it to fill in each trial's deviation and squared deviation.</p>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>Step 1 &mdash; Mean (x&#772;)</label>
+        <div class="fieldrow">
+          <input type="number" step="any" class="field-input" id="input-mean" placeholder="0.00">
+          <span class="unit" id="unit-mean"></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="datatable">
+          <thead>
+            <tr>
+              <th>Trial</th>
+              <th>Value (x<sub>i</sub>)</th>
+              <th>x<sub>i</sub> &minus; x&#772;</th>
+              <th>(x<sub>i</sub> &minus; x&#772;)&sup2;</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <h2 class="sec" style="margin-top:16px;"><span class="n">3</span>Sum, standard deviation &amp; error</h2>
+      <div class="summary-grid">
+        <div class="field">
+          <label>Step 4 &mdash; &Sigma;(x<sub>i</sub> &minus; x&#772;)&sup2;</label>
+          <input type="number" step="any" class="field-input" id="input-sumsq" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Step 5 &mdash; s = &radic;(&Sigma;/(n&minus;1))</label>
+          <input type="number" step="any" class="field-input" id="input-stddev" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>Step 6 &mdash; % Error</label>
+          <div class="fieldrow"><input type="number" step="any" class="field-input" id="input-pcterr" placeholder="0.00"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label>Step 7 &mdash; % Accuracy</label>
+          <div class="fieldrow"><input type="number" step="any" class="field-input" id="input-pctacc" placeholder="0.00"><span class="unit">%</span></div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="primary" id="btn-check">Check Answers</button>
+        <button type="button" class="secondary hidden" id="btn-next">Next Problem &rarr;</button>
+        <button type="button" class="ghost" id="btn-solution">Show Correct Procedure</button>
+        <button type="button" class="danger-ghost" id="btn-restart">Restart</button>
+        <button type="button" class="ghost" id="btn-end">End &amp; Return to Start</button>
+      </div>
+
+      <div id="feedback-box" class="feedback hidden"></div>
+      <div id="solution-box" class="solution hidden"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: final game summary -->
+  <div id="screen-final" class="panel hidden">
+    <h2 class="sec"><span class="n">&#10003;</span>Round complete</h2>
+    <div class="final-summary">
+      <div class="bignum" id="final-score">0/0</div>
+      <div class="label" id="final-label">problems fully correct</div>
+      <div class="final-grid">
+        <div class="stat-chip">Last<b id="final-last">&mdash;</b></div>
+        <div class="stat-chip">High Score<b id="final-high">&mdash;</b></div>
+        <div class="stat-chip streak">Best Streak<b id="final-streak">&mdash;</b></div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      <button type="button" class="primary" id="btn-playagain">Play Again</button>
+      <button type="button" class="ghost" id="btn-changemode">Change Mode</button>
+    </div>
+  </div>
+
+  <footer class="tip">Sample standard deviation uses n&minus;1 in the denominator (Bessel's correction).</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- persistence ---------- */
+  const STORE_KEY = "sd_trainer_stats_v1";
+  function loadStats(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){}
+    return { byLen:{ "5":{high:0,last:0}, "10":{high:0,last:0}, "15":{high:0,last:0} }, bestStreak:0 };
+  }
+  function saveStats(s){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){}
+  }
+  let stats = loadStats();
+
+  /* ---------- scenarios ---------- */
+  const SCENARIOS = [
+    { name:"Acid-Base Titration", unit:"mL", accepted:25.00, noise:0.35, decimals:2,
+      text:(n,acc)=>`A student runs ${n} trial titrations of a fixed volume of HCl against standardized NaOH. The accepted volume at the equivalence point is <span class="acc">${acc.toFixed(2)} mL</span>.` },
+    { name:"Density of Aluminum", unit:"g/mL", accepted:2.70, noise:0.05, decimals:3,
+      text:(n,acc)=>`A student measures the density of an aluminum sample ${n} separate times using water displacement. The accepted density of aluminum is <span class="acc">${acc.toFixed(2)} g/mL</span>.` },
+    { name:"Melting Point of Naphthalene", unit:"\u00b0C", accepted:80.2, noise:0.4, decimals:1,
+      text:(n,acc)=>`A student determines the melting point of a naphthalene sample across ${n} trials using a melting-point apparatus. The accepted melting point is <span class="acc">${acc.toFixed(1)}\u00b0C</span>.` },
+    { name:"Molarity of NaCl Solution", unit:"M", accepted:0.150, noise:0.006, decimals:3,
+      text:(n,acc)=>`A student standardizes a NaCl solution ${n} times by titration. The accepted concentration is <span class="acc">${acc.toFixed(3)} M</span>.` },
+    { name:"Percent Yield of Aspirin Synthesis", unit:"%", accepted:82.0, noise:2.5, decimals:1,
+      text:(n,acc)=>`Across ${n} synthesis trials, a student records the percent yield of aspirin. The accepted (theoretical benchmark) yield for this procedure is <span class="acc">${acc.toFixed(1)}%</span>.` },
+    { name:"Molar Mass of Unknown Monoprotic Acid", unit:"g/mol", accepted:118.09, noise:1.8, decimals:2,
+      text:(n,acc)=>`A student determines the molar mass of an unknown monoprotic acid by titration, repeated ${n} times. The accepted molar mass is <span class="acc">${acc.toFixed(2)} g/mol</span>.` },
+    { name:"Heat of Combustion", unit:"kJ/mol", accepted:890.4, noise:12, decimals:1,
+      text:(n,acc)=>`A student measures the heat of combustion of methane using a bomb calorimeter across ${n} trials. The accepted value is <span class="acc">${acc.toFixed(1)} kJ/mol</span>.` },
+    { name:"pH of a Buffer Solution", unit:"pH", accepted:4.74, noise:0.05, decimals:2,
+      text:(n,acc)=>`A student measures the pH of an acetate buffer with a calibrated probe across ${n} trials. The accepted pH (from the Henderson-Hasselbalch equation) is <span class="acc">${acc.toFixed(2)}</span>.` },
+    { name:"Mass of a US Quarter", unit:"g", accepted:5.670, noise:0.015, decimals:3,
+      text:(n,acc)=>`A student weighs the same US quarter ${n} times on an analytical balance. The accepted (US Mint specification) mass is <span class="acc">${acc.toFixed(3)} g</span>.` },
+    { name:"Boiling Point of Ethanol-Water Mixture", unit:"\u00b0C", accepted:78.4, noise:0.6, decimals:1,
+      text:(n,acc)=>`A student records the boiling point of a 95% ethanol-water mixture across ${n} trials. The accepted boiling point is <span class="acc">${acc.toFixed(1)}\u00b0C</span>.` }
+  ];
+
+  function round(v,d){ const f=Math.pow(10,d); return Math.round((v+Number.EPSILON)*f)/f; }
+  function gaussianRandom(){
+    let u=0,v=0;
+    while(u===0) u=Math.random();
+    while(v===0) v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+  function fmt(v,d){ return v.toFixed(d); }
+
+  function generateProblem(){
+    const scenario = SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)];
+    const n = 4 + Math.floor(Math.random()*7); // 4..10
+    const sign = Math.random()<0.5 ? -1 : 1;
+    const biasPct = 0.005 + Math.random()*0.035; // 0.5% - 4%
+    const center = scenario.accepted + sign*scenario.accepted*biasPct;
+    const values = [];
+    for(let i=0;i<n;i++){
+      values.push(round(center + gaussianRandom()*scenario.noise, scenario.decimals));
+    }
+    const mean = values.reduce((a,b)=>a+b,0)/n;
+    const diffs = values.map(v=>v-mean);
+    const sqs = diffs.map(d=>d*d);
+    const sumSq = sqs.reduce((a,b)=>a+b,0);
+    const variance = sumSq/(n-1);
+    const stdDev = Math.sqrt(variance);
+    const pctErr = Math.abs(mean - scenario.accepted)/scenario.accepted*100;
+    const pctAcc = 100 - pctErr;
+    return { scenario, n, values, mean, diffs, sqs, sumSq, stdDev, pctErr, pctAcc };
+  }
+
+  function isClose(user, correct, decimals){
+    if(!isFinite(user)) return false;
+    const eps = Math.max(Math.abs(correct)*0.02, 2*Math.pow(10,-decimals));
+    return Math.abs(user - correct) <= eps;
+  }
+
+  /* ---------- app state ---------- */
+  const state = {
+    mode: null,        // 'practice' | 'game'
+    gameLen: 0,
+    gameIndex: 0,
+    gameScore: 0,
+    streak: 0,
+    problem: null,
+    checked: false,
+    revealed: false
+  };
+
+  /* ---------- DOM refs ---------- */
+  const screenMode = document.getElementById('screen-mode');
+  const screenGamelen = document.getElementById('screen-gamelen');
+  const screenProblem = document.getElementById('screen-problem');
+  const screenFinal = document.getElementById('screen-final');
+
+  const statsBar = document.getElementById('stats-bar');
+  const scenarioText = document.getElementById('scenario-text');
+  const tableBody = document.getElementById('table-body');
+  const unitMean = document.getElementById('unit-mean');
+  const inputMean = document.getElementById('input-mean');
+  const inputSumsq = document.getElementById('input-sumsq');
+  const inputStddev = document.getElementById('input-stddev');
+  const inputPcterr = document.getElementById('input-pcterr');
+  const inputPctacc = document.getElementById('input-pctacc');
+  const btnCheck = document.getElementById('btn-check');
+  const btnNext = document.getElementById('btn-next');
+  const btnSolution = document.getElementById('btn-solution');
+  const btnRestart = document.getElementById('btn-restart');
+  const feedbackBox = document.getElementById('feedback-box');
+  const solutionBox = document.getElementById('solution-box');
+
+  function showScreen(name){
+    screenMode.classList.toggle('hidden', name!=='mode');
+    screenGamelen.classList.toggle('hidden', name!=='gamelen');
+    screenProblem.classList.toggle('hidden', name!=='problem');
+    screenFinal.classList.toggle('hidden', name!=='final');
+  }
+
+  /* ---------- mode selection ---------- */
+  document.querySelectorAll('#screen-mode .choice-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      state.mode = card.dataset.mode;
+      if(state.mode === 'practice'){
+        startPracticeProblem();
+      } else {
+        showScreen('gamelen');
+      }
+    });
+  });
+
+  document.getElementById('btn-back-to-mode').addEventListener('click', ()=> showScreen('mode'));
+
+  document.querySelectorAll('#screen-gamelen .choice-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      state.gameLen = parseInt(card.dataset.len,10);
+      state.gameIndex = 0;
+      state.gameScore = 0;
+      state.streak = 0;
+      startGameProblem();
+    });
+  });
+
+  /* ---------- render stats bar ---------- */
+  function renderStatsBar(){
+    statsBar.innerHTML = '';
+    const chips = [];
+    if(state.mode === 'game'){
+      chips.push(['Problem', `${state.gameIndex+1}/${state.gameLen}`]);
+      chips.push(['Score', `${state.gameScore}`]);
+      chips.push(['Streak', `${state.streak}`, 'streak']);
+      const lenStats = stats.byLen[String(state.gameLen)] || {high:0,last:0};
+      chips.push(['High Score', `${lenStats.high}/${state.gameLen}`]);
+      chips.push(['Last Score', `${lenStats.last}/${state.gameLen}`]);
+    } else {
+      chips.push(['Mode', 'Practice']);
+      chips.push(['Best Streak', `${stats.bestStreak}`, 'streak']);
+    }
+    chips.forEach(c=>{
+      const div = document.createElement('div');
+      div.className = 'stat-chip' + (c[2] ? ' '+c[2] : '');
+      div.innerHTML = `${c[0]}<b>${c[1]}</b>`;
+      statsBar.appendChild(div);
+    });
+  }
+
+  /* ---------- problem rendering ---------- */
+  function renderProblem(){
+    const p = state.problem;
+    scenarioText.innerHTML = p.scenario.text(p.n, p.scenario.accepted);
+    unitMean.textContent = p.scenario.unit;
+
+    tableBody.innerHTML = '';
+    p.values.forEach((v,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="trial">${i+1}</td>
+        <td class="given">${fmt(v,p.scenario.decimals)}</td>
+        <td><input type="number" step="any" class="cell-input" data-role="diff" data-idx="${i}" placeholder="0.00"></td>
+        <td><input type="number" step="any" class="cell-input" data-role="sq" data-idx="${i}" placeholder="0.00"></td>
+      `;
+      tableBody.appendChild(tr);
+    });
+
+    [inputMean, inputSumsq, inputStddev, inputPcterr, inputPctacc].forEach(el=>{
+      el.value = '';
+      el.disabled = false;
+      el.classList.remove('correct','incorrect');
+    });
+    document.querySelectorAll('.cell-input').forEach(el=>{
+      el.disabled = false;
+      el.classList.remove('correct','incorrect');
+    });
+
+    feedbackBox.classList.add('hidden');
+    solutionBox.classList.add('hidden');
+    btnNext.classList.add('hidden');
+    btnCheck.disabled = false;
+    btnCheck.classList.remove('hidden');
+    btnSolution.textContent = 'Show Correct Procedure';
+    state.checked = false;
+    state.revealed = false;
+
+    renderStatsBar();
+  }
+
+  function startPracticeProblem(){
+    state.problem = generateProblem();
+    showScreen('problem');
+    renderProblem();
+  }
+
+  function startGameProblem(){
+    state.problem = generateProblem();
+    showScreen('problem');
+    renderProblem();
+  }
+
+  /* ---------- checking ---------- */
+  function gatherAndGrade(){
+    const p = state.problem;
+    let correctCount = 0;
+    let totalCount = 0;
+
+    // mean
+    totalCount++;
+    const meanVal = parseFloat(inputMean.value);
+    const meanOk = isClose(meanVal, p.mean, p.scenario.decimals);
+    markInput(inputMean, meanOk);
+    if(meanOk) correctCount++;
+
+    // per-row diff & sq
+    document.querySelectorAll('.cell-input').forEach(el=>{
+      totalCount++;
+      const idx = parseInt(el.dataset.idx,10);
+      const role = el.dataset.role;
+      const userVal = parseFloat(el.value);
+      const correctVal = role === 'diff' ? p.diffs[idx] : p.sqs[idx];
+      const ok = isClose(userVal, correctVal, p.scenario.decimals+1);
+      markInput(el, ok);
+      if(ok) correctCount++;
+    });
+
+    // sumSq
+    totalCount++;
+    const sumOk = isClose(parseFloat(inputSumsq.value), p.sumSq, p.scenario.decimals+1);
+    markInput(inputSumsq, sumOk);
+    if(sumOk) correctCount++;
+
+    // stddev
+    totalCount++;
+    const sdOk = isClose(parseFloat(inputStddev.value), p.stdDev, p.scenario.decimals+1);
+    markInput(inputStddev, sdOk);
+    if(sdOk) correctCount++;
+
+    // pct error
+    totalCount++;
+    const peOk = isClose(parseFloat(inputPcterr.value), p.pctErr, 1);
+    markInput(inputPcterr, peOk);
+    if(peOk) correctCount++;
+
+    // pct accuracy
+    totalCount++;
+    const paOk = isClose(parseFloat(inputPctacc.value), p.pctAcc, 1);
+    markInput(inputPctacc, paOk);
+    if(paOk) correctCount++;
+
+    return { correctCount, totalCount };
+  }
+
+  function markInput(el, ok){
+    el.classList.remove('correct','incorrect');
+    el.classList.add(ok ? 'correct' : 'incorrect');
+  }
+
+  function disableAllInputs(){
+    document.querySelectorAll('.cell-input, .field-input').forEach(el=> el.disabled = true);
+  }
+
+  btnCheck.addEventListener('click', ()=>{
+    if(state.checked) return;
+    const { correctCount, totalCount } = gatherAndGrade();
+    state.checked = true;
+    disableAllInputs();
+    btnCheck.classList.add('hidden');
+    btnSolution.disabled = false;
+
+    const fracOk = correctCount / totalCount;
+    const fullyCorrect = correctCount === totalCount;
+
+    feedbackBox.classList.remove('hidden','win','lose');
+    feedbackBox.classList.add(fullyCorrect ? 'win' : (fracOk >= 0.5 ? 'lose' : 'lose'));
+
+    if(state.mode === 'practice'){
+      feedbackBox.innerHTML = `You got <span class="score-frac">${correctCount}/${totalCount}</span> values correct on this problem.` +
+        (fullyCorrect ? ' Perfect run \u2014 nice work.' : ' Review the highlighted fields, or show the correct procedure below.');
+      btnNext.classList.remove('hidden');
+    } else {
+      // game mode
+      if(fullyCorrect){
+        state.gameScore++;
+        state.streak++;
+        if(state.streak > stats.bestStreak){ stats.bestStreak = state.streak; saveStats(stats); }
+        feedbackBox.innerHTML = `<span class="score-frac">${correctCount}/${totalCount}</span> correct \u2014 problem solved! Streak: ${state.streak}.`;
+      } else {
+        state.streak = 0;
+        feedbackBox.innerHTML = `<span class="score-frac">${correctCount}/${totalCount}</span> correct \u2014 not quite a full solve. Streak reset.`;
+      }
+      renderStatsBar();
+      btnNext.textContent = (state.gameIndex+1 < state.gameLen) ? 'Next Problem \u2192' : 'See Final Score \u2192';
+      btnNext.classList.remove('hidden');
+    }
+  });
+
+  btnSolution.addEventListener('click', ()=>{
+    const p = state.problem;
+    if(!state.checked){
+      // treat reveal as forfeiting this problem's score
+      disableAllInputs();
+      btnCheck.classList.add('hidden');
+      state.checked = true;
+      if(state.mode === 'game'){
+        state.streak = 0;
+        renderStatsBar();
+        btnNext.textContent = (state.gameIndex+1 < state.gameLen) ? 'Next Problem \u2192' : 'See Final Score \u2192';
+      } else {
+        btnNext.textContent = 'Next Problem \u2192';
+      }
+      btnNext.classList.remove('hidden');
+    }
+    state.revealed = true;
+    const d = p.scenario.decimals;
+    const rows = p.values.map((v,i)=>`x<sub>${i+1}</sub>=${fmt(v,d)} \u2192 diff=${fmt(p.diffs[i],d+1)}, sq=${fmt(p.sqs[i],d+1)}`).join('<br>');
+    solutionBox.classList.remove('hidden');
+    solutionBox.innerHTML = `
+      <div class="step"><b>Step 1 (Mean):</b> x&#772; = (${p.values.map(v=>fmt(v,d)).join(' + ')}) / ${p.n} = <code>${fmt(p.mean,d+1)} ${p.scenario.unit}</code></div>
+      <div class="step"><b>Steps 2&ndash;3 (Deviations &amp; squares):</b><br>${rows}</div>
+      <div class="step"><b>Step 4 (Sum of squares):</b> &Sigma;(x<sub>i</sub>&minus;x&#772;)&sup2; = <code>${fmt(p.sumSq,d+2)}</code></div>
+      <div class="step"><b>Step 5 (Std. deviation):</b> s = &radic;(${fmt(p.sumSq,d+2)} / (${p.n}&minus;1)) = <code>${fmt(p.stdDev,d+1)} ${p.scenario.unit}</code></div>
+      <div class="step"><b>Step 6 (% Error):</b> |${fmt(p.mean,d+1)} &minus; ${p.scenario.accepted.toFixed(d)}| / ${p.scenario.accepted.toFixed(d)} &times; 100 = <code>${fmt(p.pctErr,1)}%</code></div>
+      <div class="step"><b>Step 7 (% Accuracy):</b> 100 &minus; ${fmt(p.pctErr,1)} = <code>${fmt(p.pctAcc,1)}%</code></div>
+    `;
+  });
+
+  btnNext.addEventListener('click', ()=>{
+    if(state.mode === 'practice'){
+      startPracticeProblem();
+    } else {
+      state.gameIndex++;
+      if(state.gameIndex >= state.gameLen){
+        finishGame();
+      } else {
+        startGameProblem();
+      }
+    }
+  });
+
+  function finishGame(){
+    const lenKey = String(state.gameLen);
+    const prev = stats.byLen[lenKey] || {high:0,last:0};
+    const newHigh = Math.max(prev.high, state.gameScore);
+    stats.byLen[lenKey] = { high:newHigh, last:state.gameScore };
+    saveStats(stats);
+
+    document.getElementById('final-score').textContent = `${state.gameScore}/${state.gameLen}`;
+    document.getElementById('final-label').textContent = 'problems fully correct';
+    document.getElementById('final-last').textContent = `${state.gameScore}/${state.gameLen}`;
+    document.getElementById('final-high').textContent = `${newHigh}/${state.gameLen}`;
+    document.getElementById('final-streak').textContent = `${stats.bestStreak}`;
+    showScreen('final');
+  }
+
+  document.getElementById('btn-playagain').addEventListener('click', ()=>{
+    if(state.mode === 'game'){
+      state.gameIndex = 0;
+      state.gameScore = 0;
+      state.streak = 0;
+      startGameProblem();
+    } else {
+      startPracticeProblem();
+    }
+  });
+  document.getElementById('btn-changemode').addEventListener('click', ()=>{
+    state.mode = null;
+    showScreen('mode');
+  });
+
+  btnRestart.addEventListener('click', ()=>{
+    if(state.mode === 'game'){
+      const ok = confirm('Restart this game? Your current run progress and streak will reset.');
+      if(!ok) return;
+      state.gameIndex = 0;
+      state.gameScore = 0;
+      state.streak = 0;
+      startGameProblem();
+    } else {
+      startPracticeProblem();
+    }
+  });
+
+  const btnEnd = document.getElementById('btn-end');
+  btnEnd.addEventListener('click', ()=>{
+    const inProgress = state.mode === 'game' ? (state.gameIndex > 0 || state.gameScore > 0 || state.checked) : true;
+    const msg = state.mode === 'game'
+      ? 'End this game and return to the start screen? Your current run progress will be lost (your saved high score and last score stay as they are).'
+      : 'End practice and return to the start screen?';
+    if(inProgress){
+      const ok = confirm(msg);
+      if(!ok) return;
+    }
+    state.mode = null;
+    state.gameIndex = 0;
+    state.gameScore = 0;
+    state.streak = 0;
+    state.problem = null;
+    showScreen('mode');
+  });
+
+  /* ---------- init ---------- */
+  showScreen('mode');
+})();
+</script>
+</body>
+</html>

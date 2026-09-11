@@ -19,12 +19,30 @@
   --text-faint: #6b7278;
   --amber: #e9c46a;
   --amber-dim: #c9a24d;
+  --amber-text: #e9c46a;
   --teal: #4ecdc4;
   --teal-dim: #3aa39b;
+  --teal-text: #4ecdc4;
   --bad: #e0645a;
   --good: #6fcf7c;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --serif: 'Fraunces', Georgia, serif;
+}
+
+[data-theme="light"]{
+  --bg:#f4f1e9;
+  --bg-panel:#ffffff;
+  --bg-inset:#f2eee3;
+  --grid-line: rgba(120,90,40,0.05);
+  --line: #d9d2c0;
+  --line-soft: #e6e0d2;
+  --text: #2a2620;
+  --text-dim: #6b6558;
+  --text-faint: #9a9484;
+  --amber-text: #9c6b0f;
+  --teal-text: #0e8f83;
+  --bad: #c0392b;
+  --good: #2f8f43;
 }
 
 *{box-sizing:border-box;}
@@ -39,6 +57,7 @@ body{
   min-height:100vh;
   padding:14px;
   -webkit-tap-highlight-color: transparent;
+  transition:background-color 0.2s, color 0.2s;
 }
 
 .app{max-width:760px;margin:0 auto;}
@@ -75,10 +94,27 @@ header.top p{
   font-size:0.68rem;
   letter-spacing:0.14em;
   text-transform:uppercase;
-  color:var(--teal);
+  color:var(--teal-text);
   font-weight:600;
   margin-bottom:6px;
 }
+.top-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+#themeToggleBtn{
+  font-family:var(--mono);
+  font-size:0.66rem;
+  font-weight:600;
+  letter-spacing:0.05em;
+  text-transform:uppercase;
+  border:1px solid var(--line);
+  background:var(--bg-inset);
+  color:var(--text-dim);
+  border-radius:7px;
+  padding:5px 10px;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+#themeToggleBtn:hover{border-color:var(--amber-dim); color:var(--text);}
 
 .panel{
   border:1px solid var(--line);
@@ -106,7 +142,7 @@ header.top p{
 .choice-card:hover{border-color:var(--amber-dim);}
 .choice-card:active{transform:scale(0.99);}
 .choice-card:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
-.choice-card .ct{font-weight:700; font-size:1.02rem; color:var(--amber);}
+.choice-card .ct{font-weight:700; font-size:1.02rem; color:var(--amber-text);}
 .choice-card .cd{font-size:0.8rem; color:var(--text-dim); margin-top:3px; line-height:1.4;}
 
 .stats-bar{
@@ -127,11 +163,11 @@ header.top p{
 .stat-chip b{
   display:block;
   font-size:1.05rem;
-  color:var(--amber);
+  color:var(--amber-text);
   font-weight:700;
   font-family:var(--mono);
 }
-.stat-chip.streak b{color:var(--teal);}
+.stat-chip.streak b{color:var(--teal-text);}
 
 .scenario-box{
   border-left:3px solid var(--teal-dim);
@@ -143,7 +179,7 @@ header.top p{
   line-height:1.55;
   color:var(--text);
 }
-.scenario-box .acc{color:var(--amber); font-weight:600;}
+.scenario-box .acc{color:var(--amber-text); font-weight:600;}
 
 h2.sec{
   font-family:var(--serif);
@@ -180,7 +216,7 @@ table.datatable th{
   background:var(--bg-inset);
 }
 table.datatable td.trial{color:var(--text-faint); font-size:0.78rem;}
-table.datatable td.given{color:var(--amber); font-weight:600;}
+table.datatable td.given{color:var(--amber-text); font-weight:600;}
 table.datatable tr:last-child td{border-bottom:none;}
 
 input.cell-input, input.field-input{
@@ -273,8 +309,8 @@ button.danger-ghost{background:transparent; color:var(--bad); border-color:rgba(
   color:var(--text-dim);
 }
 .solution .step{margin-bottom:6px;}
-.solution .step b{color:var(--amber);}
-.solution code{color:var(--teal); font-family:var(--mono);}
+.solution .step b{color:var(--amber-text);}
+.solution code{color:var(--teal-text); font-family:var(--mono);}
 
 .final-summary{
   text-align:center;
@@ -284,13 +320,13 @@ button.danger-ghost{background:transparent; color:var(--bad); border-color:rgba(
   font-family:var(--serif);
   font-size:2.6rem;
   font-weight:700;
-  color:var(--amber);
+  color:var(--amber-text);
   line-height:1;
   margin-bottom:4px;
 }
 .final-summary .label{color:var(--text-dim); font-size:0.85rem; margin-bottom:14px;}
 .final-grid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;}
-.final-grid .stat-chip b{color:var(--teal);}
+.final-grid .stat-chip b{color:var(--teal-text);}
 
 footer.tip{
   text-align:center;
@@ -311,7 +347,10 @@ footer.tip{
 <div class="app">
 
   <header class="top">
-    <div class="eyebrow">Lab Statistics Bench</div>
+    <div class="top-row">
+      <div class="eyebrow">Lab Statistics Bench</div>
+      <button type="button" id="themeToggleBtn">Light mode</button>
+    </div>
     <h1>Standard Deviation Trainer</h1>
     <p>Practice the full workflow: mean &rarr; deviations &rarr; squares &rarr; sum &rarr; sample standard deviation &rarr; percent error &amp; accuracy against an accepted value.</p>
   </header>
@@ -442,6 +481,29 @@ footer.tip{
 <script>
 (function(){
   "use strict";
+
+  /* ---------- theme (dark/light) ---------- */
+  const THEME_KEY = "sd_trainer_theme_v1";
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  function applyTheme(theme){
+    if(theme === 'light'){
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeToggleBtn.textContent = 'Dark mode';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggleBtn.textContent = 'Light mode';
+    }
+    try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
+  }
+  (function initTheme(){
+    let stored = null;
+    try{ stored = localStorage.getItem(THEME_KEY); }catch(e){}
+    applyTheme(stored === 'light' ? 'light' : 'dark'); // default: dark mode
+  })();
+  themeToggleBtn.addEventListener('click', ()=>{
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
 
   /* ---------- persistence ---------- */
   const STORE_KEY = "sd_trainer_stats_v1";

@@ -9,6 +9,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
+    --paper:#12160F;
+    --paper-deep:#1A2016;
+    --grid-line: rgba(180,196,160,0.055);
+    --grid-line-strong: rgba(180,196,160,0.09);
+    --ink:#EAF0DE;
+    --ink-soft:#A8B89C;
+    --ink-faint:#71806A;
+    --card:#1C2318;
+    --card-edge: rgba(234,240,222,0.12);
+    --flame:#2FB897;
+    --flame-deep:#4FE6C4;
+    --flame-bg: rgba(79,230,196,0.14);
+    --copper:#E89A5C;
+    --copper-bg: rgba(232,154,92,0.14);
+    --violet:#B79FE0;
+    --violet-bg: rgba(183,159,224,0.14);
+    --alert:#F0808C;
+    --alert-bg: rgba(240,128,140,0.13);
+    --shadow: 0 1px 2px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.5);
+    --hover-tint: rgba(234,240,222,0.08);
+  }
+
+  [data-theme="light"]{
     --paper:#EEF1E2;
     --paper-deep:#E4E9D6;
     --grid-line: rgba(70,84,58,0.10);
@@ -28,6 +51,7 @@
     --alert:#B23A48;
     --alert-bg: rgba(178,58,72,0.09);
     --shadow: 0 1px 2px rgba(28,41,34,0.06), 0 8px 24px rgba(28,41,34,0.08);
+    --hover-tint: rgba(28,41,34,0.06);
   }
 
   *{ box-sizing:border-box; }
@@ -42,6 +66,7 @@
       var(--paper);
     min-height:100vh;
     padding: 28px 18px 60px;
+    transition: background-color .2s ease, color .2s ease;
   }
 
   .wrap{ max-width:1080px; margin:0 auto; }
@@ -131,9 +156,22 @@
   .btn.secondary{
     background:transparent; color:var(--ink);
   }
-  .btn.secondary:hover{ background:rgba(28,41,34,0.06); }
+  .btn.secondary:hover{ background:var(--hover-tint); }
   .btn:disabled{ opacity:.45; cursor:not-allowed; }
   .btn.new-problem{ margin-left:auto; }
+
+  #themeToggleBtn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase;
+    padding:7px 12px;
+    border-radius:3px;
+    border:1.5px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  #themeToggleBtn:hover{ background:var(--hover-tint); }
 
   /* ---------- Layout ---------- */
   .layout{
@@ -226,7 +264,8 @@
     padding:11px 14px;
     border:1.5px solid var(--ink);
     border-radius:4px;
-    background:#fff;
+    background:var(--card);
+    color:var(--ink);
   }
   .unit-suffix{
     display:flex; align-items:center;
@@ -366,6 +405,7 @@
       <div class="subtitle">Dimensional analysis practice across the SI and British systems — length, volume, density, and speed. Every problem takes at least two conversion steps.</div>
     </div>
     <div class="score-panel">
+      <button id="themeToggleBtn" type="button" style="margin-bottom:10px;">Light mode</button>
       <div class="big"><span id="scoreCorrect">0</span><span style="color:var(--ink-faint)">/</span><span id="scoreTotal">0</span></div>
       <div class="lbl">Correct</div>
       <div class="streak" id="streakBox" style="visibility:hidden;">
@@ -458,6 +498,29 @@
 <script>
 (function(){
   "use strict";
+
+  /* ============== THEME (dark / light) ============== */
+  const THEME_KEY = 'unitConvLabTheme';
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  function applyTheme(theme){
+    if(theme === 'light'){
+      document.documentElement.setAttribute('data-theme', 'light');
+      themeToggleBtn.textContent = 'Dark mode';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      themeToggleBtn.textContent = 'Light mode';
+    }
+    try{ localStorage.setItem(THEME_KEY, theme); }catch(e){}
+  }
+  (function initTheme(){
+    let stored = null;
+    try{ stored = localStorage.getItem(THEME_KEY); }catch(e){}
+    applyTheme(stored === 'light' ? 'light' : 'dark'); // default: dark mode
+  })();
+  themeToggleBtn.addEventListener('click', ()=>{
+    const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+  });
 
   /* ============== CONVERSION GRAPHS ============== */
   const graphs = {

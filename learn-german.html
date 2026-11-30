@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Deutsch Fünf — 5 minutes of German a day</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🇩🇪%3C/text%3E%3C/svg%3E" />
+<style>
+  /* ============================================================
+     Reset and base
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+  input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  :root {
+    /* Light theme (default) */
+    --bg: #f8fafc;
+    --bg-soft: #ffffff;
+    --bg-elev: #ffffff;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-mute: #94a3b8;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #dbeafe;
+    --accent-text: #ffffff;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,.12);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-lg: 22px;
+    --nav-bg: rgba(255,255,255,.85);
+    --nav-border: rgba(15,23,42,.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --bg-soft: #111a2e;
+    --bg-elev: #16223b;
+    --text: #e6edf7;
+    --text-soft: #aab7c9;
+    --text-mute: #6b7a93;
+    --border: #1f2c47;
+    --border-strong: #2c3a59;
+    --accent: #60a5fa;
+    --accent-hover: #3b82f6;
+    --accent-soft: #1e3a8a;
+    --accent-text: #0b1220;
+    --success: #4ade80;
+    --success-soft: #14532d;
+    --warning: #fbbf24;
+    --warning-soft: #78350f;
+    --danger: #f87171;
+    --danger-soft: #7f1d1d;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.25);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+    --nav-bg: rgba(11,18,32,.85);
+    --nav-border: rgba(255,255,255,.06);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  /* ============================================================
+     App layout
+     ============================================================ */
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 88px;
+    padding-top: env(safe-area-inset-top, 0);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--nav-border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -.01em;
+  }
+  .brand-flag {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+    background: linear-gradient(#000 33.33%, #dd0000 33.33%, #dd0000 66.66%, #ffce00 66.66%);
+    position: relative;
+  }
+  .brand-name { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-name small { font-weight: 500; font-size: 11px; color: var(--text-mute); letter-spacing: .02em; }
+
+  .topbar-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ============================================================
+     Main view / route container
+     ============================================================ */
+  .view { padding: 18px 16px; display: none; }
+  .view.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  h1.page-title { font-size: 26px; line-height: 1.15; margin: 4px 0 6px; letter-spacing: -.02em; }
+  .page-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 18px; }
+
+  /* ============================================================
+     Cards
+     ============================================================ */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color .15s ease, transform .1s ease;
+    min-height: 44px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.btn-secondary { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-strong); }
+  .btn.btn-secondary:hover { background: var(--bg-soft); }
+  .btn.btn-ghost { background: transparent; color: var(--text); }
+  .btn.btn-large { padding: 16px 22px; font-size: 16px; min-height: 56px; border-radius: 14px; width: 100%; }
+  .btn.btn-danger { background: var(--danger); }
+  .btn.btn-danger:hover { background: #b91c1c; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .chip.muted { background: var(--bg-soft); color: var(--text-soft); border-color: var(--border); }
+  .chip.success { background: var(--success-soft); color: var(--success); }
+
+  /* ============================================================
+     Bottom navigation
+     ============================================================ */
+  .nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--nav-border);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 6px 8px;
+    color: var(--text-mute);
+    font-size: 11px;
+    gap: 3px;
+    transition: color .15s ease;
+    min-height: 56px;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn:active { transform: scale(.95); }
+
+  /* ============================================================
+     Home / Stats
+     ============================================================ */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .stat .label { color: var(--text-soft); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
+  .stat .sub { color: var(--text-mute); font-size: 12px; margin-top: 2px; }
+  .stat.primary { background: linear-gradient(135deg, var(--accent), var(--accent-hover)); color: var(--accent-text); border-color: transparent; }
+  .stat.primary .label { color: rgba(255,255,255,.85); }
+  .stat.primary .sub { color: rgba(255,255,255,.75); }
+
+  .progress-bar {
+    width: 100%; height: 8px;
+    background: var(--bg-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    border-radius: 999px;
+    transition: width .4s ease;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .calendar .day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+  .calendar .day.done { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .calendar .day.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ============================================================
+     Practice view
+     ============================================================ */
+  .practice-timer {
+    text-align: center;
+    margin: 4px 0 18px;
+  }
+  .practice-timer .ring {
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto;
+  }
+  .practice-timer svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .practice-timer .ring-bg { stroke: var(--border); fill: none; stroke-width: 10; }
+  .practice-timer .ring-fg { stroke: var(--accent); fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .practice-timer .ring-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .practice-timer .time { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .practice-timer .label { color: var(--text-mute); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+  .phrase-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .phrase-card .category {
+    color: var(--text-mute);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+  }
+  .phrase-card .de {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+    margin-bottom: 6px;
+  }
+  .phrase-card .pron {
+    color: var(--text-soft);
+    font-style: italic;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+  .phrase-card .en {
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+  .phrase-card .audio-row {
+    display: flex; justify-content: center; gap: 10px;
+    margin-top: 14px;
+  }
+  .audio-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .audio-btn:active { transform: scale(.94); }
+  .audio-btn.listening { background: var(--danger-soft); color: var(--danger); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.4);} 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0);} }
+  .audio-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .audio-btn.filled { fill: currentColor; }
+
+  .practice-progress {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .practice-progress .dots { display: flex; gap: 4px; }
+  .practice-progress .dots > span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .practice-progress .dots > span.done { background: var(--accent); }
+
+  .transcript {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    color: var(--text-soft);
+    font-size: 14px;
+    min-height: 36px;
+    text-align: left;
+    border: 1px dashed var(--border-strong);
+  }
+  .transcript.success { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .transcript.error { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+  /* ============================================================
+     Phrases library
+     ============================================================ */
+  .search {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .search input::placeholder { color: var(--text-mute); }
+  .search svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; stroke: var(--text-mute); fill: none; stroke-width: 2;
+  }
+
+  .category-bar {
+    display: flex; gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .category-bar::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .cat-pill.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+  .phrase-list { display: flex; flex-direction: column; gap: 10px; }
+  .phrase-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: background-color .15s ease;
+  }
+  .phrase-item:active { background: var(--bg-soft); }
+  .phrase-item .text { min-width: 0; flex: 1; }
+  .phrase-item .de { font-weight: 600; font-size: 16px; margin-bottom: 2px; line-height: 1.3; }
+  .phrase-item .en { color: var(--text-soft); font-size: 13px; }
+  .phrase-item .pron { color: var(--text-mute); font-size: 12px; font-style: italic; margin-top: 2px; }
+  .phrase-item .audio-btn { flex: 0 0 auto; }
+
+  /* ============================================================
+     Settings
+     ============================================================ */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .label { font-weight: 600; font-size: 15px; }
+  .setting-row .help { color: var(--text-soft); font-size: 13px; margin-top: 2px; }
+
+  /* Toggle */
+  .toggle {
+    position: relative;
+    width: 46px; height: 26px;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background-color .2s ease;
+    flex: 0 0 auto;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform .2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Select */
+  select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  /* ============================================================
+     Toast / banner
+     ============================================================ */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 100px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 60;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); color: white; }
+  .toast.error { background: var(--danger); color: white; }
+
+  /* ============================================================
+     Modal
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; animation: fade .2s ease; }
+  .modal {
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 22px; }
+  .modal p { color: var(--text-soft); margin: 0 0 18px; font-size: 14px; }
+
+  /* ============================================================
+     Empty state
+     ============================================================ */
+  .empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+
+  /* Helpers */
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .text-center { text-align: center; }
+  .small { font-size: 12px; color: var(--text-mute); }
+  .hide { display: none !important; }
+
+  /* Confetti */
+  .confetti { position: fixed; pointer-events: none; inset: 0; z-index: 55; overflow: hidden; }
+  .confetti span {
+    position: absolute; top: -10px; display: block;
+    width: 10px; height: 14px;
+    background: var(--accent);
+    animation: fall 2s linear forwards;
+  }
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  /* Reduce motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-flag" aria-hidden="true"></div>
+      <div class="brand-name">
+        <span>Deutsch Fünf</span>
+        <small>5 minutes of German a day</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggleTop" aria-label="Toggle theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" id="themeIconTop"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== HOME VIEW ========== -->
+  <section class="view active" id="view-home" aria-labelledby="home-title">
+    <h1 class="page-title" id="home-title">Willkommen! 👋</h1>
+    <p class="page-sub" id="welcomeMsg">Ready to learn some German today?</p>
+
+    <div class="stat primary mb-3">
+      <div class="label">Today's goal</div>
+      <div class="value" id="todayMin">0 / 5 min</div>
+      <div class="progress-bar mt-2"><span id="todayBar" style="width:0%"></span></div>
+      <div class="sub mt-2" id="todaySub">Start a 5-minute session to begin.</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="label">Streak 🔥</div>
+        <div class="value" id="statStreak">0</div>
+        <div class="sub">days in a row</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total minutes</div>
+        <div class="value" id="statMinutes">0</div>
+        <div class="sub">of practice</div>
+      </div>
+      <div class="stat">
+        <div class="label">Phrases learned</div>
+        <div class="value" id="statPhrases">0</div>
+        <div class="sub">marked as known</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sessions</div>
+        <div class="value" id="statSessions">0</div>
+        <div class="sub">completed</div>
+      </div>
+    </div>
+
+    <button class="btn btn-large" id="startPracticeBtn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 21 12 6 21 6 3" fill="currentColor"/></svg>
+      Start today's practice
+    </button>
+
+    <div class="card mt-4">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <div style="font-weight:600;">Last 14 days</div>
+          <div class="small">Green = practiced at least 3 min</div>
+        </div>
+        <div id="calendarCount" class="chip muted">0 / 14</div>
+      </div>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <div style="font-weight:600;">Quick tip</div>
+          <div class="small mt-2">Tap the speaker 🔊 to hear the German, then tap the mic 🎤 to repeat it back. Aim to match within 60 seconds per phrase.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRACTICE VIEW ========== -->
+  <section class="view" id="view-practice" aria-labelledby="practice-title">
+    <h1 class="page-title" id="practice-title">Practice</h1>
+    <p class="page-sub" id="practiceSub">Listen, repeat, and feel the rhythm.</p>
+
+    <div class="practice-timer">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314.159" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-text">
+          <div class="time" id="timerText">5:00</div>
+          <div class="label" id="timerLabel">Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="practice-progress">
+      <span id="phraseProgress">Phrase 0 / 0</span>
+      <div class="dots" id="phraseDots"></div>
+    </div>
+
+    <div class="phrase-card" id="phraseCard">
+      <div class="category" id="phraseCategory">—</div>
+      <div class="de" id="phraseDe">—</div>
+      <div class="pron" id="phrasePron">—</div>
+      <div class="en" id="phraseEn">—</div>
+      <div class="audio-row">
+        <button class="audio-btn" id="btnSpeak" aria-label="Play pronunciation" title="Play pronunciation">
+          <svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-btn" id="btnMic" aria-label="Speak" title="Tap and speak the German phrase">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="audio-btn" id="btnSlow" aria-label="Play slowly" title="Play slowly">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 3-6 3z" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-btn" id="btnKnown" aria-label="Mark as known" title="I already know this">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg>
+        </button>
+      </div>
+      <div class="transcript mt-2" id="transcript">Tap the mic and speak the German phrase.</div>
+    </div>
+
+    <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+      <button class="btn btn-secondary" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+
+    <button class="btn btn-ghost btn-large mt-3" id="endSessionBtn">End session</button>
+  </section>
+
+  <!-- ========== PHRASES VIEW ========== -->
+  <section class="view" id="view-phrases" aria-labelledby="phrases-title">
+    <h1 class="page-title" id="phrases-title">Phrase library</h1>
+    <p class="page-sub">Browse phrases from each category. Tap any card to hear it.</p>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" placeholder="Search German or English..." autocomplete="off"/>
+    </div>
+
+    <div class="category-bar" id="categoryBar"></div>
+
+    <div class="phrase-list" id="phraseList"></div>
+  </section>
+
+  <!-- ========== SETTINGS VIEW ========== -->
+  <section class="view" id="view-settings" aria-labelledby="settings-title">
+    <h1 class="page-title" id="settings-title">Settings</h1>
+    <p class="page-sub">Personalize your daily practice.</p>
+
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div class="label">Dark mode</div>
+          <div class="help">Easier on the eyes at night.</div>
+        </div>
+        <div class="toggle" id="themeToggle" role="switch" tabindex="0" aria-checked="false"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Practice length</div>
+          <div class="help">How long each session lasts.</div>
+        </div>
+        <select id="lengthSelect">
+          <option value="3">3 min</option>
+          <option value="5" selected>5 min</option>
+          <option value="7">7 min</option>
+          <option value="10">10 min</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Difficulty</div>
+          <div class="help">Filter phrases by complexity.</div>
+        </div>
+        <select id="difficultySelect">
+          <option value="all" selected>All</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row">
+        <div>
+          <div class="label">Voice</div>
+          <div class="help">Pick a German voice for pronunciation.</div>
+        </div>
+        <select id="voiceSelect"></select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Speech rate</div>
+          <div class="help">How fast the example plays back.</div>
+        </div>
+        <select id="rateSelect">
+          <option value="0.7">Slow</option>
+          <option value="0.9" selected>Normal</option>
+          <option value="1.1">Fast</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary mt-3" id="testVoiceBtn">
+        🔊 Test voice
+      </button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row" style="cursor:pointer;" id="resetProgressBtn">
+        <div>
+          <div class="label" style="color: var(--danger);">Reset progress</div>
+          <div class="help">Clears streak, history, and known phrases.</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 small">
+      Made with ♥ for German learners. Your data stays on this device.
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom navigation -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-route="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2V10z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-route="practice" aria-label="Practice">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></svg>
+      Practice
+    </button>
+    <button class="nav-btn" data-route="phrases" aria-label="Phrases">
+      <svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12a2 2 0 0 1-2 2H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      Phrases
+    </button>
+    <button class="nav-btn" data-route="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9c.1.4.5.9 1 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+  <div class="modal" id="modalContent">
+    <h2 id="modalTitle">Title</h2>
+    <p id="modalBody">Body</p>
+    <div class="row" style="gap:8px; justify-content: center;">
+      <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===============================================================
+   Daten (Phrasen)
+   =============================================================== */
+const PHRASES = [
+  // ---- Greetings & small talk ----
+  { id: "g1",  de: "Guten Morgen!",                       en: "Good morning!",                        pron: "GOO-ten MOR-gen",          cat: "greetings", diff: "beginner" },
+  { id: "g2",  de: "Guten Tag!",                          en: "Good day (Hello)",                     pron: "GOO-ten TAHK",             cat: "greetings", diff: "beginner" },
+  { id: "g3",  de: "Guten Abend!",                        en: "Good evening!",                        pron: "GOO-ten AY-bent",          cat: "greetings", diff: "beginner" },
+  { id: "g4",  de: "Hallo, wie geht's?",                  en: "Hi, how are you?",                     pron: "HAH-lo, vee gates",        cat: "greetings", diff: "beginner" },
+  { id: "g5",  de: "Mir geht es gut, danke.",             en: "I'm doing well, thanks.",              pron: "meer gates es goot, DAHN-ker", cat: "greetings", diff: "beginner" },
+  { id: "g6",  de: "Und Ihnen?",                          en: "And you? (formal)",                    pron: "oont EE-nen",              cat: "greetings", diff: "beginner" },
+  { id: "g7",  de: "Freut mich, Sie kennenzulernen.",     en: "Nice to meet you.",                    pron: "froyt mish, zee KEN-en-tsoo-LEH-ner", cat: "greetings", diff: "intermediate" },
+  { id: "g8",  de: "Auf Wiedersehen!",                    en: "Goodbye (formal)",                     pron: "owf VEE-der-zayn",         cat: "greetings", diff: "beginner" },
+  { id: "g9",  de: "Tschüss!",                            en: "Bye (informal)",                       pron: "choos",                    cat: "greetings", diff: "beginner" },
+  { id: "g10", de: "Bis später!",                         en: "See you later!",                       pron: "bis SHPAY-ter",            cat: "greetings", diff: "beginner" },
+
+  // ---- Café & restaurant ----
+  { id: "c1",  de: "Ich hätte gern einen Kaffee.",        en: "I would like a coffee.",               pron: "ikh HET-teh gern AY-nen KAH-feh", cat: "cafe", diff: "beginner" },
+  { id: "c2",  de: "Was empfehlen Sie?",                  en: "What do you recommend?",               pron: "vas emp-FAY-len zee",       cat: "cafe", diff: "intermediate" },
+  { id: "c3",  de: "Die Rechnung, bitte.",                en: "The bill, please.",                    pron: "dee REKH-noong, BIT-teh",   cat: "cafe", diff: "beginner" },
+  { id: "c4",  de: "Kann ich mit Karte zahlen?",          en: "Can I pay by card?",                   pron: "kahn ikh mit KAR-teh TSAH-len", cat: "cafe", diff: "beginner" },
+  { id: "c5",  de: "Ein Bier, bitte.",                    en: "One beer, please.",                    pron: "ayn BEER, BIT-teh",         cat: "cafe", diff: "beginner" },
+  { id: "c6",  de: "Zum Mitnehmen.",                      en: "To go (takeaway).",                    pron: "tsoom MIT-nay-men",         cat: "cafe", diff: "beginner" },
+  { id: "c7",  de: "Ist hier noch frei?",                 en: "Is this seat free?",                   pron: "ist heer nokh FRY",         cat: "cafe", diff: "intermediate" },
+  { id: "c8",  de: "Noch ein Stück Kuchen?",              en: "Another piece of cake?",               pron: "nokh ayn shtook KOO-khen",  cat: "cafe", diff: "intermediate" },
+  { id: "c9",  de: "Ohne Zucker, bitte.",                 en: "No sugar, please.",                    pron: "OH-neh TSOO-ker, BIT-teh",  cat: "cafe", diff: "beginner" },
+
+  // ---- Shopping ----
+  { id: "s1",  de: "Wie viel kostet das?",                en: "How much does that cost?",             pron: "vee feel KOS-tet das",      cat: "shopping", diff: "beginner" },
+  { id: "s2",  de: "Haben Sie das in Größe M?",           en: "Do you have this in size M?",          pron: "HAH-ben zee das in GRER-seh em", cat: "shopping", diff: "intermediate" },
+  { id: "s3",  de: "Kann ich es anprobieren?",            en: "Can I try it on?",                     pron: "kahn ikh es ahn-pro-BEE-ren", cat: "shopping", diff: "intermediate" },
+  { id: "s4",  de: "Ich suche ein Souvenir.",             en: "I'm looking for a souvenir.",          pron: "ikh ZOO-kheh ayn zoo-VE-neer", cat: "shopping", diff: "intermediate" },
+  { id: "s5",  de: "Gibt es einen Rabatt?",               en: "Is there a discount?",                 pron: "gibt es AY-nen RAH-baht",   cat: "shopping", diff: "intermediate" },
+  { id: "s6",  de: "Wo finde ich die Umkleidekabinen?",   en: "Where are the fitting rooms?",         pron: "voh FIN-deh ikh dee OOM-kly-deh-KAH-bin-en", cat: "shopping", diff: "intermediate" },
+
+  // ---- Directions ----
+  { id: "d1",  de: "Wo ist der Bahnhof?",                 en: "Where is the train station?",          pron: "voh ist dair BAHN-hof",     cat: "directions", diff: "beginner" },
+  { id: "d2",  de: "Wie komme ich zum Marktplatz?",       en: "How do I get to the market square?",   pron: "vee KOM-meh ikh tsoom MARKT-plats", cat: "directions", diff: "intermediate" },
+  { id: "d3",  de: "Gehen Sie geradeaus.",                en: "Go straight ahead.",                   pron: "GAY-en zee ge-RAH-deh-ows", cat: "directions", diff: "beginner" },
+  { id: "d4",  de: "Biegen Sie links ab.",                en: "Turn left.",                           pron: "BEE-gen zee links ahp",     cat: "directions", diff: "beginner" },
+  { id: "d5",  de: "Biegen Sie rechts ab.",               en: "Turn right.",                          pron: "BEE-gen zee rekhts ahp",    cat: "directions", diff: "beginner" },
+  { id: "d6",  de: "Es ist gleich um die Ecke.",          en: "It's right around the corner.",        pron: "es ist glykh oom dee EK-eh", cat: "directions", diff: "intermediate" },
+  { id: "d7",  de: "Ist es weit von hier?",               en: "Is it far from here?",                 pron: "ist es vyt fon heer",       cat: "directions", diff: "intermediate" },
+
+  // ---- Travel & transit ----
+  { id: "t1",  de: "Eine Fahrkarte nach Berlin, bitte.",  en: "One ticket to Berlin, please.",        pron: "AY-neh FAR-kar-teh nakh ber-LEEN, BIT-teh", cat: "travel", diff: "intermediate" },
+  { id: "t2",  de: "Wann fährt der nächste Zug?",         en: "When does the next train leave?",      pron: "vahn fairt dair NAYKHS-teh tsoog", cat: "travel", diff: "intermediate" },
+  { id: "t3",  de: "Wo kann ich Tickets kaufen?",         en: "Where can I buy tickets?",             pron: "voh kahn ikh TIK-ets KOW-fen", cat: "travel", diff: "intermediate" },
+  { id: "t4",  de: "Ich habe mich verfahren.",            en: "I've gotten lost (driving).",          pron: "ikh HAH-beh mikh fer-FAH-ren", cat: "travel", diff: "intermediate" },
+  { id: "t5",  de: "Können Sie mir helfen?",              en: "Can you help me?",                     pron: "KER-nen zee meer HELF-en",  cat: "travel", diff: "beginner" },
+  { id: "t6",  de: "Ich möchte einchecken.",              en: "I would like to check in.",            pron: "ikh MERKH-teh ayn-CHEK-en",  cat: "travel", diff: "intermediate" },
+
+  // ---- Daily life & numbers ----
+  { id: "n1",  de: "Wie spät ist es?",                    en: "What time is it?",                     pron: "vee shpayt ist es",         cat: "daily", diff: "beginner" },
+  { id: "n2",  de: "Es ist halb drei.",                   en: "It's 2:30 (half three).",              pron: "es ist halp dry",           cat: "daily", diff: "intermediate" },
+  { id: "n3",  de: "Ich muss zur Arbeit.",                en: "I have to go to work.",                pron: "ikh moos tsoor ar-BYТ",     cat: "daily", diff: "beginner" },
+  { id: "n4",  de: "Ich bin müde.",                       en: "I'm tired.",                           pron: "ikh bin MEER-deh",         cat: "daily", diff: "beginner" },
+  { id: "n5",  de: "Kannst du das wiederholen?",          en: "Can you repeat that?",                 pron: "KAHNST doo das VEE-der-ho-len", cat: "daily", diff: "intermediate" },
+  { id: "n6",  de: "Einen Moment, bitte.",                en: "One moment, please.",                  pron: "AY-nen mo-MENT",            cat: "daily", diff: "beginner" },
+  { id: "n7",  de: "Das verstehe ich nicht.",             en: "I don't understand that.",             pron: "das fer-SHTAY-eh ikh nisht", cat: "daily", diff: "intermediate" },
+  { id: "n8",  de: "Können Sie langsamer sprechen?",      en: "Can you speak slower?",                pron: "KER-nen zee LAHNG-zah-mer SHPREKH-en", cat: "daily", diff: "intermediate" },
+
+  // ---- Small talk & compliments ----
+  { id: "st1", de: "Schönes Wetter heute!",               en: "Nice weather today!",                  pron: "SHER-nes VET-ter HOY-teh",  cat: "smalltalk", diff: "beginner" },
+  { id: "st2", de: "Woher kommen Sie?",                   en: "Where are you from?",                  pron: "voh-HAIR KOM-men zee",      cat: "smalltalk", diff: "beginner" },
+  { id: "st3", de: "Ich komme aus Amerika.",              en: "I'm from America.",                    pron: "ikh KOM-meh ows a-MEH-ri-kah", cat: "smalltalk", diff: "beginner" },
+  { id: "st4", de: "Was machen Sie beruflich?",           en: "What do you do for work?",             pron: "vas MAKH-en zee be-ROOF-likh", cat: "smalltalk", diff: "intermediate" },
+  { id: "st5", de: "Das schmeckt sehr gut!",              en: "That tastes very good!",              pron: "das SHMEKT zair goot",       cat: "smalltalk", diff: "beginner" },
+  { id: "st6", de: "Ich lerne Deutsch.",                  en: "I'm learning German.",                 pron: "ikh LER-neh DOYCH",         cat: "smalltalk", diff: "beginner" },
+  { id: "st7", de: "Sprechen Sie Englisch?",             en: "Do you speak English?",                pron: "SHPREKH-en zee ENG-lish",   cat: "smalltalk", diff: "beginner" }
+];
+
+const CATEGORIES = [
+  { id: "all",        label: "All" },
+  { id: "greetings",  label: "👋 Greetings" },
+  { id: "cafe",       label: "☕ Café" },
+  { id: "shopping",   label: "🛍 Shopping" },
+  { id: "directions", label: "🗺 Directions" },
+  { id: "travel",     label: "🚆 Travel" },
+  { id: "daily",      label: "🏠 Daily life" },
+  { id: "smalltalk",  label: "💬 Small talk" }
+];
+
+const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+/* ===============================================================
+   App state and persistence
+   =============================================================== */
+const LS_KEY = "deutschFuenf.v1";
+const defaultSettings = {
+  theme: "light",
+  lengthMin: 5,
+  difficulty: "all",
+  voiceName: "",
+  rate: 0.9,
+  known: [],         // phrase ids marked as known
+  sessions: 0,       // total completed sessions
+  totalMin: 0,       // lifetime practice minutes (counted by full minutes)
+  currentDayMin: 0,  // minutes practiced today (for streak threshold)
+  history: {},       // { 'YYYY-MM-DD': minutesPracticed + done bool }
+  lastPracticedDay: "" // 'YYYY-MM-DD'
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return structuredClone(defaultSettings);
+    return Object.assign(structuredClone(defaultSettings), JSON.parse(raw));
+  } catch {
+    return structuredClone(defaultSettings);
+  }
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+}
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+/* ===============================================================
+   Theme
+   =============================================================== */
+function applyTheme(theme) {
+  if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+  const icon = document.getElementById("themeIconTop");
+  if (icon) {
+    // Sun for light (you can switch to dark), Moon for dark mode.
+    if (theme === "dark") {
+      icon.innerHTML = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" stroke="currentColor"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+    }
+  }
+  const t = document.getElementById("themeToggle");
+  if (t) {
+    t.classList.toggle("on", theme === "dark");
+    t.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
+  }
+}
+function setTheme(theme) {
+  state.theme = theme;
+  applyTheme(theme);
+  saveState();
+}
+function bindTheme() {
+  document.getElementById("themeToggleTop").addEventListener("click", () => {
+    setTheme(state.theme === "dark" ? "light" : "dark");
+  });
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    setTheme(state.theme === "dark" ? "light" : "dark");
+  });
+  document.getElementById("themeToggle").addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); setTheme(state.theme === "dark" ? "light" : "dark"); }
+  });
+}
+
+/* ===============================================================
+   Routing (bottom nav)
+   =============================================================== */
+let activeRoute = "home";
+function go(route) {
+  activeRoute = route;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById(`view-${route}`);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.route === route);
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (route === "home") renderHome();
+  if (route === "practice") { ensurePractice(); renderPracticePhrase(); }
+  if (route === "phrases") renderPhrases();
+  if (route === "settings") renderSettings();
+}
+function bindNav() {
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.addEventListener("click", () => go(b.dataset.route));
+  });
+}
+
+/* ===============================================================
+   Home / stats
+   =============================================================== */
+function streakCount() {
+  // Walk back from today. If today has at least 3 minutes practiced, count it.
+  // Continue backward while consecutive days had practice (>=3 min).
+  let count = 0;
+  const d = new Date();
+  // Break immediately if today has nothing yet, but still count up to yesterday if yesterday was done.
+  const todayK = todayKey();
+  const todayHas = (state.history[todayK]?.min || 0) >= 3;
+  if (!todayHas) {
+    d.setDate(d.getDate() - 1);
+  }
+  while (true) {
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const v = state.history[k];
+    if (!v || (v.min||0) < 3) break;
+    count++;
+    d.setDate(d.getDate() - 1);
+  }
+  return count;
+}
+
+function renderHome() {
+  // Today's minutes
+  const k = todayKey();
+  const min = +(state.history[k]?.min || 0).toFixed(1);
+  const goal = state.lengthMin;
+  document.getElementById("todayMin").textContent = `${min.toFixed(1)} / ${goal} min`;
+  document.getElementById("todayBar").style.width = `${Math.min(100, (min/goal)*100)}%`;
+  const done = min >= goal;
+  document.getElementById("todaySub").textContent = done
+    ? "🎉 Goal hit today!"
+    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : "Start a 5-minute session to begin.");
+
+  // Streak / totals
+  document.getElementById("statStreak").textContent = streakCount();
+  document.getElementById("statMinutes").textContent = Math.round(state.totalMin);
+  document.getElementById("statPhrases").textContent = state.known.length;
+  document.getElementById("statSessions").textContent = state.sessions;
+
+  // Calendar (last 14 days, oldest left)
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+  const dayList = [];
+  const today = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    dayList.push(d);
+  }
+  let doneCount = 0;
+  dayList.forEach(d => {
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const v = state.history[k];
+    const isToday = (k === todayKey());
+    const el = document.createElement("div");
+    el.className = "day";
+    if (v && (v.min||0) >= 3) { el.classList.add("done"); doneCount++; }
+    if (isToday) el.classList.add("today");
+    el.textContent = d.getDate();
+    el.title = `${k}: ${v ? (v.min.toFixed(1)+" min") : "no practice"}`;
+    cal.appendChild(el);
+  });
+  document.getElementById("calendarCount").textContent = `${doneCount} / 14`;
+
+  // Welcome message
+  const msgs = [
+    "Ready to learn some German today?",
+    "Schön, dass du da bist! (Nice that you're here.)",
+    "Lass uns Deutsch lernen! (Let's learn German!)",
+    "5 minutes — that's all. Start now.",
+    "Kleine Schritte, große Wirkung. (Small steps, big effect.)"
+  ];
+  const m = msgs[new Date().getDate() % msgs.length];
+  document.getElementById("welcomeMsg").textContent = m;
+}
+
+/* ===============================================================
+   Phrase filtering
+   =============================================================== */
+function filteredPhrases() {
+  let arr = PHRASES.slice();
+  if (state.difficulty !== "all") arr = arr.filter(p => p.diff === state.difficulty);
+  // Slightly boost unknown phrases for practice variety (front of list).
+  arr.sort((a,b) => {
+    const ak = state.known.includes(a.id) ? 1 : 0;
+    const bk = state.known.includes(b.id) ? 1 : 0;
+    if (ak !== bk) return ak - bk;
+    return Math.random() - 0.5;
+  });
+  return arr;
+}
+
+/* ===============================================================
+   Practice session
+   =============================================================== */
+let session = null; // { duration, totalSec, startedAt, list, index, paused, elapsed }
+let timerHandle = null;
+
+function ensurePractice() {
+  if (!session) startSession();
+}
+
+function pickSessionList() {
+  // Total phrases to cover ≈ 1 phrase per ~15s of practice.
+  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
+  let pool = filteredPhrases();
+  // Shuffle a bit, then take perSession, but include all unique categories.
+  pool = pool.slice().sort(() => Math.random() - 0.5);
+  // Ensure category variety: pull at least 1 from each category first.
+  const seen = new Set();
+  const picked = [];
+  const cats = [...new Set(pool.map(p => p.cat))];
+  for (const c of cats) {
+    const cand = pool.find(p => p.cat === c);
+    if (cand) { picked.push(cand); seen.add(cand.id); }
+    if (picked.length >= perSession) break;
+  }
+  // Fill remaining
+  for (const p of pool) {
+    if (picked.length >= perSession) break;
+    if (!seen.has(p.id)) { picked.push(p); seen.add(p.id); }
+  }
+  return picked.length ? picked : pool.slice(0, perSession);
+}
+
+function startSession() {
+  const list = pickSessionList();
+  const totalSec = state.lengthMin * 60;
+  session = {
+    duration: state.lengthMin,
+    totalSec,
+    startedAt: Date.now(),
+    list,
+    index: 0,
+    paused: false,
+    elapsed: 0,
+    completedPhrases: new Set(),
+    perfectPhrases: new Set()
+  };
+  startTimer();
+  renderPracticePhrase();
+  renderPracticeDots();
+}
+
+function startTimer() {
+  if (timerHandle) clearInterval(timerHandle);
+  timerHandle = setInterval(tickTimer, 1000);
+}
+function stopTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+
+function tickTimer() {
+  if (!session || session.paused) return;
+  session.elapsed++;
+  renderTimer();
+  if (session.elapsed >= session.totalSec) {
+    finishSession(true);
+  }
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2,"0")}`;
+}
+
+function renderTimer() {
+  if (!session) {
+    document.getElementById("timerText").textContent = formatTime(state.lengthMin*60);
+    document.getElementById("timerLabel").textContent = "Ready";
+    document.getElementById("ringFg").setAttribute("stroke-dashoffset", "0");
+    return;
+  }
+  const remaining = Math.max(0, session.totalSec - session.elapsed);
+  document.getElementById("timerText").textContent = formatTime(remaining);
+  const total = session.totalSec;
+  const ratio = total === 0 ? 0 : (session.elapsed/total);
+  const dash = 314.159;
+  document.getElementById("ringFg").setAttribute("stroke-dashoffset", String(dash * (1 - ratio)));
+  document.getElementById("timerLabel").textContent = session.paused ? "Paused" : (remaining <= 0 ? "Done!" : "Speaking");
+}
+
+function renderPracticePhrase() {
+  if (!session) {
+    document.getElementById("phraseCategory").textContent = "—";
+    document.getElementById("phraseDe").textContent = "Tap Start to begin";
+    document.getElementById("phrasePron").textContent = "";
+    document.getElementById("phraseEn").textContent = "";
+    document.getElementById("phraseProgress").textContent = "Phrase 0 / 0";
+    return;
+  }
+  const p = session.list[session.index];
+  document.getElementById("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
+  document.getElementById("phraseDe").textContent = p.de;
+  document.getElementById("phrasePron").textContent = p.pron;
+  document.getElementById("phraseEn").textContent = p.en;
+  document.getElementById("phraseProgress").textContent = `Phrase ${session.index+1} / ${session.list.length}`;
+  document.getElementById("transcript").textContent = "Tap the mic 🎤 and speak the German phrase.";
+  document.getElementById("transcript").className = "transcript mt-2";
+  document.getElementById("btnKnown").classList.toggle("active", state.known.includes(p.id));
+  renderPracticeDots();
+}
+
+function renderPracticeDots() {
+  const dots = document.getElementById("phraseDots");
+  if (!session || !dots) return;
+  dots.innerHTML = "";
+  for (let i = 0; i < session.list.length; i++) {
+    const s = document.createElement("span");
+    if (i < session.index) s.classList.add("done");
+    dots.appendChild(s);
+  }
+}
+
+function nextPhrase() {
+  if (!session) return;
+  if (session.index < session.list.length - 1) {
+    session.index++;
+    renderPracticePhrase();
+    speakCurrent("normal");
+  } else {
+    // No more phrases; loop with new shuffle or finish early if time almost done
+    if (session.elapsed >= session.totalSec - 5) {
+      finishSession(true);
+    } else {
+      session.list = pickSessionList();
+      session.index = 0;
+      renderPracticePhrase();
+      showToast("Reshuffling phrases ✨");
+    }
+  }
+}
+function prevPhrase() {
+  if (!session) return;
+  session.index = Math.max(0, session.index - 1);
+  renderPracticePhrase();
+}
+
+function endSessionEarly() {
+  if (!session) { go("home"); return; }
+  finishSession(false);
+}
+
+function finishSession(completed) {
+  if (!session) return;
+  stopTimer();
+  // Persist totals
+  const practicedMinutes = session.elapsed / 60;
+  const k = todayKey();
+  const oldHist = state.history[k] || { min: 0, done: false };
+  state.history[k] = {
+    min: +(oldHist.min + practicedMinutes).toFixed(2),
+    done: (oldHist.min + practicedMinutes) >= state.lengthMin
+  };
+  state.totalMin = +(state.totalMin + practicedMinutes).toFixed(2);
+  state.sessions += 1;
+  state.lastPracticedDay = k;
+  // Mark practiced phrases as "completed" (interacted with). User can still mark them as "known" explicitly.
+  session.list.forEach(p => session.completedPhrases.add(p.id));
+  saveState();
+
+  // Show summary modal
+  const reachedGoal = (state.history[k].min >= state.lengthMin);
+  const title = reachedGoal
+    ? (completed ? "🎉 Goal reached!" : "✅ Session complete")
+    : "Session ended";
+  const body = `You practiced for <strong>${practicedMinutes.toFixed(1)} min</strong> and worked through <strong>${session.completedPhrases.size}</strong> phrases.<br>` +
+               (reachedGoal
+                 ? `Streak is now <strong>${streakCount()} days</strong>. Keep it up!`
+                 : `Today's progress: <strong>${state.history[k].min.toFixed(1)} / ${state.lengthMin} min</strong>.`);
+  showModal(title, body, "Back to home", "Stay on practice", () => {
+    session = null;
+    go("home");
+  }, () => {
+    // Stay on practice but reset so user can continue
+    session = null;
+    go("practice");
+  });
+  if (reachedGoal && practicedMinutes >= state.lengthMin * 0.9) launchConfetti();
+  session = null;
+  renderHome();
+}
+
+/* ===============================================================
+   Speech synthesis (TTS)
+   =============================================================== */
+let voices = [];
+function loadVoices() {
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices().filter(v => /de/i.test(v.lang)) : [];
+  return voices;
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    loadVoices();
+    populateVoices();
+  };
+}
+
+function speak(text, opts = {}) {
+  if (!window.speechSynthesis) {
+    showToast("Speech not supported on this browser", "error");
+    return;
+  }
+  try { window.speechSynthesis.cancel(); } catch {}
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = opts.rate ?? state.rate;
+  u.pitch = 1.0;
+  // Voice selection
+  let v = voices.find(v => v.name === state.voiceName);
+  if (!v) v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+  if (v) u.voice = v;
+  u.onerror = () => {};
+  window.speechSynthesis.speak(u);
+}
+
+function speakCurrent(mode) {
+  if (!session) return;
+  const p = session.list[session.index];
+  speak(p.de, { rate: mode === "slow" ? 0.65 : state.rate });
+}
+
+/* ===============================================================
+   Speech recognition (STT) — best-effort Chrome/Edge/Safari
+   =============================================================== */
+let recognition = null;
+let recognizing = false;
+
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = "de-DE";
+  r.interimResults = true;
+  r.continuous = false;
+  r.maxAlternatives = 3;
+  return r;
+}
+
+function normalizeGerman(s) {
+  return s.toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[.,!?;:"]/g, "")
+    .replace(/\s+/g, " ").trim();
+}
+
+function startListening() {
+  if (!session) return;
+  if (!recognition) recognition = setupRecognition();
+  if (!recognition) {
+    showToast("Speech recognition not supported here. You can still listen and repeat aloud 🙏", "error");
+    return;
+  }
+  if (recognizing) return;
+  const target = session.list[session.index];
+  const transcript = document.getElementById("transcript");
+  const micBtn = document.getElementById("btnMic");
+  transcript.className = "transcript mt-2";
+  transcript.textContent = "Listening…";
+  micBtn.classList.add("listening");
+  recognizing = true;
+
+  recognition.onresult = (event) => {
+    let interim = "", final = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const text = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += text;
+      else interim += text;
+    }
+    transcript.textContent = (final || interim) || "Listening…";
+    if (final) {
+      const got = normalizeGerman(final);
+      const want = normalizeGerman(target.de);
+      // Allow ~55% word overlap as a match (lenient) for beginners.
+      const score = similarity(got, want);
+      if (score >= 0.5 || got.includes(want) || want.includes(got)) {
+        transcript.textContent = `✓ "${final.trim()}"`;
+        transcript.classList.add("success");
+        if (!session.perfectPhrases.has(target.id)) session.perfectPhrases.add(target.id);
+      } else {
+        transcript.textContent = `Heard: "${final.trim()}" — try again`;
+        transcript.classList.add("error");
+      }
+    }
+  };
+  recognition.onerror = (e) => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      showToast("Microphone access blocked. Check browser permissions.", "error");
+    } else if (e.error === "no-speech") {
+      showToast("No speech detected. Try again.", "error");
+    } else {
+      showToast("Mic error: " + e.error, "error");
+    }
+  };
+  recognition.onend = () => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+  };
+  try { recognition.start(); } catch { recognizing = false; micBtn.classList.remove("listening"); }
+}
+
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  const wa = a.split(" ");
+  const wb = b.split(" ");
+  const set = new Set(wb);
+  let hits = 0; let total = wa.length;
+  for (const w of wa) if (set.has(w)) hits++;
+  return total ? hits / total : 0;
+}
+
+/* ===============================================================
+   Practice binders
+   =============================================================== */
+function bindPractice() {
+  document.getElementById("startPracticeBtn").addEventListener("click", () => go("practice"));
+
+  document.getElementById("btnSpeak").addEventListener("click", () => speakCurrent("normal"));
+  document.getElementById("btnSlow").addEventListener("click", () => speakCurrent("slow"));
+  document.getElementById("btnMic").addEventListener("click", () => startListening());
+  document.getElementById("btnKnown").addEventListener("click", () => {
+    if (!session) return;
+    const p = session.list[session.index];
+    const idx = state.known.indexOf(p.id);
+    if (idx >= 0) { state.known.splice(idx,1); showToast(`Removed "${p.de}" from known`); }
+    else { state.known.push(p.id); showToast(`✓ Marked "${p.de}" as known`, "success"); }
+    saveState();
+    renderPracticePhrase();
+  });
+  document.getElementById("nextBtn").addEventListener("click", nextPhrase);
+  document.getElementById("prevBtn").addEventListener("click", prevPhrase);
+  document.getElementById("endSessionBtn").addEventListener("click", endSessionEarly);
+}
+
+/* ===============================================================
+   Phrases library view
+   =============================================================== */
+let currentCat = "all";
+function renderCategoryBar() {
+  const bar = document.getElementById("categoryBar");
+  bar.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const pill = document.createElement("button");
+    pill.className = "cat-pill" + (c.id === currentCat ? " active" : "");
+    pill.textContent = c.label;
+    pill.addEventListener("click", () => {
+      currentCat = c.id;
+      renderCategoryBar();
+      renderPhrases();
+    });
+    bar.appendChild(pill);
+  });
+}
+
+function renderPhrases() {
+  if (!document.getElementById("phraseList")) return;
+  renderCategoryBar();
+  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const listEl = document.getElementById("phraseList");
+  listEl.innerHTML = "";
+  let items = PHRASES.filter(p => currentCat === "all" ? true : p.cat === currentCat);
+  if (state.difficulty !== "all") items = items.filter(p => p.diff === state.difficulty);
+  if (q) items = items.filter(p =>
+    p.de.toLowerCase().includes(q) || p.en.toLowerCase().includes(q) || p.pron.toLowerCase().includes(q)
+  );
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search.</div>';
+    return;
+  }
+  items.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "phrase-item";
+    row.innerHTML = `
+      <div class="text">
+        <div class="de">${escapeHtml(p.de)}</div>
+        <div class="en">${escapeHtml(p.en)}</div>
+        <div class="pron">${escapeHtml(p.pron)}</div>
+      </div>
+      <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
+    `;
+    row.addEventListener("click", () => speak(p.de));
+    listEl.appendChild(row);
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+/* ===============================================================
+   Settings view
+   =============================================================== */
+function populateVoices() {
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  const previous = sel.value || state.voiceName;
+  sel.innerHTML = "";
+  const optAuto = document.createElement("option");
+  optAuto.value = ""; optAuto.textContent = voices.length ? `Auto (${voices.length} German voices)` : "No German voices available";
+  sel.appendChild(optAuto);
+  voices.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v.name;
+    o.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(o);
+  });
+  if (previous && [...sel.options].some(o => o.value === previous)) sel.value = previous;
+  else sel.value = "";
+}
+
+function renderSettings() {
+  document.getElementById("lengthSelect").value = String(state.lengthMin);
+  document.getElementById("difficultySelect").value = state.difficulty;
+  document.getElementById("rateSelect").value = String(state.rate);
+  populateVoices();
+}
+
+function bindSettings() {
+  document.getElementById("lengthSelect").addEventListener("change", e => {
+    state.lengthMin = parseInt(e.target.value, 10) || 5;
+    saveState();
+    showToast(`Session length: ${state.lengthMin} min`);
+  });
+  document.getElementById("difficultySelect").addEventListener("change", e => {
+    state.difficulty = e.target.value;
+    saveState();
+  });
+  document.getElementById("rateSelect").addEventListener("change", e => {
+    state.rate = parseFloat(e.target.value);
+    saveState();
+  });
+  document.getElementById("voiceSelect").addEventListener("change", e => {
+    state.voiceName = e.target.value;
+    saveState();
+  });
+  document.getElementById("testVoiceBtn").addEventListener("click", () => {
+    speak("Guten Tag! Wie geht es Ihnen heute?", { rate: state.rate });
+  });
+  document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    showModal(
+      "Reset all progress?",
+      "This will clear your streak, minutes, known phrases, and history. This cannot be undone.",
+      "Cancel",
+      "Reset everything",
+      () => {}, // cancel just closes modal
+      () => {
+        state = structuredClone(defaultSettings);
+        state.theme = state.theme; // Keep current theme
+        saveState();
+        applyTheme(state.theme);
+        renderHome();
+        showToast("Progress reset", "success");
+      }
+    );
+  });
+}
+
+/* ===============================================================
+   Modal / Toast utilities
+   =============================================================== */
+function showToast(msg, kind = "") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (kind ? " " + kind : "");
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(() => t.classList.remove("show"), 2400);
+}
+let modalHandlers = null;
+function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modalCancel").textContent = cancelLabel;
+  document.getElementById("modalConfirm").textContent = confirmLabel;
+  document.getElementById("modal").classList.add("show");
+  modalHandlers = { onCancel, onConfirm };
+}
+function bindModal() {
+  document.getElementById("modalCancel").addEventListener("click", () => {
+    document.getElementById("modal").classList.remove("show");
+    if (modalHandlers?.onCancel) modalHandlers.onCancel();
+  });
+  document.getElementById("modalConfirm").addEventListener("click", () => {
+    document.getElementById("modal").classList.remove("show");
+    if (modalHandlers?.onConfirm) modalHandlers.onConfirm();
+  });
+  document.getElementById("modal").addEventListener("click", e => {
+    if (e.target.id === "modal") {
+      document.getElementById("modal").classList.remove("show");
+      if (modalHandlers?.onCancel) modalHandlers.onCancel();
+    }
+  });
+}
+
+/* ===============================================================
+   Confetti for goal completion
+   =============================================================== */
+function launchConfetti() {
+  const wrap = document.createElement("div"); wrap.className = "confetti";
+  const colors = ["#2563eb","#16a34a","#d97706","#dc2626","#9333ea","#0891b2"];
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.background = colors[Math.floor(Math.random()*colors.length)];
+    s.style.animationDelay = (Math.random() * 0.6) + "s";
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    wrap.appendChild(s);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 2400);
+}
+
+/* ===============================================================
+   Search binding (delayed typing input)
+   =============================================================== */
+function bindPhrases() {
+  const input = document.getElementById("searchInput");
+  let t;
+  input.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(renderPhrases, 120);
+  });
+}
+
+/* ===============================================================
+   Init
+   =============================================================== */
+function init() {
+  applyTheme(state.theme);
+  bindTheme();
+  bindNav();
+  bindPractice();
+  bindSettings();
+  bindPhrases();
+  bindModal();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadVoices();
+  });
+
+  go("home");
+}
+init();
+</script>
+</body>
+</html>

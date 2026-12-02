@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -604,6 +604,48 @@
   }
 
   /* Reduce motion */
+
+  [hidden] { display: none !important; }
+  .chip-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .mode-chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .reg-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+  .reg-badge.formal { background: var(--bg-soft); color: var(--text); border-color: var(--border-strong); }
+  .reg-badge.informal { background: var(--success-soft); color: var(--success); }
+  .phrase-card .prompt { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 8px; }
+  .phrase-card .pair { margin-top: 12px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+  .phrase-card .pair .lbl { font-weight: 600; }
+  .mode-hint { margin: 6px 0 4px; font-size: 13px; color: var(--text-soft); }
+  .options { display: grid; gap: 8px; margin-top: 12px; }
+  .opt { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); color: var(--text); text-align: left; font-weight: 600; font-size: 15px; min-height: 44px; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .build-answer { min-height: 56px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 10px; margin-top: 12px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--bg-soft); }
+  .build-answer[data-empty="1"]::before { content: "Tap the words below"; color: var(--text-mute); font-size: 13px; }
+  .build-answer.ok { border-color: var(--success); background: var(--success-soft); }
+  .build-answer.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .build-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .tok { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); font-weight: 600; font-size: 15px; min-height: 40px; }
+  .tok.ghost { visibility: hidden; }
+  .tok:disabled { cursor: default; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .recall-row { margin-top: 12px; display: flex; justify-content: center; }
+  .btn.btn-small { padding: 9px 14px; min-height: 40px; font-size: 14px; }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: left; }
+  .feedback.success { background: var(--success-soft); color: var(--success); }
+  .feedback.error { background: var(--danger-soft); color: var(--danger); }
+  .mode-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .queue-info { margin: 0 0 14px; font-size: 14px; color: var(--text-soft); font-weight: 600; }
+  .srs-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--border); }
+  .srs-bar span { display: block; height: 100%; transition: width .4s ease; }
+  .srs-bar .u { background: var(--border-strong); }
+  .srs-bar .l { background: var(--warning, #d97706); }
+  .srs-bar .m { background: var(--success); }
+  .phrase-item .meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .phrase-item .status { font-size: 11px; color: var(--text-mute); font-weight: 600; }
+  .phrase-item .status.learned { color: var(--success); }
+  .audio-btn[disabled] { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
@@ -654,13 +696,25 @@
       <div class="stat">
         <div class="label">Phrases learned</div>
         <div class="value" id="statPhrases">0</div>
-        <div class="sub">marked as known</div>
+        <div class="sub">recalled 3+ times</div>
       </div>
       <div class="stat">
         <div class="label">Sessions</div>
         <div class="value" id="statSessions">0</div>
         <div class="sub">completed</div>
       </div>
+    </div>
+
+    <div class="card mt-3" id="srsCard">
+      <div class="row" style="justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="font-weight: 600;">Review queue</div>
+          <div class="small" id="srsSub">&nbsp;</div>
+        </div>
+        <span class="chip muted" id="srsDue">0 due</span>
+      </div>
+      <div class="srs-bar mt-3" id="srsBar" aria-hidden="true"><span class="u"></span><span class="l"></span><span class="m"></span></div>
+      <div class="small mt-2" id="srsLegend"></div>
     </div>
 
     <button class="btn btn-large" id="startPracticeBtn">
@@ -683,7 +737,7 @@
       <div class="row" style="justify-content: space-between;">
         <div>
           <div style="font-weight:600;">Quick tip</div>
-          <div class="small mt-2">Tap the speaker 🔊 to hear the Spanish, then tap the mic 🎤 to repeat it back. Aim to match within 60 seconds per phrase.</div>
+          <div class="small mt-2">Tap the speaker 🔊 to hear the Spanish, then tap the mic 🎤 to repeat it back. The timer pauses automatically when you leave the Practice tab.</div>
         </div>
       </div>
     </div>
@@ -714,10 +768,23 @@
 
     <div class="phrase-card" id="phraseCard">
       <div class="category" id="phraseCategory">—</div>
-      <div class="de" id="phraseDe">—</div>
+      <div class="chip-row"><span class="mode-chip" id="modeChip" hidden></span><span class="reg-badge" id="regBadge" hidden></span></div>
+      <div class="prompt" id="phrasePrompt" hidden></div>
+      <div class="de" id="phraseDe" lang="es">—</div>
       <div class="pron" id="phrasePron">—</div>
       <div class="en" id="phraseEn">—</div>
-      <div class="audio-row">
+      <div class="pair" id="phrasePair" role="button" tabindex="0" title="Tap to hear" hidden></div>
+      <div class="mode-hint" id="modeHint" hidden></div>
+      <div class="options" id="optionsArea" hidden></div>
+      <div class="build" id="buildArea" hidden>
+        <div class="build-answer" id="buildAnswer" aria-live="polite"></div>
+        <div class="build-bank" id="buildBank"></div>
+        <div class="two-col" id="buildActions">
+          <button class="btn btn-secondary btn-small" id="btnClear">Clear</button>
+          <button class="btn btn-small" id="btnCheck">Check</button>
+        </div>
+      </div>
+      <div class="audio-row" id="audioRow">
         <button class="audio-btn" id="btnSpeak" aria-label="Play pronunciation" title="Play pronunciation">
           <svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
         </button>
@@ -731,21 +798,48 @@
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg>
         </button>
       </div>
-      <div class="transcript mt-2" id="transcript">Tap the mic and speak the Spanish phrase.</div>
+      <div class="recall-row" id="recallRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnReveal">Show answer</button>
+      </div>
+      <div class="two-col" id="gradeRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnAgain">Missed it</button>
+        <button class="btn btn-small" id="btnGood">Got it</button>
+      </div>
+      <div class="transcript mt-2" id="transcript" hidden>Tap the mic and speak the Spanish phrase.</div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
     </div>
 
-    <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <button class="btn btn-secondary" id="prevBtn">← Previous</button>
-      <button class="btn" id="nextBtn">Next →</button>
+    <div id="idlePanel">
+      <div class="mode-picker" id="modePicker" role="group" aria-label="Practice mode">
+        <button type="button" class="cat-pill" data-mode="mix">Mix</button>
+        <button type="button" class="cat-pill" data-mode="repeat">Listen &amp; repeat</button>
+        <button type="button" class="cat-pill" data-mode="recall">Recall</button>
+        <button type="button" class="cat-pill" data-mode="listen">Listening quiz</button>
+        <button type="button" class="cat-pill" data-mode="build">Word order</button>
+      </div>
+      <p class="small" id="modeHelp" style="margin: 0 0 6px;"></p>
+      <p class="queue-info" id="queueInfo"></p>
+      <button class="btn btn-large" id="startSessionBtn">▶ Start session</button>
     </div>
 
-    <button class="btn btn-ghost btn-large mt-3" id="endSessionBtn">End session</button>
+    <div id="sessionControls" style="display:none">
+      <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="prevBtn">← Previous</button>
+        <button class="btn" id="nextBtn">Next →</button>
+      </div>
+      <div class="row mt-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="pauseBtn">⏸ Pause</button>
+        <button class="btn btn-ghost" id="endSessionBtn">End session</button>
+      </div>
+    </div>
   </section>
 
   <!-- ========== PHRASES VIEW ========== -->
   <section class="view" id="view-phrases" aria-labelledby="phrases-title">
     <h1 class="page-title" id="phrases-title">Phrase library</h1>
     <p class="page-sub">Browse phrases from each category. Tap any card to hear it.</p>
+    <p class="small" style="margin:-8px 0 6px;">Respelling key: stressed syllable in CAPS · j = “h” · ll = “y” · ñ = “ny” · h is silent · rr is rolled.</p>
+    <p class="small" style="margin:0 0 14px;"><strong>Usted</strong> and <strong>tú</strong> both mean “you”: use usted with strangers, older people and in formal settings; tú with friends, family and children.</p>
 
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -793,6 +887,17 @@
           <option value="intermediate">Intermediate</option>
         </select>
       </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Tú / Usted</div>
+          <div class="help">Practice formal (usted), informal (tú), or both.</div>
+        </div>
+        <select id="registerSelect">
+          <option value="all" selected>Both</option>
+          <option value="usted">usted (formal)</option>
+          <option value="tu">tú (informal)</option>
+        </select>
+      </div>
     </div>
 
     <div class="card mt-3">
@@ -817,6 +922,24 @@
       <button class="btn btn-secondary mt-3" id="testVoiceBtn">
         🔊 Test voice
       </button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row">
+        <div>
+          <div class="label">Back up progress</div>
+          <div class="help">Save your streak, history and settings to a file.</div>
+        </div>
+        <button class="btn btn-secondary" id="exportBtn">Export</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Restore from backup</div>
+          <div class="help">Replaces current progress with a saved file.</div>
+        </div>
+        <button class="btn btn-secondary" id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
     </div>
 
     <div class="card mt-3">
@@ -888,20 +1011,20 @@ const PHRASES = [
   { id: "g7",  de: "Estoy bien, gracias.",                en: "I'm fine, thanks.",              pron: "es-TOY byen, GRAH-syahs",      cat: "greetings", diff: "beginner" },
   { id: "g8",  de: "¿Y tú?",                              en: "And you? (informal)",            pron: "ee TOO",                       cat: "greetings", diff: "beginner" },
   { id: "g9",  de: "Mucho gusto.",                        en: "Nice to meet you.",              pron: "MOO-choh GOOS-toh",            cat: "greetings", diff: "beginner" },
-  { id: "g10", de: "Encantado de conocerte.",             en: "Pleased to meet you.",           pron: "en-kahn-TAH-doh deh koh-noh-SER-teh", cat: "greetings", diff: "intermediate" },
+  { id: "g10", de: "Encantado de conocerte.",             en: "Pleased to meet you. (informal)",           pron: "en-kahn-TAH-doh deh koh-noh-SER-teh", cat: "greetings", diff: "intermediate" },
   { id: "g11", de: "¡Adiós!",                             en: "Goodbye!",                       pron: "ah-DYOHS",                     cat: "greetings", diff: "beginner" },
   { id: "g12", de: "¡Hasta luego!",                       en: "See you later!",                 pron: "AHS-tah LWAY-goh",             cat: "greetings", diff: "beginner" },
   { id: "g13", de: "¡Hasta mañana!",                      en: "See you tomorrow!",              pron: "AHS-tah MAH-nyah-nah",         cat: "greetings", diff: "beginner" },
-  { id: "g14", de: "¿Cómo te llamas?",                    en: "What's your name?",              pron: "KOH-moh teh YAH-mahs",         cat: "greetings", diff: "beginner" },
+  { id: "g14", de: "¿Cómo te llamas?",                    en: "What's your name? (informal)",              pron: "KOH-moh teh YAH-mahs",         cat: "greetings", diff: "beginner" },
   { id: "g15", de: "Me llamo María.",                     en: "My name is María.",              pron: "meh YAH-moh mah-REE-ah",       cat: "greetings", diff: "beginner" },
 
   // ---- Café y restaurante ----
   { id: "c1",  de: "Un café, por favor.",                 en: "A coffee, please.",              pron: "oon kah-FEH por fah-VOR",      cat: "cafe", diff: "beginner" },
   { id: "c2",  de: "La cuenta, por favor.",               en: "The bill, please.",              pron: "lah KWEN-tah por fah-VOR",     cat: "cafe", diff: "beginner" },
   { id: "c3",  de: "La carta, por favor.",                en: "The menu, please.",              pron: "lah KAR-tah por fah-VOR",      cat: "cafe", diff: "beginner" },
-  { id: "c4",  de: "¿Qué me recomienda?",                 en: "What do you recommend?",         pron: "keh meh reh-koh-MYEN-dah",     cat: "cafe", diff: "intermediate" },
+  { id: "c4",  de: "¿Qué me recomienda?",                 en: "What do you recommend? (formal)",         pron: "keh meh reh-koh-MYEN-dah",     cat: "cafe", diff: "intermediate" },
   { id: "c5",  de: "Quiero una mesa para dos.",           en: "I want a table for two.",        pron: "KYEH-roh OO-nah MEH-sah PAH-rah dohs", cat: "cafe", diff: "intermediate" },
-  { id: "c6",  de: "¿Tiene wifi?",                        en: "Do you have wifi?",              pron: "TYEN-eh WEE-fee",              cat: "cafe", diff: "beginner" },
+  { id: "c6",  de: "¿Tiene wifi?",                        en: "Do you have wifi? (formal)",              pron: "TYEN-eh WEE-fee",              cat: "cafe", diff: "beginner" },
   { id: "c7",  de: "Para llevar.",                        en: "To go (takeaway).",              pron: "PAH-rah yeh-VAR",              cat: "cafe", diff: "beginner" },
   { id: "c8",  de: "Sin azúcar, por favor.",              en: "No sugar, please.",              pron: "seen ah-SOO-kar por fah-VOR",  cat: "cafe", diff: "beginner" },
   { id: "c9",  de: "¡Está delicioso!",                    en: "It's delicious!",                pron: "es-TAH deh-lee-SYOH-soh",      cat: "cafe", diff: "beginner" },
@@ -910,10 +1033,10 @@ const PHRASES = [
 
   // ---- Compras (Shopping) ----
   { id: "s1",  de: "¿Cuánto cuesta?",                     en: "How much does it cost?",         pron: "KWAHN-toh KWES-tah",           cat: "shopping", diff: "beginner" },
-  { id: "s2",  de: "¿Tiene esta en otra talla?",          en: "Do you have this in another size?", pron: "TYEN-eh ES-tah en OH-trah TAH-yah", cat: "shopping", diff: "intermediate" },
+  { id: "s2",  de: "¿Tiene esta en otra talla?",          en: "Do you have this in another size? (formal)", pron: "TYEN-eh ES-tah en OH-trah TAH-yah", cat: "shopping", diff: "intermediate" },
   { id: "s3",  de: "¿Puedo probármelo?",                  en: "Can I try it on?",               pron: "PWEH-doh proh-BAR-meh-loh",    cat: "shopping", diff: "intermediate" },
   { id: "s4",  de: "Solo estoy mirando.",                 en: "I'm just looking.",              pron: "SOH-loh es-TOY mee-RAHN-doh",  cat: "shopping", diff: "beginner" },
-  { id: "s5",  de: "¿Tiene algo más barato?",             en: "Do you have something cheaper?", pron: "TYEN-eh AHL-goh mahs bah-RAH-toh", cat: "shopping", diff: "intermediate" },
+  { id: "s5",  de: "¿Tiene algo más barato?",             en: "Do you have something cheaper? (formal)", pron: "TYEN-eh AHL-goh mahs bah-RAH-toh", cat: "shopping", diff: "intermediate" },
   { id: "s6",  de: "¿Dónde están los probadores?",        en: "Where are the fitting rooms?",   pron: "DOHN-deh es-TAHN lohs proh-bah-DOH-rehs", cat: "shopping", diff: "intermediate" },
   { id: "s7",  de: "Me lo llevo.",                        en: "I'll take it.",                  pron: "meh loh YEH-voh",              cat: "shopping", diff: "intermediate" },
   { id: "s8",  de: "¿Puedo pagar con tarjeta?",           en: "Can I pay with a card?",         pron: "PWEH-doh pah-GAR kohn tar-HEH-tah", cat: "shopping", diff: "intermediate" },
@@ -921,19 +1044,19 @@ const PHRASES = [
   // ---- Direcciones (Directions) ----
   { id: "d1",  de: "¿Dónde está el baño?",                en: "Where is the bathroom?",         pron: "DOHN-deh es-TAH el BAH-nyoh",  cat: "directions", diff: "beginner" },
   { id: "d2",  de: "¿Cómo llego al centro?",              en: "How do I get downtown?",         pron: "KOH-moh YEH-goh ahl SEN-troh", cat: "directions", diff: "intermediate" },
-  { id: "d3",  de: "Siga todo recto.",                    en: "Keep going straight.",           pron: "SEE-gah TOH-doh REHK-toh",     cat: "directions", diff: "beginner" },
-  { id: "d4",  de: "Gire a la izquierda.",                en: "Turn left.",                     pron: "HEE-reh ah lah ees-KYER-dah",  cat: "directions", diff: "beginner" },
-  { id: "d5",  de: "Gire a la derecha.",                  en: "Turn right.",                    pron: "HEE-reh ah lah deh-REH-chah",  cat: "directions", diff: "beginner" },
+  { id: "d3",  de: "Siga todo recto.",                    en: "Keep going straight. (formal)",           pron: "SEE-gah TOH-doh REHK-toh",     cat: "directions", diff: "beginner" },
+  { id: "d4",  de: "Gire a la izquierda.",                en: "Turn left. (formal)",                     pron: "HEE-reh ah lah ees-KYER-dah",  cat: "directions", diff: "beginner" },
+  { id: "d5",  de: "Gire a la derecha.",                  en: "Turn right. (formal)",                    pron: "HEE-reh ah lah deh-REH-chah",  cat: "directions", diff: "beginner" },
   { id: "d6",  de: "Está muy lejos.",                     en: "It's very far.",                 pron: "es-TAH mwee LEH-hohs",         cat: "directions", diff: "beginner" },
   { id: "d7",  de: "Está aquí cerca.",                    en: "It's nearby.",                   pron: "es-TAH ah-KEE SER-kah",        cat: "directions", diff: "beginner" },
-  { id: "d8",  de: "Puede mostrarlo en el mapa?",         en: "Can you show it on the map?",    pron: "PWEH-deh mohs-TRAR-loh en el MAH-pah", cat: "directions", diff: "intermediate" },
+  { id: "d8",  de: "¿Puede mostrarlo en el mapa?",         en: "Can you show it on the map? (formal)",    pron: "PWEH-deh mohs-TRAR-loh en el MAH-pah", cat: "directions", diff: "intermediate" },
 
   // ---- Viajes (Travel) ----
   { id: "t1",  de: "Un boleto a Madrid, por favor.",      en: "A ticket to Madrid, please.",    pron: "oon boh-LEH-toh ah mah-DREED por fah-VOR", cat: "travel", diff: "intermediate" },
   { id: "t2",  de: "¿A qué hora sale el tren?",           en: "What time does the train leave?", pron: "ah keh OH-rah SAH-leh el tren", cat: "travel", diff: "intermediate" },
   { id: "t3",  de: "¿Dónde está la estación?",            en: "Where is the station?",          pron: "DOHN-deh es-TAH lah es-tah-SYOHN", cat: "travel", diff: "beginner" },
   { id: "t4",  de: "Estoy perdido.",                      en: "I'm lost.",                      pron: "es-TOY per-DEE-doh",           cat: "travel", diff: "beginner" },
-  { id: "t5",  de: "¿Puede ayudarme?",                    en: "Can you help me?",               pron: "PWEH-deh ah-YOO-dar-meh",      cat: "travel", diff: "beginner" },
+  { id: "t5",  de: "¿Puede ayudarme?",                    en: "Can you help me? (formal)",               pron: "PWEH-deh ah-YOO-dar-meh",      cat: "travel", diff: "beginner" },
   { id: "t6",  de: "Quiero registrarme.",                 en: "I want to check in.",            pron: "KYEH-roh reh-hees-TRAR-meh",   cat: "travel", diff: "intermediate" },
   { id: "t7",  de: "¿Hay una parada de autobús cerca?",   en: "Is there a bus stop nearby?",    pron: "ai OO-nah pah-RAH-dah deh ow-toh-BOOS SER-kah", cat: "travel", diff: "intermediate" },
 
@@ -941,23 +1064,128 @@ const PHRASES = [
   { id: "n1",  de: "¿Qué hora es?",                       en: "What time is it?",               pron: "keh OH-rah es",                cat: "daily", diff: "beginner" },
   { id: "n2",  de: "Tengo que ir a trabajar.",            en: "I have to go to work.",          pron: "TEN-goh keh eer ah trah-bah-HAR", cat: "daily", diff: "beginner" },
   { id: "n3",  de: "Estoy cansado.",                      en: "I'm tired.",                     pron: "es-TOY kahn-SAH-doh",          cat: "daily", diff: "beginner" },
-  { id: "n4",  de: "¿Puede repetir, por favor?",          en: "Can you repeat, please?",        pron: "PWEH-deh reh-peh-TEER por fah-VOR", cat: "daily", diff: "intermediate" },
+  { id: "n4",  de: "¿Puede repetir, por favor?",          en: "Can you repeat, please? (formal)",        pron: "PWEH-deh reh-peh-TEER por fah-VOR", cat: "daily", diff: "intermediate" },
   { id: "n5",  de: "Un momento, por favor.",              en: "One moment, please.",            pron: "oon moh-MEN-toh por fah-VOR",  cat: "daily", diff: "beginner" },
   { id: "n6",  de: "No entiendo.",                        en: "I don't understand.",            pron: "noh en-TYEN-doh",              cat: "daily", diff: "beginner" },
-  { id: "n7",  de: "¿Puede hablar más despacio?",         en: "Can you speak more slowly?",     pron: "PWEH-deh ah-BLAR mahs des-PAH-syoh", cat: "daily", diff: "intermediate" },
+  { id: "n7",  de: "¿Puede hablar más despacio?",         en: "Can you speak more slowly? (formal)",     pron: "PWEH-deh ah-BLAR mahs des-PAH-syoh", cat: "daily", diff: "intermediate" },
   { id: "n8",  de: "Tengo una pregunta.",                 en: "I have a question.",             pron: "TEN-goh OO-nah preh-GOON-tah", cat: "daily", diff: "beginner" },
   { id: "n9",  de: "¿Dónde puedo encontrar...?",         en: "Where can I find...?",           pron: "DOHN-deh PWEH-doh en-kohn-TRAR", cat: "daily", diff: "intermediate" },
 
   // ---- Conversación (Small talk) ----
   { id: "st1", de: "¡Qué bonito día!",                    en: "What a nice day!",              pron: "keh boh-NEE-toh DEE-ah",       cat: "smalltalk", diff: "beginner" },
-  { id: "st2", de: "¿De dónde eres?",                     en: "Where are you from?",            pron: "deh DOHN-deh EH-rehs",         cat: "smalltalk", diff: "beginner" },
+  { id: "st2", de: "¿De dónde eres?",                     en: "Where are you from? (informal)",            pron: "deh DOHN-deh EH-rehs",         cat: "smalltalk", diff: "beginner" },
   { id: "st3", de: "Soy de Estados Unidos.",             en: "I'm from the United States.",    pron: "soy deh es-TAH-dohs oo-NEE-dohs", cat: "smalltalk", diff: "beginner" },
-  { id: "st4", de: "¿A qué te dedicas?",                  en: "What do you do (for work)?",     pron: "ah keh teh DEH-dee-kahs",      cat: "smalltalk", diff: "intermediate" },
+  { id: "st4", de: "¿A qué te dedicas?",                  en: "What do you do (for work)? (informal)",     pron: "ah keh teh DEH-dee-kahs",      cat: "smalltalk", diff: "intermediate" },
   { id: "st5", de: "Estoy aprendiendo español.",          en: "I'm learning Spanish.",          pron: "es-TOY ah-pren-DYEN-doh es-PAH-nyol", cat: "smalltalk", diff: "beginner" },
-  { id: "st6", de: "¿Hablas inglés?",                    en: "Do you speak English?",          pron: "AH-blahs EEN-gles",           cat: "smalltalk", diff: "beginner" },
+  { id: "st6", de: "¿Hablas inglés?",                    en: "Do you speak English? (informal)",          pron: "AH-blahs EEN-gles",           cat: "smalltalk", diff: "beginner" },
   { id: "st7", de: "Me gusta mucho.",                     en: "I like it a lot.",               pron: "meh GOOS-tah MOO-choh",        cat: "smalltalk", diff: "beginner" },
-  { id: "st8", de: "¿Tienes hermanos?",                   en: "Do you have siblings?",          pron: "TYEN-ehs er-MAH-nohs",         cat: "smalltalk", diff: "intermediate" }
+  { id: "st8", de: "¿Tienes hermanos?",                   en: "Do you have siblings? (informal)",          pron: "TYEN-ehs er-MAH-nohs",         cat: "smalltalk", diff: "intermediate" },
+  { id: "g16", de: "¿Y usted?", en: "And you? (formal)", pron: "ee oos-TED", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g17", de: "Encantado de conocerlo.", en: "Pleased to meet you. (formal)", pron: "en-kahn-TAH-doh deh koh-noh-SER-loh", cat: "greetings", diff: "intermediate", reg: "formal" },
+  { id: "g18", de: "¿Cómo se llama usted?", en: "What's your name? (formal)", pron: "KOH-moh seh YAH-mah oos-TED", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g19", de: "Gracias.", en: "Thank you.", pron: "GRAH-syahs", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g20", de: "Muchas gracias.", en: "Thank you very much.", pron: "MOO-chahs GRAH-syahs", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g21", de: "De nada.", en: "You're welcome.", pron: "deh NAH-dah", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g22", de: "Por favor.", en: "Please.", pron: "por fah-VOR", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g23", de: "Perdón.", en: "Excuse me. / Sorry.", pron: "per-DOHN", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g24", de: "Lo siento.", en: "I'm sorry.", pron: "loh SYEN-toh", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g25", de: "No pasa nada.", en: "No problem.", pron: "noh PAH-sah NAH-dah", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g26", de: "¡Que tenga un buen día!", en: "Have a nice day! (formal)", pron: "keh TEN-gah oon bwen DEE-ah", cat: "greetings", diff: "intermediate", reg: "formal" },
+  { id: "g27", de: "¡Nos vemos!", en: "See you!", pron: "nohs VEH-mohs", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "c12", de: "¿Qué me recomiendas?", en: "What do you recommend? (informal)", pron: "keh meh reh-koh-MYEN-dahs", cat: "cafe", diff: "intermediate", reg: "informal" },
+  { id: "c13", de: "¿Tienes wifi?", en: "Do you have wifi? (informal)", pron: "TYEN-ehs WEE-fee", cat: "cafe", diff: "beginner", reg: "informal" },
+  { id: "c14", de: "¿Tienen una mesa libre?", en: "Do you have a free table?", pron: "TYEH-nen OO-nah MEH-sah LEE-breh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c15", de: "Soy vegetariano.", en: "I'm vegetarian. (male; female: vegetariana)", pron: "soy beh-heh-tah-RYAH-noh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c16", de: "¿Esto tiene gluten?", en: "Does this contain gluten?", pron: "ES-toh TYEH-neh GLOO-ten", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c17", de: "Agua sin gas, por favor.", en: "Still water, please.", pron: "AH-gwah seen gahs por fah-VOR", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c18", de: "Estaba muy rico.", en: "It was very tasty.", pron: "es-TAH-bah mwee REE-koh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c19", de: "Está bien así.", en: "Keep the change.", pron: "es-TAH byen ah-SEE", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c20", de: "Queremos pagar.", en: "We'd like to pay.", pron: "keh-REH-mohs pah-GAR", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c21", de: "¿Juntos o separados?", en: "Together or separate?", pron: "HOON-tohs oh seh-pah-RAH-dohs", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c22", de: "Un vaso de agua, por favor.", en: "A glass of water, please.", pron: "oon BAH-soh deh AH-gwah por fah-VOR", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c23", de: "Voy a pedir el pollo.", en: "I'll have the chicken.", pron: "boy ah peh-DEER el POH-yoh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "s9", de: "Es demasiado caro.", en: "It's too expensive.", pron: "es deh-mah-SYAH-doh KAH-roh", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s10", de: "¿Puedo pagar en efectivo?", en: "Can I pay in cash?", pron: "PWEH-doh pah-GAR en eh-fek-TEE-boh", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s11", de: "Una bolsa, por favor.", en: "A bag, please.", pron: "OO-nah BOHL-sah por fah-VOR", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s12", de: "¿A qué hora cierran?", en: "What time do you close?", pron: "ah keh OH-rah SYEH-rahn", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s13", de: "¿Lo tiene en azul?", en: "Do you have it in blue? (formal)", pron: "loh TYEH-neh en ah-SOOL", cat: "shopping", diff: "intermediate", reg: "formal" },
+  { id: "s14", de: "¿Lo tienes en azul?", en: "Do you have it in blue? (informal)", pron: "loh TYEN-ehs en ah-SOOL", cat: "shopping", diff: "intermediate", reg: "informal" },
+  { id: "s15", de: "Es muy bonito.", en: "It's very pretty.", pron: "es mwee boh-NEE-toh", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s16", de: "Me queda grande.", en: "It's too big on me.", pron: "meh KEH-dah GRAHN-deh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s17", de: "¿Tienes esta en otra talla?", en: "Do you have this in another size? (informal)", pron: "TYEN-ehs ES-tah en OH-trah TAH-yah", cat: "shopping", diff: "intermediate", reg: "informal" },
+  { id: "s18", de: "¿Tienes algo más barato?", en: "Do you have something cheaper? (informal)", pron: "TYEN-ehs AHL-goh mahs bah-RAH-toh", cat: "shopping", diff: "intermediate", reg: "informal" },
+  { id: "s19", de: "Quiero devolver esto.", en: "I want to return this.", pron: "KYEH-roh deh-bohl-BER ES-toh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "d9", de: "Sigue todo recto.", en: "Keep going straight. (informal)", pron: "SEE-geh TOH-doh REHK-toh", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d10", de: "Gira a la izquierda.", en: "Turn left. (informal)", pron: "HEE-rah ah lah ees-KYER-dah", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d11", de: "Gira a la derecha.", en: "Turn right. (informal)", pron: "HEE-rah ah lah deh-REH-chah", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d12", de: "¿Puedes mostrarlo en el mapa?", en: "Can you show it on the map? (informal)", pron: "PWEH-dehs mohs-TRAR-loh en el MAH-pah", cat: "directions", diff: "intermediate", reg: "informal" },
+  { id: "d13", de: "¿Hay un cajero automático cerca?", en: "Is there an ATM nearby?", pron: "ai oon kah-HEH-roh ow-toh-MAH-tee-koh SER-kah", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d14", de: "¿Está lejos de aquí?", en: "Is it far from here?", pron: "es-TAH LEH-hohs deh ah-KEE", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d15", de: "Busco la oficina de turismo.", en: "I'm looking for the tourist office.", pron: "BOOS-koh lah oh-fee-SEE-nah deh too-REES-moh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d16", de: "¿Puedo ir a pie?", en: "Can I walk there?", pron: "PWEH-doh eer ah pyeh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d17", de: "Siga derecho hasta el semáforo.", en: "Go straight until the traffic light. (formal)", pron: "SEE-gah deh-REH-choh AHS-tah el seh-MAH-foh-roh", cat: "directions", diff: "intermediate", reg: "formal" },
+  { id: "d18", de: "Está en la esquina.", en: "It's on the corner.", pron: "es-TAH en lah es-KEE-nah", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d19", de: "¿Cuánto se tarda en llegar?", en: "How long does it take to get there?", pron: "KWAHN-toh seh TAR-dah en yeh-GAR", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "t8", de: "¿De qué andén sale el tren?", en: "Which platform does the train leave from?", pron: "deh keh ahn-DEHN SAH-leh el tren", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t9", de: "¿Puedes ayudarme?", en: "Can you help me? (informal)", pron: "PWEH-dehs ah-YOO-dar-meh", cat: "travel", diff: "beginner", reg: "informal" },
+  { id: "t10", de: "¿El tren lleva retraso?", en: "Is the train delayed?", pron: "el tren YEH-bah reh-TRAH-soh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t11", de: "Quiero un boleto de ida y vuelta.", en: "I want a round-trip ticket.", pron: "KYEH-roh oon boh-LEH-toh deh EE-dah ee BWEL-tah", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t12", de: "¿Dónde tengo que hacer transbordo?", en: "Where do I have to change trains?", pron: "DOHN-deh TEN-goh keh ah-SER trahns-BOR-doh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t13", de: "Mi maleta no ha llegado.", en: "My suitcase hasn't arrived.", pron: "mee mah-LEH-tah noh ah yeh-GAH-doh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t14", de: "¿Cuánto cuesta un taxi al aeropuerto?", en: "How much is a taxi to the airport?", pron: "KWAHN-toh KWES-tah oon TAHK-see ahl ah-eh-roh-PWER-toh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "h1", de: "Tengo una reservación.", en: "I have a reservation.", pron: "TEN-goh OO-nah reh-ser-bah-SYOHN", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h2", de: "¿Tiene una habitación libre?", en: "Do you have a room available?", pron: "TYEH-neh OO-nah ah-bee-tah-SYOHN LEE-breh", cat: "hotel", diff: "beginner", reg: "formal" },
+  { id: "h3", de: "Una habitación individual, por favor.", en: "A single room, please.", pron: "OO-nah ah-bee-tah-SYOHN een-dee-bee-DWAHL por fah-VOR", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h4", de: "¿Cuánto cuesta la habitación por noche?", en: "How much is the room per night?", pron: "KWAHN-toh KWES-tah lah ah-bee-tah-SYOHN por NOH-cheh", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h5", de: "¿El desayuno está incluido?", en: "Is breakfast included?", pron: "el deh-sah-YOO-noh es-TAH een-kloo-EE-doh", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h6", de: "¿A qué hora es el desayuno?", en: "What time is breakfast?", pron: "ah keh OH-rah es el deh-sah-YOO-noh", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h7", de: "¿Cuál es la contraseña del wifi?", en: "What's the wifi password?", pron: "kwahl es lah kohn-trah-SEH-nyah del WEE-fee", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h8", de: "¿Puede llamarme un taxi?", en: "Can you call me a taxi? (formal)", pron: "PWEH-deh yah-MAR-meh oon TAHK-see", cat: "hotel", diff: "intermediate", reg: "formal" },
+  { id: "h9", de: "¿Puedes llamarme un taxi?", en: "Can you call me a taxi? (informal)", pron: "PWEH-dehs yah-MAR-meh oon TAHK-see", cat: "hotel", diff: "intermediate", reg: "informal" },
+  { id: "h10", de: "Quiero hacer el check-out.", en: "I'd like to check out.", pron: "KYEH-roh ah-SER el CHEK-out", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h11", de: "La calefacción no funciona.", en: "The heating isn't working.", pron: "lah kah-leh-fahk-SYOHN noh foon-SYOH-nah", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "m1", de: "Necesito un médico.", en: "I need a doctor.", pron: "neh-seh-SEE-toh oon MEH-dee-koh", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m2", de: "¿Dónde está la farmacia más cercana?", en: "Where's the nearest pharmacy?", pron: "DOHN-deh es-TAH lah far-MAH-syah mahs ser-KAH-nah", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m3", de: "Me duele la cabeza.", en: "I have a headache.", pron: "meh DWEH-leh lah kah-BEH-sah", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m4", de: "Me siento mal.", en: "I feel sick.", pron: "meh SYEN-toh mahl", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m5", de: "Soy alérgico a las nueces.", en: "I'm allergic to nuts. (male; female: alérgica)", pron: "soy ah-LER-hee-koh ah lahs NWEH-sehs", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m6", de: "¡Ayuda!", en: "Help!", pron: "ah-YOO-dah", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m7", de: "¡Llame a una ambulancia!", en: "Call an ambulance! (formal)", pron: "YAH-meh ah OO-nah ahm-boo-LAHN-syah", cat: "health", diff: "intermediate", reg: "formal" },
+  { id: "m8", de: "¡Llama a una ambulancia!", en: "Call an ambulance! (informal)", pron: "YAH-mah ah OO-nah ahm-boo-LAHN-syah", cat: "health", diff: "intermediate", reg: "informal" },
+  { id: "m9", de: "Perdí mi pasaporte.", en: "I've lost my passport.", pron: "per-DEE mee pah-sah-POR-teh", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m10", de: "¿Dónde está la policía?", en: "Where is the police?", pron: "DOHN-deh es-TAH lah poh-lee-SEE-ah", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "n10", de: "¿Puedes repetir, por favor?", en: "Can you repeat, please? (informal)", pron: "PWEH-dehs reh-peh-TEER por fah-VOR", cat: "daily", diff: "intermediate", reg: "informal" },
+  { id: "n11", de: "¿Puedes hablar más despacio?", en: "Can you speak more slowly? (informal)", pron: "PWEH-dehs ah-BLAR mahs des-PAH-syoh", cat: "daily", diff: "intermediate", reg: "informal" },
+  { id: "n12", de: "¿Cómo se dice esto en español?", en: "How do you say this in Spanish?", pron: "KOH-moh seh DEE-seh ES-toh en es-pah-NYOL", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n13", de: "¿Puede escribirlo, por favor?", en: "Could you write it down? (formal)", pron: "PWEH-deh es-kree-BEER-loh por fah-VOR", cat: "daily", diff: "intermediate", reg: "formal" },
+  { id: "n14", de: "¿Puedes escribirlo, por favor?", en: "Could you write it down? (informal)", pron: "PWEH-dehs es-kree-BEER-loh por fah-VOR", cat: "daily", diff: "intermediate", reg: "informal" },
+  { id: "n15", de: "No sé.", en: "I don't know.", pron: "noh SEH", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n16", de: "Entiendo.", en: "I understand.", pron: "en-TYEN-doh", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n17", de: "Son las siete.", en: "It's seven o'clock.", pron: "sohn lahs SYEH-teh", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n18", de: "Hoy es lunes.", en: "Today is Monday.", pron: "oy es LOO-nes", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n19", de: "Tengo hambre.", en: "I'm hungry.", pron: "TEN-goh AHM-breh", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n20", de: "Tengo sed.", en: "I'm thirsty.", pron: "TEN-goh sehd", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "st9", de: "¿De dónde es usted?", en: "Where are you from? (formal)", pron: "deh DOHN-deh es oos-TED", cat: "smalltalk", diff: "beginner", reg: "formal" },
+  { id: "st10", de: "¿A qué se dedica usted?", en: "What do you do for work? (formal)", pron: "ah keh seh deh-DEE-kah oos-TED", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st11", de: "¿Habla usted inglés?", en: "Do you speak English? (formal)", pron: "AH-blah oos-TED een-GLES", cat: "smalltalk", diff: "beginner", reg: "formal" },
+  { id: "st12", de: "¿Tiene hermanos?", en: "Do you have siblings? (formal)", pron: "TYEH-neh er-MAH-nohs", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st13", de: "Me encanta.", en: "I love it.", pron: "meh en-KAHN-tah", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st14", de: "¡Qué bonito!", en: "How lovely!", pron: "keh boh-NEE-toh", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st15", de: "Me encanta viajar.", en: "I love traveling.", pron: "meh en-KAHN-tah byah-HAR", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st16", de: "¿Puedo tomar una foto?", en: "May I take a photo?", pron: "PWEH-doh toh-MAR OO-nah FOH-toh", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st17", de: "¿Quiere tomar algo?", en: "Would you like something to drink? (formal)", pron: "KYEH-reh toh-MAR AHL-goh", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st18", de: "¿Quieres tomar algo?", en: "Would you like something to drink? (informal)", pron: "KYEH-rehs toh-MAR AHL-goh", cat: "smalltalk", diff: "intermediate", reg: "informal" },
+  { id: "st19", de: "¿Vives aquí?", en: "Do you live here? (informal)", pron: "BEE-behs ah-KEE", cat: "smalltalk", diff: "beginner", reg: "informal" },
+  { id: "st20", de: "¿Vive aquí?", en: "Do you live here? (formal)", pron: "BEE-beh ah-KEE", cat: "smalltalk", diff: "beginner", reg: "formal" }
 ];
+
+// tú/usted register for the original phrases (new phrases carry their own `reg`).
+const REG_OVERRIDES = {"g5": "informal", "g8": "informal", "g10": "informal", "g14": "informal", "st2": "informal", "st4": "informal", "st6": "informal", "st8": "informal", "g6": "formal", "c4": "formal", "c6": "formal", "d3": "formal", "d4": "formal", "d5": "formal", "d8": "formal", "s2": "formal", "s5": "formal", "t5": "formal", "n4": "formal", "n7": "formal"};
+PHRASES.forEach(p => { p.reg = p.reg || REG_OVERRIDES[p.id] || "neutral"; });
+const PHRASE_BY_ID = Object.fromEntries(PHRASES.map(p => [p.id, p]));
+// Formal/informal counterparts of the same phrase: [usted id, tú id].
+const DU_SIE_PAIRS = [["g6", "g5"], ["g16", "g8"], ["g17", "g10"], ["g18", "g14"], ["c4", "c12"], ["c6", "c13"], ["d3", "d9"], ["d4", "d10"], ["d5", "d11"], ["d8", "d12"], ["s2", "s17"], ["s5", "s18"], ["s13", "s14"], ["t5", "t9"], ["h8", "h9"], ["m7", "m8"], ["n4", "n10"], ["n7", "n11"], ["n13", "n14"], ["st9", "st2"], ["st10", "st4"], ["st11", "st6"], ["st12", "st8"], ["st17", "st18"], ["st20", "st19"]];
+DU_SIE_PAIRS.forEach(([f, i]) => { PHRASE_BY_ID[f].pair = i; PHRASE_BY_ID[i].pair = f; });
 
 const CATEGORIES = [
   { id: "all",        label: "All" },
@@ -967,7 +1195,9 @@ const CATEGORIES = [
   { id: "directions", label: "🗺 Directions" },
   { id: "travel",     label: "🚆 Travel" },
   { id: "daily",      label: "🏠 Daily life" },
-  { id: "smalltalk",  label: "💬 Small talk" }
+  { id: "smalltalk",  label: "💬 Small talk" },
+  { id: "hotel",      label: "🏨 Hotel" },
+  { id: "health",     label: "🩺 Health & help" }
 ];
 
 const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
@@ -976,13 +1206,22 @@ const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
    App state and persistence (separate storage from German app)
    =============================================================== */
 const LS_KEY = "espanolCinco.v1";
+const STREAK_MIN = 3;       // minutes needed for a day to count toward the streak
+const MIN_SESSION_SEC = 10; // ended-early sessions shorter than this are discarded
+const INTERVALS = [0, 1, 3, 7, 14, 30]; // days until the next review, by Leitner box 0..5
+const MAX_BOX = INTERVALS.length - 1;
+const LEARNED_BOX = 3;      // box 3+ counts as "learned"
+const MODES = ["mix", "repeat", "recall", "listen", "build"];
 const defaultSettings = {
   theme: "light",
   lengthMin: 5,
   difficulty: "all",
   voiceName: "",
   rate: 0.9,
-  known: [],
+  known: [],         // legacy: phrase ids marked as known (migrated into srs)
+  srs: {},           // { phraseId: { box, due, seen, hits, last } }
+  mode: "mix",       // mix | repeat | recall | listen | build
+  register: "all",   // all | usted (formal) | tu (informal)
   sessions: 0,
   totalMin: 0,
   currentDayMin: 0,
@@ -991,6 +1230,23 @@ const defaultSettings = {
 };
 
 let state = loadState();
+
+// Repair odd saved data and fold the old "known" list into the review schedule.
+function normalizeState() {
+  if (!state.srs || typeof state.srs !== "object" || Array.isArray(state.srs)) state.srs = {};
+  if (!MODES.includes(state.mode)) state.mode = "mix";
+  if (!["all", "usted", "tu"].includes(state.register)) state.register = "all";
+  if (Array.isArray(state.known) && state.known.length) {
+    const t = todayKey();
+    for (const id of state.known) {
+      if (PHRASE_BY_ID[id] && !state.srs[id]) {
+        state.srs[id] = { box: LEARNED_BOX, due: addDays(t, INTERVALS[LEARNED_BOX]), seen: 0, hits: 0, last: t };
+      }
+    }
+  }
+  state.known = [];
+}
+normalizeState();
 
 function loadState() {
   try {
@@ -1004,9 +1260,11 @@ function loadState() {
 function saveState() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
 }
-function todayKey() {
-  const d = new Date();
+function dayKey(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function todayKey() {
+  return dayKey(new Date());
 }
 
 /* ===============================================================
@@ -1051,6 +1309,7 @@ function bindTheme() {
    =============================================================== */
 let activeRoute = "home";
 function go(route) {
+  if (route !== "practice" && session && !session.paused) pauseSession(true);
   activeRoute = route;
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById(`view-${route}`);
@@ -1060,7 +1319,7 @@ function go(route) {
   });
   window.scrollTo({ top: 0, behavior: "instant" });
   if (route === "home") renderHome();
-  if (route === "practice") { ensurePractice(); renderPracticePhrase(); }
+  if (route === "practice") { renderPracticePhrase(); renderTimer(); updatePracticeUI(); }
   if (route === "phrases") renderPhrases();
   if (route === "settings") renderSettings();
 }
@@ -1077,14 +1336,14 @@ function streakCount() {
   let count = 0;
   const d = new Date();
   const todayK = todayKey();
-  const todayHas = (state.history[todayK]?.min || 0) >= 3;
+  const todayHas = (state.history[todayK]?.min || 0) >= STREAK_MIN;
   if (!todayHas) {
     d.setDate(d.getDate() - 1);
   }
   while (true) {
-    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const k = dayKey(d);
     const v = state.history[k];
-    if (!v || (v.min||0) < 3) break;
+    if (!v || (v.min||0) < STREAK_MIN) break;
     count++;
     d.setDate(d.getDate() - 1);
   }
@@ -1100,11 +1359,12 @@ function renderHome() {
   const done = min >= goal;
   document.getElementById("todaySub").textContent = done
     ? "🎉 ¡Meta alcanzada! (Goal hit!)"
-    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : "Start a 5-minute session to begin.");
+    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : `Start a ${goal}-minute session to begin.`);
 
   document.getElementById("statStreak").textContent = streakCount();
   document.getElementById("statMinutes").textContent = Math.round(state.totalMin);
-  document.getElementById("statPhrases").textContent = state.known.length;
+  document.getElementById("statPhrases").textContent = learnedCount();
+  renderSrsCard();
   document.getElementById("statSessions").textContent = state.sessions;
 
   const cal = document.getElementById("calendar");
@@ -1118,12 +1378,12 @@ function renderHome() {
   }
   let doneCount = 0;
   dayList.forEach(d => {
-    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const k = dayKey(d);
     const v = state.history[k];
     const isToday = (k === todayKey());
     const el = document.createElement("div");
     el.className = "day";
-    if (v && (v.min||0) >= 3) { el.classList.add("done"); doneCount++; }
+    if (v && (v.min||0) >= STREAK_MIN) { el.classList.add("done"); doneCount++; }
     if (isToday) el.classList.add("today");
     el.textContent = d.getDate();
     el.title = `${k}: ${v ? (v.min.toFixed(1)+" min") : "no practice"}`;
@@ -1134,7 +1394,7 @@ function renderHome() {
   const msgs = [
     "Ready to learn some Spanish today?",
     "¡Bienvenido! Vamos a aprender español.",
-    "¡Vamos! (Let's go!) 5 minutes is all you need.",
+    `¡Vamos! (Let's go!) ${state.lengthMin} minutes is all you need.`,
     "Pequeños pasos, grandes resultados. (Small steps, big results.)",
     "¡Qué bueno tenerte aquí! (Great to have you here!)"
   ];
@@ -1143,71 +1403,252 @@ function renderHome() {
 }
 
 /* ===============================================================
-   Phrase filtering
+   Helpers
    =============================================================== */
-function filteredPhrases() {
-  let arr = PHRASES.slice();
-  if (state.difficulty !== "all") arr = arr.filter(p => p.diff === state.difficulty);
-  arr.sort((a,b) => {
-    const ak = state.known.includes(a.id) ? 1 : 0;
-    const bk = state.known.includes(b.id) ? 1 : 0;
-    if (ak !== bk) return ak - bk;
-    return Math.random() - 0.5;
-  });
-  return arr;
+const byId = id => document.getElementById(id);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// English text without "(formal)" style notes, for quiz answer options.
+function plainEn(p) { return p.en.replace(/\s*\((?:formal|informal|male;[^)]*)\)/gi, "").replace(/\s+/g, " ").trim(); }
+
+/* ===============================================================
+   Which phrases are in play (difficulty + tú/usted setting)
+   =============================================================== */
+function registerOk(p) {
+  if (state.register === "all" || p.reg === "neutral") return true;
+  return state.register === "usted" ? p.reg === "formal" : p.reg === "informal";
+}
+function eligiblePhrases() {
+  return PHRASES.filter(p => (state.difficulty === "all" || p.diff === state.difficulty) && registerOk(p));
+}
+
+/* ===============================================================
+   Spaced repetition (Leitner boxes)
+   Each phrase has { box 0..5, due 'YYYY-MM-DD', seen, hits, last }.
+   A correct answer on a due card moves it up a box (longer gap);
+   a miss sends it back to box 0. Box >= 3 counts as "learned".
+   =============================================================== */
+function addDays(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  return dayKey(new Date(y, m - 1, d + n));
+}
+function daysUntil(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const [ty, tm, td] = todayKey().split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
+}
+function isLearned(id) { const r = state.srs[id]; return !!r && r.box >= LEARNED_BOX; }
+function isDue(id, t = todayKey()) { const r = state.srs[id]; return !!r && r.due <= t; }
+function learnedCount() { return Object.values(state.srs).filter(r => r.box >= LEARNED_BOX).length; }
+
+function ensureSrs(p) {
+  if (!state.srs[p.id]) {
+    const t = todayKey();
+    state.srs[p.id] = { box: 0, due: t, seen: 0, hits: 0, last: t };
+    saveState();
+  }
+  return state.srs[p.id];
+}
+
+function recordResult(p, ok) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  const wasDue = r.due <= t;
+  r.seen++; r.last = t;
+  if (ok) {
+    r.hits++;
+    if (wasDue) r.box = Math.min(MAX_BOX, r.box + 1); // extra practice doesn't speed up the schedule
+  } else {
+    r.box = 0;
+  }
+  if (!ok || wasDue) r.due = addDays(t, INTERVALS[r.box]);
+  saveState();
+}
+
+function scheduleNote(id) {
+  const d = daysUntil(state.srs[id].due);
+  return d <= 0 ? " Coming back later today." : d === 1 ? " See you tomorrow." : ` See you in ${d} days.`;
+}
+
+function toggleKnown(p) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  if (r.box >= LEARNED_BOX) {
+    r.box = 0; r.due = t;
+    if (session) session.locked.delete(p.id);
+    saveState();
+    showToast(`Moved "${p.de}" back to learning`);
+    return;
+  }
+  r.box = LEARNED_BOX; r.due = addDays(t, INTERVALS[LEARNED_BOX]); r.last = t;
+  if (session) session.locked.add(p.id);
+  saveState();
+  showToast(`✓ "${p.de}" marked as known. I'll check back in ${INTERVALS[LEARNED_BOX]} days.`, "success");
+}
+
+function srsSummary() {
+  const t = todayKey();
+  let due = 0, fresh = 0, learning = 0, learned = 0;
+  const pool = eligiblePhrases();
+  for (const p of pool) {
+    const r = state.srs[p.id];
+    if (!r) { fresh++; continue; }
+    if (r.due <= t) due++;
+    if (r.box >= LEARNED_BOX) learned++; else learning++;
+  }
+  return { total: pool.length, due, fresh, learning, learned };
+}
+
+function renderSrsCard() {
+  const s = srsSummary();
+  const total = Math.max(1, s.total);
+  const bar = byId("srsBar");
+  bar.children[0].style.width = (s.fresh / total * 100) + "%";
+  bar.children[1].style.width = (s.learning / total * 100) + "%";
+  bar.children[2].style.width = (s.learned / total * 100) + "%";
+  const chip = byId("srsDue");
+  chip.textContent = `${s.due} due`;
+  chip.classList.toggle("muted", s.due === 0);
+  byId("srsSub").textContent = s.due > 0
+    ? `${s.due} ${s.due === 1 ? "phrase is" : "phrases are"} ready to review today.`
+    : (s.fresh > 0 ? "Nothing due. New phrases are waiting." : "All caught up. Nice work!");
+  byId("srsLegend").textContent = `${s.fresh} new · ${s.learning} learning · ${s.learned} learned`;
+}
+
+/* ===============================================================
+   Building a session queue: due reviews first, then new phrases
+   =============================================================== */
+// Round-robin across categories so new phrases aren't all from one topic.
+function varied(arr, n) {
+  const byCat = new Map();
+  for (const p of arr) { if (!byCat.has(p.cat)) byCat.set(p.cat, []); byCat.get(p.cat).push(p); }
+  const lists = shuffle([...byCat.values()]);
+  const out = [];
+  while (out.length < n && lists.some(l => l.length)) {
+    for (const l of lists) { if (l.length && out.length < n) out.push(l.shift()); }
+  }
+  return out;
+}
+
+function buildQueue(exclude = new Set()) {
+  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
+  const t = todayKey();
+  const pool = eligiblePhrases().filter(p => !exclude.has(p.id));
+  const by = (a, b) => state.srs[a.id].due.localeCompare(state.srs[b.id].due) || state.srs[a.id].box - state.srs[b.id].box;
+  const due = pool.filter(p => isDue(p.id, t)).sort(by);
+  const fresh = shuffle(pool.filter(p => !state.srs[p.id]));
+  const later = pool.filter(p => state.srs[p.id] && !isDue(p.id, t)).sort(by);
+  // Always leave room for a few new phrases, even with a big review backlog.
+  const minNew = Math.min(fresh.length, Math.max(2, Math.round(perSession * 0.25)));
+  const picked = due.slice(0, perSession - minNew);
+  picked.push(...varied(fresh, perSession - picked.length));
+  if (picked.length < perSession) picked.push(...later.slice(0, perSession - picked.length)); // extra practice
+  if (!picked.length && exclude.size) return buildQueue();
+  return shuffle(picked).map(p => ({ p }));
 }
 
 /* ===============================================================
    Practice session
+   Time is measured with Date.now() (not tick counts), so throttled or
+   suspended tabs don't lose minutes, and a paused session doesn't earn any.
    =============================================================== */
 let session = null;
+// { totalSec, list:[card], index, paused, accMs, resumedAt,
+//   viewed:Set, matched:Set, graded:Map(id->ok), locked:Set, requeued:Set }
+// card = { p, mode, answered, graded, result, feedback, transcript, options, chosen, build, intro }
 let timerHandle = null;
 
-function ensurePractice() {
-  if (!session) startSession();
+const MODE_LABEL = { repeat: "Listen & repeat", recall: "Recall", listen: "Listening quiz", build: "Word order" };
+const MODE_HINT = {
+  repeat: "Listen, then say it out loud.",
+  recall: "How do you say this in Spanish? Say it, or tap Show answer.",
+  listen: "Listen. What does it mean?",
+  build: "Tap the words in the right order."
+};
+const MODE_HELP = {
+  mix: "Mixes all four, and gets harder as a phrase sticks. New phrases always start with listen & repeat.",
+  repeat: "Hear each phrase and say it back.",
+  recall: "See the English and say the Spanish from memory. New phrases start with listen & repeat.",
+  listen: "Hear the Spanish and pick what it means. New phrases start with listen & repeat.",
+  build: "Put the Spanish words in the right order. New phrases start with listen & repeat."
+};
+
+function currentCard() { return session ? session.list[session.index] : null; }
+
+function buildTokens(p) { return p.de.split(/\s+/).filter(Boolean); }
+
+// Which exercise a card gets. Unseen phrases are always introduced by listen & repeat.
+function modeFor(p) {
+  const r = state.srs[p.id];
+  if (!r) return "repeat";
+  let m = state.mode;
+  if (m === "mix") {
+    const pool = r.box <= 1 ? ["listen", "listen", "recall"]
+               : r.box <= 3 ? ["recall", "build", "listen"]
+               : ["recall", "build"];
+    m = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (m === "build" && buildTokens(p).length < 3) m = "recall"; // too short to build
+  return m;
 }
 
-function pickSessionList() {
-  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
-  let pool = filteredPhrases();
-  pool = pool.slice().sort(() => Math.random() - 0.5);
-  const seen = new Set();
-  const picked = [];
-  const cats = [...new Set(pool.map(p => p.cat))];
-  for (const c of cats) {
-    const cand = pool.find(p => p.cat === c);
-    if (cand) { picked.push(cand); seen.add(cand.id); }
-    if (picked.length >= perSession) break;
-  }
-  for (const p of pool) {
-    if (picked.length >= perSession) break;
-    if (!seen.has(p.id)) { picked.push(p); seen.add(p.id); }
-  }
-  return picked.length ? picked : pool.slice(0, perSession);
+function sessionElapsedMs() {
+  if (!session) return 0;
+  return session.accMs + (session.paused ? 0 : Date.now() - session.resumedAt);
 }
+function sessionElapsedSec() { return Math.floor(sessionElapsedMs() / 1000); }
 
 function startSession() {
-  const list = pickSessionList();
-  const totalSec = state.lengthMin * 60;
+  stopTimer();
   session = {
-    duration: state.lengthMin,
-    totalSec,
-    startedAt: Date.now(),
-    list,
+    totalSec: state.lengthMin * 60,
+    list: buildQueue(),
     index: 0,
     paused: false,
-    elapsed: 0,
-    completedPhrases: new Set(),
-    perfectPhrases: new Set()
+    accMs: 0,
+    resumedAt: Date.now(),
+    viewed: new Set(),
+    matched: new Set(),
+    graded: new Map(),
+    locked: new Set(),   // phrases whose schedule was already updated this session
+    requeued: new Set()
   };
   startTimer();
+  renderTimer();
+  showCard(true);
+}
+
+function pauseSession(announce) {
+  if (!session || session.paused) return;
+  session.accMs += Date.now() - session.resumedAt;
+  session.paused = true;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  renderTimer();
+  updatePracticeUI();
+  if (announce) showToast("Session paused");
+}
+
+function resumeSession() {
+  if (!session || !session.paused) return;
+  session.paused = false;
+  session.resumedAt = Date.now();
+  renderTimer();
   renderPracticePhrase();
-  renderPracticeDots();
+  updatePracticeUI();
 }
 
 function startTimer() {
   if (timerHandle) clearInterval(timerHandle);
-  timerHandle = setInterval(tickTimer, 1000);
+  timerHandle = setInterval(tickTimer, 250);
 }
 function stopTimer() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
@@ -1215,11 +1656,8 @@ function stopTimer() {
 
 function tickTimer() {
   if (!session || session.paused) return;
-  session.elapsed++;
+  if (sessionElapsedSec() >= session.totalSec) { finishSession(true); return; }
   renderTimer();
-  if (session.elapsed >= session.totalSec) {
-    finishSession(true);
-  }
 }
 
 function formatTime(sec) {
@@ -1229,44 +1667,155 @@ function formatTime(sec) {
 }
 
 function renderTimer() {
+  const text = byId("timerText");
+  const label = byId("timerLabel");
+  const ring = byId("ringFg");
   if (!session) {
-    document.getElementById("timerText").textContent = formatTime(state.lengthMin*60);
-    document.getElementById("timerLabel").textContent = "Ready";
-    document.getElementById("ringFg").setAttribute("stroke-dashoffset", "0");
+    text.textContent = formatTime(state.lengthMin * 60);
+    label.textContent = "Ready";
+    ring.setAttribute("stroke-dashoffset", "314.159");
     return;
   }
-  const remaining = Math.max(0, session.totalSec - session.elapsed);
-  document.getElementById("timerText").textContent = formatTime(remaining);
-  const total = session.totalSec;
-  const ratio = total === 0 ? 0 : (session.elapsed/total);
-  const dash = 314.159;
-  document.getElementById("ringFg").setAttribute("stroke-dashoffset", String(dash * (1 - ratio)));
-  document.getElementById("timerLabel").textContent = session.paused ? "Paused" : (remaining <= 0 ? "Done!" : "Habla");
+  const elapsed = Math.min(sessionElapsedMs() / 1000, session.totalSec);
+  const remaining = Math.max(0, Math.ceil(session.totalSec - elapsed));
+  text.textContent = formatTime(remaining);
+  ring.setAttribute("stroke-dashoffset", String(314.159 * (1 - elapsed / session.totalSec)));
+  label.textContent = session.paused ? "Paused" : "Habla";
+}
+
+function renderIdlePanel() {
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => {
+    const on = b.dataset.mode === state.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  byId("modeHelp").textContent = MODE_HELP[state.mode] || "";
+  const s = srsSummary();
+  byId("queueInfo").textContent = s.total
+    ? `${s.due} due for review · ${s.fresh} new ${s.fresh === 1 ? "phrase" : "phrases"} waiting`
+    : "No phrases match your filters. Change them in Settings.";
+}
+
+function updatePracticeUI() {
+  const active = !!session;
+  const paused = active && session.paused;
+  byId("idlePanel").style.display = active ? "none" : "";
+  byId("sessionControls").style.display = active ? "" : "none";
+  byId("pauseBtn").textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ["btnSpeak", "btnSlow", "btnMic", "btnKnown", "btnReveal", "btnAgain", "btnGood", "prevBtn", "nextBtn"].forEach(id => {
+    byId(id).disabled = !active || paused;
+  });
+  if (paused) document.querySelectorAll("#optionsArea button, #buildArea button").forEach(b => { b.disabled = true; });
+  byId("practiceSub").textContent = !active
+    ? "Pick a mode and press Start. The timer only runs while you practice."
+    : (paused ? "Paused. Press Resume to continue." : "Listen, repeat, and feel the rhythm.");
+  if (!active) renderIdlePanel();
+}
+
+/* ---------- Card rendering ---------- */
+function showCard(autoplay) {
+  renderPracticePhrase();
+  updatePracticeUI();
+  if (autoplay && session) {
+    const c = currentCard();
+    if (c && (c.mode === "repeat" || c.mode === "listen")) speakCurrent("normal");
+  }
 }
 
 function renderPracticePhrase() {
+  const hideAlso = ["modeChip", "regBadge", "phrasePrompt", "phrasePron", "phraseEn", "phrasePair", "modeHint",
+                    "optionsArea", "buildArea", "audioRow", "recallRow", "gradeRow", "transcript", "feedback"];
   if (!session) {
-    document.getElementById("phraseCategory").textContent = "—";
-    document.getElementById("phraseDe").textContent = "Tap Start to begin";
-    document.getElementById("phrasePron").textContent = "";
-    document.getElementById("phraseEn").textContent = "";
-    document.getElementById("phraseProgress").textContent = "Phrase 0 / 0";
+    hideAlso.forEach(id => { byId(id).hidden = true; });
+    byId("phraseCategory").textContent = "—";
+    byId("phraseDe").hidden = false;
+    byId("phraseDe").textContent = "Press Start to begin";
+    byId("phraseProgress").textContent = "Phrase 0 / 0";
+    byId("phraseDots").innerHTML = "";
+    byId("btnKnown").classList.remove("active");
     return;
   }
-  const p = session.list[session.index];
-  document.getElementById("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
-  document.getElementById("phraseDe").textContent = p.de;
-  document.getElementById("phrasePron").textContent = p.pron;
-  document.getElementById("phraseEn").textContent = p.en;
-  document.getElementById("phraseProgress").textContent = `Phrase ${session.index+1} / ${session.list.length}`;
-  document.getElementById("transcript").textContent = "Tap the mic 🎤 and speak the Spanish phrase.";
-  document.getElementById("transcript").className = "transcript mt-2";
-  document.getElementById("btnKnown").classList.toggle("active", state.known.includes(p.id));
+  const card = currentCard();
+  const p = card.p;
+  if (!card.mode) {
+    card.mode = modeFor(p);
+    if (card.mode === "repeat" && !state.srs[p.id]) { ensureSrs(p); card.intro = true; }
+  }
+  session.viewed.add(p.id);
+  const m = card.mode, ans = !!card.answered;
+  const showDe = m === "repeat" || ans;
+
+  byId("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
+  const chip = byId("modeChip");
+  chip.hidden = false;
+  chip.textContent = (m === "repeat" && card.intro) ? "New phrase · listen & repeat" : MODE_LABEL[m];
+  const badge = byId("regBadge");
+  badge.hidden = p.reg === "neutral";
+  badge.className = "reg-badge " + p.reg;
+  badge.textContent = p.reg === "formal" ? "usted · formal" : "tú · informal";
+
+  const prompt = byId("phrasePrompt");
+  prompt.hidden = !(m === "recall" || m === "build");
+  prompt.textContent = p.en;
+  const de = byId("phraseDe"); de.hidden = !showDe; de.textContent = p.de;
+  const pr = byId("phrasePron"); pr.hidden = !showDe; pr.textContent = p.pron;
+  const en = byId("phraseEn"); en.hidden = !(m === "repeat" || (m === "listen" && ans)); en.textContent = p.en;
+
+  // The other form of the same phrase (tú <-> usted). Hidden until the answer is visible.
+  const pair = byId("phrasePair");
+  const pp = p.pair ? PHRASE_BY_ID[p.pair] : null;
+  pair.hidden = !(showDe && pp);
+  if (pp) {
+    pair.dataset.id = pp.id;
+    pair.replaceChildren();
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = (pp.reg === "informal" ? "Informal (tú): " : "Formal (usted): ");
+    const txt = document.createElement("span");
+    txt.lang = "es"; txt.textContent = pp.de;
+    pair.append(lbl, txt, " 🔊");
+  }
+
+  const hint = byId("modeHint");
+  hint.hidden = ans && m !== "repeat";
+  hint.textContent = MODE_HINT[m];
+
+  byId("optionsArea").hidden = m !== "listen";
+  if (m === "listen") renderOptions(card);
+  byId("buildArea").hidden = m !== "build";
+  if (m === "build") renderBuild(card);
+
+  const vSpeak = showDe || m === "listen";
+  const vMic = m === "repeat" || (m === "recall" && !ans);
+  const vKnown = m === "repeat";
+  byId("btnSpeak").hidden = !vSpeak;
+  byId("btnSlow").hidden = !vSpeak;
+  byId("btnMic").hidden = !vMic;
+  byId("btnKnown").hidden = !vKnown;
+  byId("audioRow").hidden = !(vSpeak || vMic || vKnown);
+  byId("btnKnown").classList.toggle("active", isLearned(p.id));
+  byId("recallRow").hidden = !(m === "recall" && !ans);
+  byId("gradeRow").hidden = !(m === "recall" && ans && !card.graded);
+
+  const tr = byId("transcript");
+  tr.hidden = !(m === "repeat" || m === "recall");
+  if (card.transcript) {
+    tr.textContent = card.transcript.text;
+    tr.className = "transcript mt-2 " + card.transcript.cls;
+  } else {
+    tr.textContent = m === "recall" ? "Say it out loud with the mic 🎤, or tap Show answer." : "Tap the mic 🎤 and speak the Spanish phrase.";
+    tr.className = "transcript mt-2";
+  }
+  const fb = byId("feedback");
+  fb.hidden = !card.feedback;
+  if (card.feedback) { fb.textContent = card.feedback.text; fb.className = "feedback " + card.feedback.cls; }
+
+  byId("phraseProgress").textContent = `Phrase ${session.index + 1} / ${session.list.length}`;
   renderPracticeDots();
 }
 
 function renderPracticeDots() {
-  const dots = document.getElementById("phraseDots");
+  const dots = byId("phraseDots");
   if (!session || !dots) return;
   dots.innerHTML = "";
   for (let i = 0; i < session.list.length; i++) {
@@ -1276,27 +1825,213 @@ function renderPracticeDots() {
   }
 }
 
+/* ---------- Grading ---------- */
+function requeue(card, offset) {
+  if (!session || session.requeued.has(card.p.id)) return;
+  session.requeued.add(card.p.id);
+  const at = Math.min(session.list.length, session.index + 1 + offset);
+  session.list.splice(at, 0, { p: card.p });
+}
+
+// Only the first result for a phrase in a session changes its schedule.
+function gradeCard(card, ok) {
+  if (!session || card.graded) return;
+  card.graded = true;
+  card.result = ok;
+  const id = card.p.id;
+  let note = "";
+  if (!session.locked.has(id)) {
+    session.locked.add(id);
+    recordResult(card.p, ok);
+    if (ok) note = scheduleNote(id);
+  }
+  if (!session.graded.has(id)) session.graded.set(id, ok);
+  card.feedback = ok ? { text: "✓ Correct!" + note, cls: "success" }
+                     : { text: "✗ Not quite. We'll practice it again soon.", cls: "error" };
+  if (!ok) requeue(card, 4);
+}
+
+function selfGrade(ok) {
+  const c = currentCard();
+  if (!session || session.paused || !c || !c.answered || c.graded) return;
+  gradeCard(c, ok);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+function revealCard(card) {
+  if (!session || session.paused || card.answered) return;
+  card.answered = true;
+  renderPracticePhrase(); updatePracticeUI();
+  speakCurrent("normal");
+}
+
+// Called by the mic matcher when the spoken phrase matches.
+function onMicPass(card) {
+  if (!session || card !== currentCard()) return;
+  if (card.mode === "recall" && !card.answered) { card.answered = true; gradeCard(card, true); }
+  else if (card.mode === "repeat") gradeCard(card, true);
+  else return;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Listening quiz ---------- */
+function makeOptions(p) {
+  const base = plainEn(p).toLowerCase();
+  const bad = PHRASES.filter(q => q.id !== p.id && q.id !== p.pair && plainEn(q).toLowerCase() !== base);
+  const same = shuffle(bad.filter(q => q.cat === p.cat));
+  const other = shuffle(bad.filter(q => q.cat !== p.cat));
+  const seen = new Set([base]);
+  const picks = [];
+  for (const q of [...same.slice(0, 2), ...other, ...same.slice(2)]) {
+    const k = plainEn(q).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k); picks.push(q);
+    if (picks.length === 3) break;
+  }
+  return shuffle([{ text: plainEn(p), correct: true }, ...picks.map(q => ({ text: plainEn(q), correct: false }))]);
+}
+
+function renderOptions(card) {
+  const box = byId("optionsArea");
+  if (!card.options) card.options = makeOptions(card.p);
+  box.replaceChildren();
+  card.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = o.text;
+    if (card.answered) {
+      b.disabled = true;
+      if (o.correct) b.classList.add("correct");
+      else if (i === card.chosen) b.classList.add("wrong");
+    }
+    b.addEventListener("click", () => chooseOption(card, i));
+    box.appendChild(b);
+  });
+}
+
+function chooseOption(card, i) {
+  if (!session || session.paused || card.answered) return;
+  card.chosen = i;
+  card.answered = true;
+  gradeCard(card, !!card.options[i].correct);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Word order ---------- */
+function makeBuild(p) {
+  const orig = buildTokens(p).map((t, i) => ({ t, orig: i }));
+  let toks = shuffle(orig);
+  for (let k = 0; k < 6 && toks.every((x, i) => x.orig === i); k++) toks = shuffle(orig);
+  return { toks, answer: [], attempts: 0, wrong: false };
+}
+
+function renderBuild(card) {
+  if (!card.build) card.build = makeBuild(card.p);
+  const b = card.build;
+  const ansBox = byId("buildAnswer"), bank = byId("buildBank");
+  ansBox.replaceChildren(); bank.replaceChildren();
+  ansBox.dataset.empty = b.answer.length ? "" : "1";
+  ansBox.classList.toggle("ok", !!card.answered && !b.revealed);
+  ansBox.classList.toggle("wrong", b.wrong && !card.answered);
+  b.answer.forEach(idx => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok"; t.lang = "es";
+    t.textContent = b.toks[idx].t;
+    t.disabled = !!card.answered;
+    t.addEventListener("click", () => buildRemove(card, idx));
+    ansBox.appendChild(t);
+  });
+  b.toks.forEach((tok, idx) => {
+    const used = b.answer.includes(idx);
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok" + (used ? " ghost" : ""); t.lang = "es";
+    t.textContent = tok.t;
+    t.disabled = used || !!card.answered;
+    t.addEventListener("click", () => buildAdd(card, idx));
+    bank.appendChild(t);
+  });
+  byId("buildActions").hidden = !!card.answered;
+  byId("btnCheck").disabled = !!card.answered || b.answer.length !== b.toks.length;
+  byId("btnClear").disabled = !!card.answered || !b.answer.length;
+}
+
+function buildAdd(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  if (!b.answer.includes(idx)) b.answer.push(idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function buildRemove(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  b.answer = b.answer.filter(i => i !== idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function clearBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  card.build.answer = []; card.build.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+// The first check decides the schedule. A wrong first check can be retried once;
+// a second wrong check shows the correct order.
+function checkBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  const b = card.build;
+  if (b.answer.length !== b.toks.length) return;
+  b.attempts++;
+  const got = b.answer.map(i => b.toks[i].t).join(" ");
+  const ok = fold(normalizeSpanish(got)) === fold(normalizeSpanish(card.p.de));
+  if (ok) {
+    card.answered = true;
+    if (b.attempts === 1) gradeCard(card, true);
+    else card.feedback = { text: "✓ That's it. This one will come back soon.", cls: "success" };
+    renderPracticePhrase(); updatePracticeUI();
+    speakCurrent("normal");
+    return;
+  }
+  if (b.attempts === 1) {
+    gradeCard(card, false);
+    card.feedback = { text: "✗ Not quite. Try once more.", cls: "error" };
+    b.wrong = true;
+  } else {
+    card.answered = true;
+    b.revealed = true;
+    b.answer = b.toks.map((t, i) => i).sort((x, y) => b.toks[x].orig - b.toks[y].orig);
+    card.feedback = { text: "✗ Here's the correct order.", cls: "error" };
+    speakCurrent("normal");
+  }
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Navigation ---------- */
 function nextPhrase() {
-  if (!session) return;
+  if (!session || session.paused) return;
+  const card = currentCard();
+  // A new phrase that wasn't recalled yet comes back soon for a quick memory check.
+  if (card.intro && !session.locked.has(card.p.id) && state.mode !== "repeat") requeue(card, 5);
   if (session.index < session.list.length - 1) {
     session.index++;
-    renderPracticePhrase();
-    speakCurrent("normal");
+    showCard(true);
+  } else if (sessionElapsedSec() >= session.totalSec - 5) {
+    finishSession(true);
   } else {
-    if (session.elapsed >= session.totalSec - 5) {
-      finishSession(true);
-    } else {
-      session.list = pickSessionList();
-      session.index = 0;
-      renderPracticePhrase();
-      showToast("¡Más frases! (More phrases!) ✨");
-    }
+    // End of the queue with time left: build another batch, skipping what was just practiced.
+    const more = buildQueue(new Set(session.graded.keys()));
+    if (!more.length) { finishSession(true); return; }
+    session.list = more;
+    session.index = 0;
+    showToast("¡Más frases! (More phrases!) ✨");
+    showCard(true);
   }
 }
 function prevPhrase() {
-  if (!session) return;
+  if (!session || session.paused) return;
   session.index = Math.max(0, session.index - 1);
-  renderPracticePhrase();
+  showCard(false);
 }
 
 function endSessionEarly() {
@@ -1306,8 +2041,23 @@ function endSessionEarly() {
 
 function finishSession(completed) {
   if (!session) return;
+  const s = session;
+  const elapsedMs = Math.min(sessionElapsedMs(), s.totalSec * 1000);
+  const sec = Math.floor(elapsedMs / 1000);
   stopTimer();
-  const practicedMinutes = session.elapsed / 60;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  session = null;
+
+  // Don't count accidental sessions.
+  if (!completed && sec < MIN_SESSION_SEC) {
+    renderPracticePhrase(); renderTimer(); updatePracticeUI();
+    showToast(`Session under ${MIN_SESSION_SEC} s, so it wasn't counted`);
+    go("home");
+    return;
+  }
+
+  const practicedMinutes = elapsedMs / 60000;
   const k = todayKey();
   const oldHist = state.history[k] || { min: 0, done: false };
   state.history[k] = {
@@ -1317,26 +2067,26 @@ function finishSession(completed) {
   state.totalMin = +(state.totalMin + practicedMinutes).toFixed(2);
   state.sessions += 1;
   state.lastPracticedDay = k;
-  session.list.forEach(p => session.completedPhrases.add(p.id));
   saveState();
 
+  renderPracticePhrase(); renderTimer(); updatePracticeUI();
+
+  let correct = 0;
+  s.graded.forEach(v => { if (v) correct++; });
   const reachedGoal = (state.history[k].min >= state.lengthMin);
   const title = reachedGoal
     ? (completed ? "🎉 ¡Meta alcanzada!" : "✅ Sesión completa")
     : "Sesión terminada";
-  const body = `Has practicado <strong>${practicedMinutes.toFixed(1)} min</strong> y trabajado con <strong>${session.completedPhrases.size}</strong> frases.<br>` +
+  const body = `Has practicado <strong>${practicedMinutes.toFixed(1)} min</strong> y visto <strong>${s.viewed.size}</strong> frases.` +
+               (s.graded.size ? `<br>Repasadas <strong>${s.graded.size}</strong>, <strong>${correct}</strong> correctas.` : "") + `<br>` +
                (reachedGoal
                  ? `¡Racha de <strong>${streakCount()} días</strong>! ¡Sigue así!`
                  : `Progreso de hoy: <strong>${state.history[k].min.toFixed(1)} / ${state.lengthMin} min</strong>.`);
-  showModal(title, body, "Volver al inicio", "Seguir practicando", () => {
-    session = null;
-    go("home");
-  }, () => {
-    session = null;
-    go("practice");
-  });
+  showModal(title, body, "Volver al inicio", "Practicar otra vez",
+    () => go("home"),
+    () => { go("practice"); startSession(); },
+    false);
   if (reachedGoal && practicedMinutes >= state.lengthMin * 0.9) launchConfetti();
-  session = null;
   renderHome();
 }
 
@@ -1375,8 +2125,9 @@ function speak(text, opts = {}) {
 
 function speakCurrent(mode) {
   if (!session) return;
-  const p = session.list[session.index];
-  speak(p.de, { rate: mode === "slow" ? 0.65 : state.rate });
+  const card = currentCard();
+  if (!card) return;
+  speak(card.p.de, { rate: mode === "slow" ? 0.65 : state.rate });
 }
 
 /* ===============================================================
@@ -1396,56 +2147,116 @@ function setupRecognition() {
   return r;
 }
 
+// Lower-case, expand digits, strip punctuation (including ¿ and ¡). Accents are kept
+// here (so feedback shows real Spanish); fold() is used only for comparison.
+const DIGIT_WORDS = { "2":"dos","3":"tres","4":"cuatro","5":"cinco","6":"seis","7":"siete","8":"ocho","9":"nueve","10":"diez","11":"once","12":"doce" };
 function normalizeSpanish(s) {
   return s.toLowerCase()
-    .replace(/[áàä]/g, "a").replace(/[éèë]/g, "e").replace(/[íìï]/g, "i")
-    .replace(/[óòö]/g, "o").replace(/[úùü]/g, "u").replace(/ñ/g, "n")
-    .replace(/¿/g, "").replace(/¡/g, "")
-    .replace(/[.,!?;:"]/g, "")
+    .replace(/[’‘`´]/g, "'")
+    .replace(/\bwi[\s-]?fi\b/g, "wifi")
+    .replace(/[¿¡.,!?;:"'()\-–—…]/g, " ")
+    .replace(/\b\d{1,2}\b/g, d => DIGIT_WORDS[d] || d)
     .replace(/\s+/g, " ").trim();
+}
+function fold(w) {
+  return w.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function editDistance(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[n];
+}
+// Words match if identical after folding, or (for words > 3 letters) within
+// ~25% edit distance, which forgives typical recognizer slips.
+function wordMatch(h, w) {
+  const a = fold(h), b = fold(w);
+  if (a === b) return true;
+  const len = Math.max(a.length, b.length);
+  return len > 3 && editDistance(a, b) / len <= 0.25;
+}
+// Score what was heard against the target phrase.
+//   recall    = share of target words that were said
+//   precision = share of spoken words that belong to the target
+// Pass needs both: saying only "Guten" no longer passes "Guten Morgen",
+// and neither does babbling a long sentence that happens to contain it.
+function scoreAttempt(heardRaw, targetRaw) {
+  const heard = normalizeSpanish(heardRaw).split(" ").filter(Boolean);
+  const want  = normalizeSpanish(targetRaw).split(" ").filter(Boolean);
+  const used = new Array(heard.length).fill(false);
+  const missed = [];
+  let hits = 0;
+  for (const w of want) {
+    let idx = heard.findIndex((h, i) => !used[i] && fold(h) === fold(w));
+    if (idx < 0) idx = heard.findIndex((h, i) => !used[i] && wordMatch(h, w));
+    if (idx >= 0) { used[idx] = true; hits++; } else missed.push(w);
+  }
+  const recall = want.length ? hits / want.length : 0;
+  const precision = heard.length ? hits / heard.length : 0;
+  return { recall, precision, missed, pass: recall >= 0.7 && precision >= 0.5 };
 }
 
 function startListening() {
-  if (!session) return;
+  if (!session || session.paused) return;
   if (!recognition) recognition = setupRecognition();
   if (!recognition) {
     showToast("Speech recognition not supported here. You can still listen and repeat aloud 🙏", "error");
     return;
   }
   if (recognizing) return;
-  const target = session.list[session.index];
+  const sess = session;
+  const card = currentCard();
+  const target = card.p;
   const transcript = document.getElementById("transcript");
   const micBtn = document.getElementById("btnMic");
   transcript.className = "transcript mt-2";
-  transcript.textContent = "Escuchando… (Listening…)";
+  transcript.textContent = "Listening…";
   micBtn.classList.add("listening");
   recognizing = true;
 
   recognition.onresult = (event) => {
-    let interim = "", final = "";
+    let interim = "";
     for (let i = event.resultIndex; i < event.results.length; i++) {
-      const text = event.results[i][0].transcript;
-      if (event.results[i].isFinal) final += text;
-      else interim += text;
-    }
-    transcript.textContent = (final || interim) || "Escuchando…";
-    if (final) {
-      const got = normalizeSpanish(final);
-      const want = normalizeSpanish(target.de);
-      const score = similarity(got, want);
-      if (score >= 0.5 || got.includes(want) || want.includes(got)) {
-        transcript.textContent = `✓ "${final.trim()}"`;
-        transcript.classList.add("success");
-        if (!session.perfectPhrases.has(target.id)) session.perfectPhrases.add(target.id);
-      } else {
-        transcript.textContent = `Hablado: "${final.trim()}" — inténtalo otra vez (try again)`;
-        transcript.classList.add("error");
+      const res = event.results[i];
+      if (!res.isFinal) { interim += res[0].transcript; continue; }
+      // Final result: keep the best of the recognizer's alternatives.
+      let best = null, bestText = "";
+      for (let j = 0; j < res.length; j++) {
+        const sc = scoreAttempt(res[j].transcript, target.de);
+        if (!best || (sc.recall + sc.precision) > (best.recall + best.precision)) {
+          best = sc; bestText = res[j].transcript;
+        }
       }
+      if (sess !== session) return;
+      let text, cls;
+      if (best && best.pass) {
+        text = `✓ "${bestText.trim()}"`; cls = "success";
+        sess.matched.add(target.id);
+      } else {
+        const miss = best && best.missed.length ? ` (missing: ${best.missed.join(", ")})` : "";
+        text = `Heard: "${bestText.trim()}"${miss}. Try again.`; cls = "error";
+      }
+      card.transcript = { text, cls };
+      if (card === currentCard()) {
+        transcript.className = "transcript mt-2 " + cls;
+        transcript.textContent = text;
+      }
+      if (cls === "success") onMicPass(card);
+      return;
     }
+    if (interim && card === currentCard()) transcript.textContent = interim;
   };
   recognition.onerror = (e) => {
     recognizing = false;
     micBtn.classList.remove("listening");
+    if (e.error === "aborted") return; // we aborted it (pause / end of session)
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       showToast("Microphone access blocked. Check browser permissions.", "error");
     } else if (e.error === "no-speech") {
@@ -1461,34 +2272,40 @@ function startListening() {
   try { recognition.start(); } catch { recognizing = false; micBtn.classList.remove("listening"); }
 }
 
-function similarity(a, b) {
-  if (!a || !b) return 0;
-  const wa = a.split(" ");
-  const wb = b.split(" ");
-  const set = new Set(wb);
-  let hits = 0; let total = wa.length;
-  for (const w of wa) if (set.has(w)) hits++;
-  return total ? hits / total : 0;
-}
-
 /* ===============================================================
    Practice binders
    =============================================================== */
 function bindPractice() {
-  document.getElementById("startPracticeBtn").addEventListener("click", () => go("practice"));
+  document.getElementById("startPracticeBtn").addEventListener("click", () => {
+    go("practice");
+    if (!session) startSession(); else resumeSession();
+  });
+  document.getElementById("startSessionBtn").addEventListener("click", () => startSession());
+  document.getElementById("pauseBtn").addEventListener("click", () => {
+    if (!session) return;
+    if (session.paused) resumeSession(); else pauseSession(false);
+  });
 
   document.getElementById("btnSpeak").addEventListener("click", () => speakCurrent("normal"));
   document.getElementById("btnSlow").addEventListener("click", () => speakCurrent("slow"));
   document.getElementById("btnMic").addEventListener("click", () => startListening());
-  document.getElementById("btnKnown").addEventListener("click", () => {
-    if (!session) return;
-    const p = session.list[session.index];
-    const idx = state.known.indexOf(p.id);
-    if (idx >= 0) { state.known.splice(idx,1); showToast(`Removed "${p.de}" from known`); }
-    else { state.known.push(p.id); showToast(`✓ Ya la sabes: "${p.de}"`, "success"); }
-    saveState();
-    renderPracticePhrase();
+  byId("btnKnown").addEventListener("click", () => {
+    const card = currentCard();
+    if (!session || session.paused || !card) return;
+    toggleKnown(card.p);
+    renderPracticePhrase(); updatePracticeUI();
   });
+  byId("btnReveal").addEventListener("click", () => { const c = currentCard(); if (c) revealCard(c); });
+  byId("btnGood").addEventListener("click", () => selfGrade(true));
+  byId("btnAgain").addEventListener("click", () => selfGrade(false));
+  byId("btnCheck").addEventListener("click", () => { const c = currentCard(); if (c) checkBuild(c); });
+  byId("btnClear").addEventListener("click", () => { const c = currentCard(); if (c) clearBuild(c); });
+  const playPair = () => { const p = PHRASE_BY_ID[byId("phrasePair").dataset.id]; if (p) speak(p.de); };
+  byId("phrasePair").addEventListener("click", playPair);
+  byId("phrasePair").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playPair(); } });
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode; saveState(); renderIdlePanel();
+  }));
   document.getElementById("nextBtn").addEventListener("click", nextPhrase);
   document.getElementById("prevBtn").addEventListener("click", prevPhrase);
   document.getElementById("endSessionBtn").addEventListener("click", endSessionEarly);
@@ -1514,29 +2331,36 @@ function renderCategoryBar() {
   });
 }
 
+function foldSearch(s) {
+  return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function renderPhrases() {
   if (!document.getElementById("phraseList")) return;
   renderCategoryBar();
-  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
   const listEl = document.getElementById("phraseList");
   listEl.innerHTML = "";
-  let items = PHRASES.filter(p => currentCat === "all" ? true : p.cat === currentCat);
-  if (state.difficulty !== "all") items = items.filter(p => p.diff === state.difficulty);
+  let items = eligiblePhrases().filter(p => currentCat === "all" ? true : p.cat === currentCat);
   if (q) items = items.filter(p =>
-    p.de.toLowerCase().includes(q) || p.en.toLowerCase().includes(q) || p.pron.toLowerCase().includes(q)
+    foldSearch(p.de).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
   );
   if (items.length === 0) {
-    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search.</div>';
+    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your Tú / Usted and difficulty settings.</div>';
     return;
   }
   items.forEach(p => {
     const row = document.createElement("div");
     row.className = "phrase-item";
+    const r = state.srs[p.id];
+    const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "usted" : "tú"}</span>`;
+    const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
     row.innerHTML = `
       <div class="text">
-        <div class="de">${escapeHtml(p.de)}</div>
+        <div class="de" lang="es">${escapeHtml(p.de)}</div>
         <div class="en">${escapeHtml(p.en)}</div>
         <div class="pron">${escapeHtml(p.pron)}</div>
+        ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
       </div>
       <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
     `;
@@ -1573,11 +2397,99 @@ function populateVoices() {
 function renderSettings() {
   document.getElementById("lengthSelect").value = String(state.lengthMin);
   document.getElementById("difficultySelect").value = state.difficulty;
+  document.getElementById("registerSelect").value = state.register;
   document.getElementById("rateSelect").value = String(state.rate);
   populateVoices();
 }
 
+function exportProgress() {
+  const payload = { app: "espanolCinco", version: 1, exported: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `espanol-cinco-backup-${todayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Backup downloaded", "success");
+}
+
+// Validate an imported backup field by field; never trust the file's shape.
+function sanitizeImported(raw) {
+  const src = raw && typeof raw === "object" && raw.state ? raw.state : raw;
+  if (!src || typeof src !== "object" || Array.isArray(src)) return null;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const num = v => (Number.isFinite(+v) && +v >= 0) ? +v : 0;
+  const ids = new Set(PHRASES.map(p => p.id));
+  const out = structuredClone(defaultSettings);
+  if (src.theme === "dark" || src.theme === "light") out.theme = src.theme;
+  if ([3, 5, 7, 10].includes(+src.lengthMin)) out.lengthMin = +src.lengthMin;
+  if (["all", "beginner", "intermediate"].includes(src.difficulty)) out.difficulty = src.difficulty;
+  if (typeof src.voiceName === "string") out.voiceName = src.voiceName.slice(0, 200);
+  if ([0.7, 0.9, 1.1].includes(+src.rate)) out.rate = +src.rate;
+  if (Array.isArray(src.known)) out.known = [...new Set(src.known.filter(id => ids.has(id)))];
+  if (["all", "usted", "tu"].includes(src.register)) out.register = src.register;
+  if (MODES.includes(src.mode)) out.mode = src.mode;
+  if (src.srs && typeof src.srs === "object" && !Array.isArray(src.srs)) {
+    for (const [id, r] of Object.entries(src.srs)) {
+      if (!ids.has(id) || !r || typeof r !== "object") continue;
+      const box = Math.floor(+r.box);
+      if (!(box >= 0 && box <= MAX_BOX)) continue;
+      out.srs[id] = {
+        box,
+        due: DATE_RE.test(r.due) ? r.due : todayKey(),
+        seen: Math.floor(num(r.seen)),
+        hits: Math.floor(num(r.hits)),
+        last: DATE_RE.test(r.last) ? r.last : ""
+      };
+    }
+  }
+  out.sessions = Math.floor(num(src.sessions));
+  out.totalMin = +num(src.totalMin).toFixed(2);
+  if (src.history && typeof src.history === "object") {
+    for (const [k, v] of Object.entries(src.history)) {
+      if (DATE_RE.test(k) && v && typeof v === "object") out.history[k] = { min: +num(v.min).toFixed(2), done: !!v.done };
+    }
+  }
+  if (typeof src.lastPracticedDay === "string" && DATE_RE.test(src.lastPracticedDay)) out.lastPracticedDay = src.lastPracticedDay;
+  return out;
+}
+
+function importProgress(file) {
+  const reader = new FileReader();
+  reader.onerror = () => showToast("Couldn't read that file", "error");
+  reader.onload = () => {
+    let parsed = null;
+    try { parsed = JSON.parse(reader.result); } catch {}
+    const clean = sanitizeImported(parsed);
+    if (!clean) { showToast("That isn't a valid Español Cinco backup", "error"); return; }
+    showModal(
+      "Restore this backup?",
+      `It contains <strong>${clean.sessions}</strong> sessions, <strong>${Math.round(clean.totalMin)}</strong> minutes and <strong>${Object.values(clean.srs).filter(r => r.box >= LEARNED_BOX).length + clean.known.filter(id => !clean.srs[id]).length}</strong> learned phrases. This replaces your current progress and settings.`,
+      "Cancel", "Restore",
+      () => {},
+      () => {
+        stopTimer(); session = null;
+        state = clean;
+        normalizeState();
+        saveState();
+        applyTheme(state.theme);
+        renderHome(); renderSettings();
+        showToast("Backup restored", "success");
+      }
+    );
+  };
+  reader.readAsText(file);
+}
+
 function bindSettings() {
+  document.getElementById("exportBtn").addEventListener("click", exportProgress);
+  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importProgress(f);
+    e.target.value = "";
+  });
   document.getElementById("lengthSelect").addEventListener("change", e => {
     state.lengthMin = parseInt(e.target.value, 10) || 5;
     saveState();
@@ -1585,6 +2497,10 @@ function bindSettings() {
   });
   document.getElementById("difficultySelect").addEventListener("change", e => {
     state.difficulty = e.target.value;
+    saveState();
+  });
+  document.getElementById("registerSelect").addEventListener("change", e => {
+    state.register = e.target.value;
     saveState();
   });
   document.getElementById("rateSelect").addEventListener("change", e => {
@@ -1606,8 +2522,11 @@ function bindSettings() {
       "Reset everything",
       () => {},
       () => {
-        state = structuredClone(defaultSettings);
-        state.theme = state.theme;
+        // Reset progress only; keep the user's settings.
+        const keep = { theme: state.theme, lengthMin: state.lengthMin, difficulty: state.difficulty,
+                       voiceName: state.voiceName, rate: state.rate, register: state.register, mode: state.mode };
+        stopTimer(); session = null;
+        state = Object.assign(structuredClone(defaultSettings), keep);
         saveState();
         applyTheme(state.theme);
         renderHome();
@@ -1628,11 +2547,12 @@ function showToast(msg, kind = "") {
   showToast._h = setTimeout(() => t.classList.remove("show"), 2400);
 }
 let modalHandlers = null;
-function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm) {
+function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm, danger = true) {
   document.getElementById("modalTitle").textContent = title;
   document.getElementById("modalBody").innerHTML = body;
   document.getElementById("modalCancel").textContent = cancelLabel;
   document.getElementById("modalConfirm").textContent = confirmLabel;
+  document.getElementById("modalConfirm").className = danger ? "btn btn-danger" : "btn";
   document.getElementById("modal").classList.add("show");
   modalHandlers = { onCancel, onConfirm };
 }
@@ -1697,6 +2617,7 @@ function init() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") loadVoices();
+    else pauseSession(false); // screen locked / tab hidden: stop the clock
   });
 
   go("home");

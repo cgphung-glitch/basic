@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -634,6 +634,49 @@
   }
 
   /* Reduce motion */
+
+  [hidden] { display: none !important; }
+  .chip-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .mode-chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .reg-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+  .reg-badge.formal { background: var(--bg-soft); color: var(--text); border-color: var(--border-strong); }
+  .reg-badge.informal { background: var(--success-soft); color: var(--success); }
+  .phrase-card .prompt { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 8px; }
+  .phrase-card .pair { margin-top: 12px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+  .phrase-card .pair .lbl { font-weight: 600; }
+  .mode-hint { margin: 6px 0 4px; font-size: 13px; color: var(--text-soft); }
+  .options { display: grid; gap: 8px; margin-top: 12px; }
+  .opt { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); color: var(--text); text-align: left; font-weight: 600; font-size: 15px; min-height: 44px; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .build-answer { min-height: 56px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 10px; margin-top: 12px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--bg-soft); }
+  .build-answer[data-empty="1"]::before { content: "Tap the words below"; color: var(--text-mute); font-size: 13px; }
+  .build-answer.ok { border-color: var(--success); background: var(--success-soft); }
+  .build-answer.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .build-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .tok { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); font-weight: 600; font-size: 15px; min-height: 40px; }
+  .tok.ghost { visibility: hidden; }
+  .tok:disabled { cursor: default; }
+  .tok { font-size: 18px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .recall-row { margin-top: 12px; display: flex; justify-content: center; }
+  .btn.btn-small { padding: 9px 14px; min-height: 40px; font-size: 14px; }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: left; }
+  .feedback.success { background: var(--success-soft); color: var(--success); }
+  .feedback.error { background: var(--danger-soft); color: var(--danger); }
+  .mode-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .queue-info { margin: 0 0 14px; font-size: 14px; color: var(--text-soft); font-weight: 600; }
+  .srs-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--border); }
+  .srs-bar span { display: block; height: 100%; transition: width .4s ease; }
+  .srs-bar .u { background: var(--border-strong); }
+  .srs-bar .l { background: var(--warning, #d97706); }
+  .srs-bar .m { background: var(--success); }
+  .phrase-item .meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .phrase-item .status { font-size: 11px; color: var(--text-mute); font-weight: 600; }
+  .phrase-item .status.learned { color: var(--success); }
+  .audio-btn[disabled] { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
@@ -684,13 +727,25 @@
       <div class="stat">
         <div class="label">Phrases learned</div>
         <div class="value" id="statPhrases">0</div>
-        <div class="sub">marked as known</div>
+        <div class="sub">recalled 3+ times</div>
       </div>
       <div class="stat">
         <div class="label">Sessions</div>
         <div class="value" id="statSessions">0</div>
         <div class="sub">completed</div>
       </div>
+    </div>
+
+    <div class="card mt-3" id="srsCard">
+      <div class="row" style="justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="font-weight: 600;">Review queue</div>
+          <div class="small" id="srsSub">&nbsp;</div>
+        </div>
+        <span class="chip muted" id="srsDue">0 due</span>
+      </div>
+      <div class="srs-bar mt-3" id="srsBar" aria-hidden="true"><span class="u"></span><span class="l"></span><span class="m"></span></div>
+      <div class="small mt-2" id="srsLegend"></div>
     </div>
 
     <button class="btn btn-large" id="startPracticeBtn">
@@ -759,11 +814,24 @@
 
     <div class="phrase-card" id="phraseCard">
       <div class="category" id="phraseCategory">—</div>
-      <div class="zh" id="phraseZh">—</div>
+      <div class="chip-row"><span class="mode-chip" id="modeChip" hidden></span><span class="reg-badge" id="regBadge" hidden></span></div>
+      <div class="prompt" id="phrasePrompt" hidden></div>
+      <div class="zh" id="phraseZh" lang="zh">—</div>
       <div class="py" id="phrasePy">—</div>
       <div class="pron" id="phrasePron">—</div>
       <div class="en" id="phraseEn">—</div>
-      <div class="audio-row">
+      <div class="pair" id="phrasePair" role="button" tabindex="0" title="Tap to hear" hidden></div>
+      <div class="mode-hint" id="modeHint" hidden></div>
+      <div class="options" id="optionsArea" hidden></div>
+      <div class="build" id="buildArea" hidden>
+        <div class="build-answer" id="buildAnswer" aria-live="polite"></div>
+        <div class="build-bank" id="buildBank"></div>
+        <div class="two-col" id="buildActions">
+          <button class="btn btn-secondary btn-small" id="btnClear">Clear</button>
+          <button class="btn btn-small" id="btnCheck">Check</button>
+        </div>
+      </div>
+      <div class="audio-row" id="audioRow">
         <button class="audio-btn" id="btnSpeak" aria-label="Play pronunciation" title="Play pronunciation">
           <svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
         </button>
@@ -777,21 +845,48 @@
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg>
         </button>
       </div>
-      <div class="transcript mt-2" id="transcript">Tap the mic and speak the Cantonese phrase.</div>
+      <div class="recall-row" id="recallRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnReveal">Show answer</button>
+      </div>
+      <div class="two-col" id="gradeRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnAgain">Missed it</button>
+        <button class="btn btn-small" id="btnGood">Got it</button>
+      </div>
+      <div class="transcript mt-2" id="transcript" hidden>Tap the mic and speak the Cantonese phrase.</div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
     </div>
 
-    <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-      <button class="btn btn-secondary" id="prevBtn">← Previous</button>
-      <button class="btn" id="nextBtn">Next →</button>
+    <div id="idlePanel">
+      <div class="mode-picker" id="modePicker" role="group" aria-label="Practice mode">
+        <button type="button" class="cat-pill" data-mode="mix">Mix</button>
+        <button type="button" class="cat-pill" data-mode="repeat">Listen &amp; repeat</button>
+        <button type="button" class="cat-pill" data-mode="recall">Recall</button>
+        <button type="button" class="cat-pill" data-mode="listen">Listening quiz</button>
+        <button type="button" class="cat-pill" data-mode="build">Word order</button>
+      </div>
+      <p class="small" id="modeHelp" style="margin: 0 0 6px;"></p>
+      <p class="queue-info" id="queueInfo"></p>
+      <button class="btn btn-large" id="startSessionBtn">▶ Start session</button>
     </div>
 
-    <button class="btn btn-ghost btn-large mt-3" id="endSessionBtn">End session</button>
+    <div id="sessionControls" style="display:none">
+      <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="prevBtn">← Previous</button>
+        <button class="btn" id="nextBtn">Next →</button>
+      </div>
+      <div class="row mt-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="pauseBtn">⏸ Pause</button>
+        <button class="btn btn-ghost" id="endSessionBtn">End session</button>
+      </div>
+    </div>
   </section>
 
   <!-- ========== PHRASES VIEW ========== -->
   <section class="view" id="view-phrases" aria-labelledby="phrases-title">
     <h1 class="page-title" id="phrases-title">Phrase library · <span class="cjk">短語庫</span></h1>
     <p class="page-sub">Browse phrases by category. Tap any card to hear it.</p>
+    <p class="small" style="margin:-8px 0 6px;">Jyutping tones: 1 high · 2 rising · 3 mid · 4 low falling · 5 low rising · 6 low. The quoted respelling is only a rough guide.</p>
+    <p class="small" style="margin:0 0 14px;"><strong>Polite 禮貌</strong> and <strong>casual 口語</strong> phrases say the same thing at different levels of formality. Cantonese has no formal “you”: politeness comes from words like 唔該 and 請問, not from a different pronoun.</p>
 
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -839,6 +934,28 @@
           <option value="intermediate">Intermediate</option>
         </select>
       </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Register</div>
+          <div class="help">Practice polite (禮貌), casual (口語), or both.</div>
+        </div>
+        <select id="registerSelect">
+          <option value="all" selected>Both</option>
+          <option value="polite">Polite 禮貌</option>
+          <option value="casual">Casual 口語</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Microphone language</div>
+          <div class="help">What the mic listens for. Auto tries Cantonese (yue-Hant-HK), then zh-HK.</div>
+        </div>
+        <select id="micLangSelect">
+          <option value="auto" selected>Auto (Cantonese)</option>
+          <option value="yue">Cantonese · yue-Hant-HK</option>
+          <option value="hk">Cantonese · zh-HK (Safari)</option>
+        </select>
+      </div>
     </div>
 
     <div class="card mt-3">
@@ -863,6 +980,24 @@
       <button class="btn btn-secondary mt-3" id="testVoiceBtn">
         🔊 Test voice · <span class="cjk">測試聲音</span>
       </button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row">
+        <div>
+          <div class="label">Back up progress</div>
+          <div class="help">Save your streak, history and settings to a file.</div>
+        </div>
+        <button class="btn btn-secondary" id="exportBtn">Export</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Restore from backup</div>
+          <div class="help">Replaces current progress with a saved file.</div>
+        </div>
+        <button class="btn btn-secondary" id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
     </div>
 
     <div class="card mt-3">
@@ -926,15 +1061,15 @@
 const PHRASES = [
   // ---- 打招呼 (Greetings) ----
   { id: "g1",  zh: "你好",                       py: "nei5 hou2",                en: "Hello.",                                   pron: "nay ho",                  cat: "greetings", diff: "beginner" },
-  { id: "g2",  zh: "早晨",                       py: "zou2 san4",                en: "Good morning.",                            pron: "zoh san",                 cat: "greetings", diff: "beginner" },
-  { id: "g3",  zh: "晚安",                       py: "maan5 ngon1",              en: "Good night.",                              pron: "man ngon",                cat: "greetings", diff: "beginner" },
-  { id: "g4",  zh: "再見",                       py: "zoi3 gin3",                en: "Goodbye.",                                 pron: "zoy ge'en",               cat: "greetings", diff: "beginner" },
-  { id: "g5",  zh: "拜拜",                       py: "baai3 baai3",              en: "Bye-bye (casual).",                         pron: "bye bye",                 cat: "greetings", diff: "beginner" },
+  { id: "g2",  zh: "早晨",                       py: "zou2 san4",                en: "Good morning. (polite)",                            pron: "zoh san",                 cat: "greetings", diff: "beginner" },
+  { id: "g3",  zh: "晚安",                       py: "maan5 ngon1",              en: "Good night. (polite)",                              pron: "man ngon",                cat: "greetings", diff: "beginner" },
+  { id: "g4",  zh: "再見",                       py: "zoi3 gin3",                en: "Goodbye. (polite)",                                 pron: "zoy ge'en",               cat: "greetings", diff: "beginner" },
+  { id: "g5",  zh: "拜拜",                       py: "baai3 baai3",              en: "Bye-bye. (casual)",                         pron: "bye bye",                 cat: "greetings", diff: "beginner" },
   { id: "g6",  zh: "多謝",                       py: "do1 ze6",                  en: "Thanks (a lot).",                          pron: "doh jeh",                 cat: "greetings", diff: "intermediate" },
   { id: "g7",  zh: "唔該",                       py: "m4 goi1",                  en: "Please / thanks / excuse me.",              pron: "mm goy",                  cat: "greetings", diff: "beginner" },
   { id: "g8",  zh: "唔好意思",                    py: "m4 hou2 ji3 si3",          en: "Sorry / excuse me.",                        pron: "mm ho yee-si",            cat: "greetings", diff: "intermediate" },
   { id: "g9",  zh: "冇問題",                     py: "mou5 man6 tai4",           en: "No problem.",                              pron: "moh mun-tie",             cat: "greetings", diff: "intermediate" },
-  { id: "g10", zh: "你叫咩名？",                  py: "nei5 giu3 me1 meng2?",     en: "What's your name?",                          pron: "nay geow may-meng",       cat: "greetings", diff: "intermediate" },
+  { id: "g10", zh: "你叫咩名？",                  py: "nei5 giu3 me1 meng2?",     en: "What's your name? (casual)",                          pron: "nay geow may-meng",       cat: "greetings", diff: "intermediate" },
   { id: "g11", zh: "我叫......",                  py: "ngo5 giu3......",          en: "My name is...",                            pron: "ngoh geow...",            cat: "greetings", diff: "beginner" },
   { id: "g12", zh: "好耐冇見",                    py: "hou2 noi6 mou5 gin3",      en: "Long time no see.",                          pron: "ho-noy moh ge'en",        cat: "greetings", diff: "intermediate" },
   { id: "g13", zh: "你食咗飯未？",                py: "nei5 sik6 zo2 faan6 mei6?",en: "Have you eaten yet? (common greeting)",       pron: "nay sick-jor fan-may",    cat: "greetings", diff: "intermediate" },
@@ -943,8 +1078,8 @@ const PHRASES = [
 
   // ---- 餐廳 (Café & Restaurant) ----
   { id: "c1",  zh: "唔該，一杯咖啡",              py: "m4 goi1, jat1 bui1 ga1 fe1",        en: "A coffee, please.",          pron: "mm goy, yat boy ga-fey", cat: "cafe", diff: "intermediate" },
-  { id: "c2",  zh: "埋單",                       py: "maai4 daan1",             en: "The bill, please.",                          pron: "my-dan",                  cat: "cafe", diff: "intermediate" },
-  { id: "c3",  zh: "凍檸茶",                     py: "dung6 ning1 caa4",        en: "Iced lemon tea.",                            pron: "dong ning-cha",           cat: "cafe", diff: "intermediate" },
+  { id: "c2",  zh: "埋單",                       py: "maai4 daan1",             en: "The bill, please. (casual)",                          pron: "my-dan",                  cat: "cafe", diff: "intermediate" },
+  { id: "c3",  zh: "凍檸茶",                     py: "dung3 ning4 caa4",        en: "Iced lemon tea.",                            pron: "dong ning-cha",           cat: "cafe", diff: "intermediate" },
   { id: "c4",  zh: "幾錢？",                     py: "gei2 cin2?",              en: "How much?",                                  pron: "gay chin",                cat: "cafe", diff: "beginner" },
   { id: "c5",  zh: "好好味！",                    py: "hou2 hou2 mei6!",         en: "Very tasty!",                                pron: "ho ho may",               cat: "cafe", diff: "beginner" },
   { id: "c6",  zh: "唔好辣",                     py: "m4 hou2 laat6",           en: "Not spicy.",                                 pron: "mm ho lat",               cat: "cafe", diff: "intermediate" },
@@ -954,7 +1089,7 @@ const PHRASES = [
   { id: "c10", zh: "乾杯",                       py: "gon1 bui1",               en: "Cheers!",                                    pron: "gon boy",                 cat: "cafe", diff: "beginner" },
 
   // ---- 購物 (Shopping) ----
-  { id: "s1",  zh: "呢個幾錢？",                  py: "ni1 go3 gei2 cin2?",      en: "How much is this?",                          pron: "nee-go gay chin",         cat: "shopping", diff: "beginner" },
+  { id: "s1",  zh: "呢個幾錢？",                  py: "ni1 go3 gei2 cin2?",      en: "How much is this? (casual)",                          pron: "nee-go gay chin",         cat: "shopping", diff: "beginner" },
   { id: "s2",  zh: "太貴喇",                     py: "taai3 gwai3 laa3",        en: "Too expensive.",                              pron: "tie gway la",             cat: "shopping", diff: "beginner" },
   { id: "s3",  zh: "平啲啦",                     py: "peng4 di1 laa1",          en: "A bit cheaper, please.",                     pron: "peng dee la",             cat: "shopping", diff: "intermediate" },
   { id: "s4",  zh: "試身",                       py: "si3 san1",                en: "Try on (clothes).",                           pron: "see-shan",                cat: "shopping", diff: "intermediate" },
@@ -964,7 +1099,7 @@ const PHRASES = [
   { id: "s8",  zh: "可唔可以平啲？",              py: "ho2 m4 ho2 ji4 peng4 di1?",en: "Can it be cheaper?",                         pron: "ho-mm ho-jee peng-dee",   cat: "shopping", diff: "intermediate" },
 
   // ---- 方向 (Directions) ----
-  { id: "d1",  zh: "邊度有廁所？",                py: "bin1 dou6 jau5 ci3 so2?", en: "Where is the bathroom?",                       pron: "bee-doh yow tsee-so",    cat: "directions", diff: "intermediate" },
+  { id: "d1",  zh: "邊度有廁所？",                py: "bin1 dou6 jau5 ci3 so2?", en: "Where is the bathroom? (casual)",                       pron: "bee-doh yow tsee-so",    cat: "directions", diff: "intermediate" },
   { id: "d2",  zh: "點去車站？",                  py: "dim2 heoi3 ce1 zaam6?",   en: "How do I get to the station?",                 pron: "deem hoy cha-jam",       cat: "directions", diff: "intermediate" },
   { id: "d3",  zh: "直行",                       py: "zik6 haang4",             en: "Go straight.",                                pron: "jik hang",               cat: "directions", diff: "beginner" },
   { id: "d4",  zh: "轉左",                       py: "zyun2 zo2",               en: "Turn left.",                                  pron: "june jor",               cat: "directions", diff: "beginner" },
@@ -1001,8 +1136,123 @@ const PHRASES = [
   { id: "st5", zh: "好開心",                     py: "hou2 hoi1 sam1",          en: "So happy!",                                   pron: "ho hoy-sham",            cat: "smalltalk", diff: "intermediate" },
   { id: "st6", zh: "真係呀？",                    py: "zan1 hai6 aa3?",          en: "Really?",                                     pron: "jan-hi ya",              cat: "smalltalk", diff: "intermediate" },
   { id: "st7", zh: "唔好",                       py: "m4 hou2",                 en: "Don't / not good.",                            pron: "mm ho",                  cat: "smalltalk", diff: "beginner" },
-  { id: "st8", zh: "梗係啦",                     py: "gang2 hai6 laa1",         en: "Of course!",                                  pron: "gang-hi la",             cat: "smalltalk", diff: "intermediate" }
+  { id: "st8", zh: "梗係啦",                     py: "gang2 hai6 laa1",         en: "Of course!",                                  pron: "gang-hi la",             cat: "smalltalk", diff: "intermediate" },
+  { id: "g16", zh: "請問貴姓？", py: "cing2 man6 gwai3 sing3?", en: "What's your name? (polite)", pron: "ching-mun gway-sing", cat: "greetings", diff: "intermediate", reg: "formal" },
+  { id: "g17", zh: "多謝晒", py: "do1 ze6 saai3", en: "Thanks a lot.", pron: "doh jeh sigh", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g18", zh: "唔使客氣", py: "m4 sai2 haak3 hei3", en: "You're welcome.", pron: "mm sigh hak-hay", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g19", zh: "早抖", py: "zou2 tau2", en: "Good night. (casual)", pron: "joh tow", cat: "greetings", diff: "intermediate", reg: "informal" },
+  { id: "g20", zh: "早", py: "zou2", en: "Morning! (casual)", pron: "joh", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g21", zh: "歡迎光臨", py: "fun1 jing4 gwong1 lam4", en: "Welcome (to our shop).", pron: "foon-ying gwong-lam", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g22", zh: "請坐", py: "cing2 co5", en: "Please sit down.", pron: "ching joh", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g23", zh: "請等一等", py: "cing2 dang2 jat1 dang2", en: "Please wait a moment. (polite)", pron: "ching dang yat-dang", cat: "greetings", diff: "intermediate", reg: "formal" },
+  { id: "g24", zh: "等一等", py: "dang2 jat1 dang2", en: "Wait a moment. (casual)", pron: "dang yat-dang", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g25", zh: "我哋走啦", py: "ngo5 dei6 zau2 laa1", en: "Let's go.", pron: "ngoh-day jow la", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g26", zh: "聽日見", py: "ting1 jat6 gin3", en: "See you tomorrow.", pron: "ting-yat ge'en", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g27", zh: "好高興見到你", py: "hou2 gou1 hing3 gin3 dou2 nei5", en: "Nice to meet you.", pron: "ho go-hing ge'en-do nay", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g28", zh: "你好嗎？", py: "nei5 hou2 maa1?", en: "How are you?", pron: "nay ho ma", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g29", zh: "我好好，多謝", py: "ngo5 hou2 hou2, do1 ze6", en: "I'm very well, thanks.", pron: "ngoh ho ho, doh jeh", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g30", zh: "你呢？", py: "nei5 ne1?", en: "And you?", pron: "nay ne", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "c11", zh: "唔該，我想要一杯奶茶", py: "m4 goi1, ngo5 soeng2 jiu3 jat1 bui1 naai5 caa4", en: "Could I have a milk tea, please? (polite)", pron: "mm goy, ngoh soeng yow yat boy nye-cha", cat: "cafe", diff: "intermediate", reg: "formal" },
+  { id: "c12", zh: "一杯奶茶", py: "jat1 bui1 naai5 caa4", en: "A milk tea. (casual)", pron: "yat boy nye-cha", cat: "cafe", diff: "beginner", reg: "informal" },
+  { id: "c13", zh: "唔該，可以埋單嗎？", py: "m4 goi1, ho2 ji5 maai4 daan1 maa3?", en: "May I have the bill, please? (polite)", pron: "mm goy, ho-yee my-dan ma", cat: "cafe", diff: "intermediate", reg: "formal" },
+  { id: "c14", zh: "我唔食辣", py: "ngo5 m4 sik6 laat6", en: "I don't eat spicy food.", pron: "ngoh mm sick lat", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c15", zh: "我食素", py: "ngo5 sik6 sou3", en: "I'm vegetarian.", pron: "ngoh sick so", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c16", zh: "有冇餐牌？", py: "jau5 mou5 caan1 paai4?", en: "Do you have a menu?", pron: "yow moh chan-pie", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c17", zh: "有冇英文餐牌？", py: "jau5 mou5 jing1 man4 caan1 paai4?", en: "Is there an English menu?", pron: "yow moh ying-man chan-pie", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c18", zh: "一碗白飯", py: "jat1 wun2 baak6 faan6", en: "A bowl of rice.", pron: "yat woon bak fan", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c19", zh: "唔該，俾杯水我", py: "m4 goi1, bei2 bui1 seoi2 ngo5", en: "A glass of water, please.", pron: "mm goy, bay boy sway ngoh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c20", zh: "好飽", py: "hou2 bou2", en: "I'm full.", pron: "ho bow", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c21", zh: "打包", py: "daa2 baau1", en: "Takeaway, please.", pron: "da bow", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c22", zh: "分開俾", py: "fan1 hoi1 bei2", en: "Pay separately.", pron: "fan hoy bay", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c23", zh: "有冇熱水？", py: "jau5 mou5 jit6 seoi2?", en: "Do you have hot water?", pron: "yow moh yeet sway", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c24", zh: "唔該晒", py: "m4 goi1 saai3", en: "Thanks (for the service).", pron: "mm goy sigh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "s9", zh: "呢個大啲嘅有冇？", py: "ni1 go3 daai6 di1 ge3 jau5 mou5?", en: "Do you have a bigger one?", pron: "nee-go die dee ge yow moh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s10", zh: "太大喇", py: "taai3 daai6 laa3", en: "Too big.", pron: "tie die la", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s11", zh: "太細喇", py: "taai3 sai3 laa3", en: "Too small.", pron: "tie sigh la", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s12", zh: "我好鍾意呢個", py: "ngo5 hou2 zung1 ji3 ni1 go3", en: "I really like this.", pron: "ngoh ho jong-yee nee-go", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s13", zh: "我唔鍾意", py: "ngo5 m4 zung1 ji3", en: "I don't like it.", pron: "ngoh mm jong-yee", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s14", zh: "可以用八達通嗎？", py: "ho2 ji5 jung6 baat3 daat6 tung1 maa3?", en: "Can I pay with Octopus?", pron: "ho-yee yung bat-dat-tong ma", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s15", zh: "可以退貨嗎？", py: "ho2 ji5 teoi3 fo3 maa3?", en: "Can I return it?", pron: "ho-yee toy fo ma", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s16", zh: "唔該，俾個袋我", py: "m4 goi1, bei2 go3 doi2 ngo5", en: "A bag, please.", pron: "mm goy, bay go doy ngoh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s17", zh: "你哋幾點關門？", py: "nei5 dei6 gei2 dim2 gwaan1 mun4?", en: "What time do you close?", pron: "nay-day gay deem gwan moon", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s18", zh: "我睇下先", py: "ngo5 tai2 haa5 sin1", en: "I'll just look first.", pron: "ngoh tie ha sin", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s19", zh: "有冇折扣？", py: "jau5 mou5 zit3 kau3?", en: "Any discount?", pron: "yow moh jit-kow", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s20", zh: "請問呢個幾多錢？", py: "cing2 man6 ni1 go3 gei2 do1 cin2?", en: "How much is this? (polite)", pron: "ching-mun nee-go gay-doh chin", cat: "shopping", diff: "intermediate", reg: "formal" },
+  { id: "d9", zh: "請問，邊度有廁所？", py: "cing2 man6, bin1 dou6 jau5 ci3 so2?", en: "Excuse me, where is the bathroom? (polite)", pron: "ching-mun, bee-doh yow tsee-so", cat: "directions", diff: "intermediate", reg: "formal" },
+  { id: "d10", zh: "地鐵站喺邊度？", py: "dei6 tit3 zaam6 hai2 bin1 dou6?", en: "Where is the MTR station?", pron: "day-tit jam hi bee-doh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d11", zh: "巴士站喺邊度？", py: "baa1 si2 zaam6 hai2 bin1 dou6?", en: "Where is the bus stop?", pron: "ba-see jam hi bee-doh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d12", zh: "行路要幾耐？", py: "haang4 lou6 jiu3 gei2 noi6?", en: "How long on foot?", pron: "hang-lo yow gay-noy", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d13", zh: "一直行", py: "jat1 zik6 haang4", en: "Keep going straight.", pron: "yat jik hang", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d14", zh: "喺前面", py: "hai2 cin4 min6", en: "It's ahead.", pron: "hi chin-min", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d15", zh: "喺後面", py: "hai2 hau6 min6", en: "It's behind.", pron: "hi how-min", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d16", zh: "喺左邊", py: "hai2 zo2 bin1", en: "On the left.", pron: "hi jor-been", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d17", zh: "喺右邊", py: "hai2 jau6 bin1", en: "On the right.", pron: "hi yow-been", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d18", zh: "喺轉角", py: "hai2 zyun3 gok3", en: "At the corner.", pron: "hi june-gok", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d19", zh: "我可以行路去嗎？", py: "ngo5 ho2 ji5 haang4 lou6 heoi3 maa3?", en: "Can I walk there?", pron: "ngoh ho-yee hang-lo hoy ma", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d20", zh: "請問可以指路嗎？", py: "cing2 man6 ho2 ji5 zi2 lou6 maa3?", en: "Could you show me the way? (polite)", pron: "ching-mun ho-yee jee-lo ma", cat: "directions", diff: "intermediate", reg: "formal" },
+  { id: "d21", zh: "指下路得唔得？", py: "zi2 haa5 lou6 dak1 m4 dak1?", en: "Can you point the way? (casual)", pron: "jee-ha-lo dak-mm-dak", cat: "directions", diff: "intermediate", reg: "informal" },
+  { id: "d22", zh: "喺邊度搭車？", py: "hai2 bin1 dou6 daap3 ce1?", en: "Where do I catch it?", pron: "hi bee-doh dap cha", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "t8", zh: "我想買車票", py: "ngo5 soeng2 maai5 ce1 piu3", en: "I want to buy a ticket.", pron: "ngoh soeng my cha-piu", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t9", zh: "單程定來回？", py: "daan1 cing4 ding6 loi4 wui4?", en: "One-way or return?", pron: "dan-ching ding loy-wooi", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t10", zh: "來回票", py: "loi4 wui4 piu3", en: "A return ticket.", pron: "loy-wooi piu", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t11", zh: "班車遲咗", py: "baan1 ce1 ci4 zo2", en: "The train/bus is late.", pron: "ban-cha chee-jor", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t12", zh: "我嘅行李唔見咗", py: "ngo5 ge3 hang4 lei5 m4 gin3 zo2", en: "My luggage is missing.", pron: "ngoh ge hang-lay mm ge'en-jor", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t13", zh: "去機場幾多錢？", py: "heoi3 gei1 coeng4 gei2 do1 cin2?", en: "How much to the airport?", pron: "hoy gay-chong gay-doh chin", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t14", zh: "唔該，去呢個地址", py: "m4 goi1, heoi3 ni1 go3 dei6 zi2", en: "To this address, please.", pron: "mm goy, hoy nee-go day-jee", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t15", zh: "你可以幫我嗎？", py: "nei5 ho2 ji5 bong1 ngo5 maa3?", en: "Can you help me? (casual)", pron: "nay ho-yee bong ngoh ma", cat: "travel", diff: "beginner", reg: "informal" },
+  { id: "t16", zh: "請問可以幫我嗎？", py: "cing2 man6 ho2 ji5 bong1 ngo5 maa3?", en: "Can you help me? (polite)", pron: "ching-mun ho-yee bong ngoh ma", cat: "travel", diff: "intermediate", reg: "formal" },
+  { id: "t17", zh: "呢個係我嘅護照", py: "ni1 go3 hai6 ngo5 ge3 wu6 ziu3", en: "This is my passport.", pron: "nee-go hi ngoh ge woo-jiu", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "h1", zh: "我訂咗房", py: "ngo5 deng6 zo2 fong2", en: "I have a reservation.", pron: "ngoh deng-jor fong", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h2", zh: "有冇空房？", py: "jau5 mou5 hung1 fong2?", en: "Any rooms available?", pron: "yow moh hong-fong", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h3", zh: "一間單人房", py: "jat1 gaan1 daan1 jan4 fong2", en: "A single room.", pron: "yat gan dan-yan fong", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h4", zh: "一晚幾多錢？", py: "jat1 maan5 gei2 do1 cin2?", en: "How much per night?", pron: "yat man gay-doh chin", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h5", zh: "包唔包早餐？", py: "baau1 m4 baau1 zou2 caan1?", en: "Is breakfast included?", pron: "bow-mm-bow joh-chan", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h6", zh: "早餐幾點？", py: "zou2 caan1 gei2 dim2?", en: "What time is breakfast?", pron: "joh-chan gay deem", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h7", zh: "WiFi密碼係乜嘢？", py: "WiFi mat6 maa5 hai6 mat1 je5?", en: "What's the WiFi password?", pron: "wai-fai mat-ma hi mat-yeh", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h8", zh: "我想退房", py: "ngo5 soeng2 teoi3 fong2", en: "I'd like to check out.", pron: "ngoh soeng toy fong", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h9", zh: "唔該，幫我叫架的士", py: "m4 goi1, bong1 ngo5 giu3 gaa3 dik1 si2", en: "Please call me a taxi.", pron: "mm goy, bong ngoh geow ga dik-see", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h10", zh: "冷氣壞咗", py: "laang5 hei3 waai6 zo2", en: "The air-con is broken.", pron: "lang-hay wai-jor", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h11", zh: "間房好嘈", py: "gaan1 fong2 hou2 cou4", en: "The room is very noisy.", pron: "gan fong ho tsow", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "m1", zh: "我要睇醫生", py: "ngo5 jiu3 tai2 ji1 sang1", en: "I need to see a doctor.", pron: "ngoh yow tie yee-sang", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m2", zh: "藥房喺邊度？", py: "joek6 fong4 hai2 bin1 dou6?", en: "Where's the pharmacy?", pron: "yeuk-fong hi bee-doh", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m3", zh: "我頭痛", py: "ngo5 tau4 tung3", en: "I have a headache.", pron: "ngoh tow tong", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m4", zh: "我唔舒服", py: "ngo5 m4 syu1 fuk6", en: "I don't feel well.", pron: "ngoh mm sue-fook", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m5", zh: "我對花生敏感", py: "ngo5 deoi3 faa1 sang1 man5 gam2", en: "I'm allergic to peanuts.", pron: "ngoh doy fa-sang man-gam", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m6", zh: "救命呀！", py: "gau3 meng6 aa3!", en: "Help!", pron: "gow-meng ah", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m7", zh: "唔該叫救護車", py: "m4 goi1 giu3 gau3 wu6 ce1", en: "Please call an ambulance.", pron: "mm goy geow gow-woo-cha", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m8", zh: "我唔見咗護照", py: "ngo5 m4 gin3 zo2 wu6 ziu3", en: "I lost my passport.", pron: "ngoh mm ge'en-jor woo-jiu", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m9", zh: "警署喺邊度？", py: "ging2 cyu5 hai2 bin1 dou6?", en: "Where's the police station?", pron: "ging-chue hi bee-doh", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m10", zh: "我發燒", py: "ngo5 faat3 siu1", en: "I have a fever.", pron: "ngoh fat-siu", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "n10", zh: "請講慢啲", py: "cing2 gong2 maan6 di1", en: "Please speak more slowly. (polite)", pron: "ching gong man-dee", cat: "daily", diff: "intermediate", reg: "formal" },
+  { id: "n11", zh: "講慢啲啦", py: "gong2 maan6 di1 laa1", en: "Speak slower. (casual)", pron: "gong man-dee la", cat: "daily", diff: "intermediate", reg: "informal" },
+  { id: "n12", zh: "我唔明", py: "ngo5 m4 ming4", en: "I don't understand.", pron: "ngoh mm ming", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n13", zh: "我明白喇", py: "ngo5 ming4 baak6 laa3", en: "I understand.", pron: "ngoh ming-bak la", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n14", zh: "呢個用廣東話點講？", py: "ni1 go3 jung6 Gwong2 dung1 waa2 dim2 gong2?", en: "How do you say this in Cantonese?", pron: "nee-go yung gwong-dung-wa deem gong", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n15", zh: "請寫低", py: "cing2 se2 dai1", en: "Please write it down.", pron: "ching seh die", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n16", zh: "我唔知", py: "ngo5 m4 zi1", en: "I don't know.", pron: "ngoh mm jee", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n17", zh: "而家三點", py: "ji4 gaa1 saam1 dim2", en: "It's three o'clock.", pron: "yee-ga sam deem", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n18", zh: "今日星期一", py: "gam1 jat6 sing1 kei4 jat1", en: "Today is Monday.", pron: "gam-yat sing-kay yat", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n19", zh: "我肚餓", py: "ngo5 tou5 ngo6", en: "I'm hungry.", pron: "ngoh toe ngoh", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n20", zh: "我口渴", py: "ngo5 hau2 hot3", en: "I'm thirsty.", pron: "ngoh how hot", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n21", zh: "我好攰", py: "ngo5 hou2 gui6", en: "I'm tired.", pron: "ngoh ho gway", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "st9", zh: "你住喺呢度嗎？", py: "nei5 zyu6 hai2 ni1 dou6 maa3?", en: "Do you live here?", pron: "nay jue hi nee-doh ma", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st10", zh: "我好鍾意香港", py: "ngo5 hou2 zung1 ji3 hoeng1 gong2", en: "I love Hong Kong.", pron: "ngoh ho jong-yee heung-gong", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st11", zh: "好靚呀！", py: "hou2 leng3 aa3!", en: "So beautiful!", pron: "ho leng ah", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st12", zh: "可以影相嗎？", py: "ho2 ji5 jing2 soeng2 maa3?", en: "May I take a photo?", pron: "ho-yee ying-seung ma", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st13", zh: "你有冇兄弟姊妹？", py: "nei5 jau5 mou5 hing1 dai6 zi2 mui6?", en: "Do you have siblings?", pron: "nay yow moh hing-die jee-moy", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st14", zh: "我都鍾意", py: "ngo5 dou1 zung1 ji3", en: "I like it too.", pron: "ngoh doh jong-yee", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st15", zh: "好嘢！", py: "hou2 je5!", en: "Great!", pron: "ho yeh", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st16", zh: "我哋一齊食飯啦", py: "ngo5 dei6 jat1 cai4 sik6 faan6 laa1", en: "Let's eat together.", pron: "ngoh-day yat-chai sick fan la", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st17", zh: "你想飲啲咩？", py: "nei5 soeng2 jam2 di1 me1?", en: "What would you like to drink?", pron: "nay soeng yam dee may", cat: "smalltalk", diff: "intermediate", reg: "neutral" }
 ];
+
+// polite/casual register for the original phrases (new phrases carry their own `reg`).
+const REG_OVERRIDES = {"g2": "formal", "g3": "formal", "g4": "formal", "g5": "informal", "g10": "informal", "c2": "informal", "s1": "informal", "d1": "informal"};
+PHRASES.forEach(p => { p.reg = p.reg || REG_OVERRIDES[p.id] || "neutral"; });
+const PHRASE_BY_ID = Object.fromEntries(PHRASES.map(p => [p.id, p]));
+// Formal/informal counterparts of the same phrase: [polite id, casual id].
+const DU_SIE_PAIRS = [["g16", "g10"], ["g4", "g5"], ["g3", "g19"], ["g2", "g20"], ["g23", "g24"], ["c11", "c12"], ["c13", "c2"], ["s20", "s1"], ["d9", "d1"], ["d20", "d21"], ["t16", "t15"], ["n10", "n11"]];
+DU_SIE_PAIRS.forEach(([f, i]) => { PHRASE_BY_ID[f].pair = i; PHRASE_BY_ID[i].pair = f; });
 
 const CATEGORIES = [
   { id: "all",        label: "All" },
@@ -1012,7 +1262,9 @@ const CATEGORIES = [
   { id: "directions", label: "🗺 Directions" },
   { id: "travel",     label: "🚆 Travel" },
   { id: "daily",      label: "🏠 Daily life" },
-  { id: "smalltalk",  label: "💬 Small talk" }
+  { id: "smalltalk",  label: "💬 Small talk" },
+  { id: "hotel",      label: "🏨 Hotel" },
+  { id: "health",     label: "🩺 Health & help" }
 ];
 
 const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
@@ -1021,13 +1273,23 @@ const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
    State (isolated storage)
    =============================================================== */
 const LS_KEY = "cantoneseFive.v1";
+const STREAK_MIN = 3;       // minutes needed for a day to count toward the streak
+const MIN_SESSION_SEC = 10; // ended-early sessions shorter than this are discarded
+const INTERVALS = [0, 1, 3, 7, 14, 30]; // days until the next review, by Leitner box 0..5
+const MAX_BOX = INTERVALS.length - 1;
+const LEARNED_BOX = 3;      // box 3+ counts as "learned"
+const MODES = ["mix", "repeat", "recall", "listen", "build"];
 const defaultSettings = {
   theme: "light",
   lengthMin: 5,
   difficulty: "all",
   voiceName: "",
   rate: 0.85,
-  known: [],
+  known: [],         // legacy: phrase ids marked as known (migrated into srs)
+  srs: {},           // { phraseId: { box, due, seen, hits, last } }
+  mode: "mix",       // mix | repeat | recall | listen | build
+  register: "all",   // all | polite | casual
+  micLang: "auto",   // auto | yue (yue-Hant-HK) | hk (zh-HK)
   sessions: 0,
   totalMin: 0,
   currentDayMin: 0,
@@ -1036,6 +1298,24 @@ const defaultSettings = {
 };
 
 let state = loadState();
+
+// Repair odd saved data and fold the old "known" list into the review schedule.
+function normalizeState() {
+  if (!state.srs || typeof state.srs !== "object" || Array.isArray(state.srs)) state.srs = {};
+  if (!MODES.includes(state.mode)) state.mode = "mix";
+  if (!["all", "polite", "casual"].includes(state.register)) state.register = "all";
+  if (!["auto", "yue", "hk"].includes(state.micLang)) state.micLang = "auto";
+  if (Array.isArray(state.known) && state.known.length) {
+    const t = todayKey();
+    for (const id of state.known) {
+      if (PHRASE_BY_ID[id] && !state.srs[id]) {
+        state.srs[id] = { box: LEARNED_BOX, due: addDays(t, INTERVALS[LEARNED_BOX]), seen: 0, hits: 0, last: t };
+      }
+    }
+  }
+  state.known = [];
+}
+normalizeState();
 
 function loadState() {
   try {
@@ -1049,9 +1329,11 @@ function loadState() {
 function saveState() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
 }
-function todayKey() {
-  const d = new Date();
+function dayKey(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function todayKey() {
+  return dayKey(new Date());
 }
 
 /* ===============================================================
@@ -1096,6 +1378,7 @@ function bindTheme() {
    =============================================================== */
 let activeRoute = "home";
 function go(route) {
+  if (route !== "practice" && session && !session.paused) pauseSession(true);
   activeRoute = route;
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   const target = document.getElementById(`view-${route}`);
@@ -1105,7 +1388,7 @@ function go(route) {
   });
   window.scrollTo({ top: 0, behavior: "instant" });
   if (route === "home") renderHome();
-  if (route === "practice") { ensurePractice(); renderPracticePhrase(); }
+  if (route === "practice") { renderPracticePhrase(); renderTimer(); updatePracticeUI(); }
   if (route === "phrases") renderPhrases();
   if (route === "settings") renderSettings();
 }
@@ -1122,12 +1405,12 @@ function streakCount() {
   let count = 0;
   const d = new Date();
   const todayK = todayKey();
-  const todayHas = (state.history[todayK]?.min || 0) >= 3;
+  const todayHas = (state.history[todayK]?.min || 0) >= STREAK_MIN;
   if (!todayHas) d.setDate(d.getDate() - 1);
   while (true) {
-    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const k = dayKey(d);
     const v = state.history[k];
-    if (!v || (v.min||0) < 3) break;
+    if (!v || (v.min||0) < STREAK_MIN) break;
     count++;
     d.setDate(d.getDate() - 1);
   }
@@ -1143,11 +1426,12 @@ function renderHome() {
   const done = min >= goal;
   document.getElementById("todaySub").textContent = done
     ? "🎉 達標！(Goal reached!)"
-    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : "Start a 5-minute session to begin.");
+    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : `Start a ${goal}-minute session to begin.`);
 
   document.getElementById("statStreak").textContent = streakCount();
   document.getElementById("statMinutes").textContent = Math.round(state.totalMin);
-  document.getElementById("statPhrases").textContent = state.known.length;
+  document.getElementById("statPhrases").textContent = learnedCount();
+  renderSrsCard();
   document.getElementById("statSessions").textContent = state.sessions;
 
   const cal = document.getElementById("calendar");
@@ -1161,12 +1445,12 @@ function renderHome() {
   }
   let doneCount = 0;
   dayList.forEach(d => {
-    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const k = dayKey(d);
     const v = state.history[k];
     const isToday = (k === todayKey());
     const el = document.createElement("div");
     el.className = "day";
-    if (v && (v.min||0) >= 3) { el.classList.add("done"); doneCount++; }
+    if (v && (v.min||0) >= STREAK_MIN) { el.classList.add("done"); doneCount++; }
     if (isToday) el.classList.add("today");
     el.textContent = d.getDate();
     el.title = `${k}: ${v ? (v.min.toFixed(1)+" min") : "no practice"}`;
@@ -1186,71 +1470,258 @@ function renderHome() {
 }
 
 /* ===============================================================
-   Phrase filtering
+   Helpers
    =============================================================== */
-function filteredPhrases() {
-  let arr = PHRASES.slice();
-  if (state.difficulty !== "all") arr = arr.filter(p => p.diff === state.difficulty);
-  arr.sort((a,b) => {
-    const ak = state.known.includes(a.id) ? 1 : 0;
-    const bk = state.known.includes(b.id) ? 1 : 0;
-    if (ak !== bk) return ak - bk;
-    return Math.random() - 0.5;
-  });
-  return arr;
+const byId = id => document.getElementById(id);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// English text without "(formal)" style notes, for quiz answer options.
+function plainEn(p) { return p.en.replace(/\s*\((?:polite|casual|formal|informal|male;[^)]*)\)/gi, "").replace(/\s+/g, " ").trim(); }
+
+/* ===============================================================
+   Which phrases are in play (difficulty + register setting)
+   =============================================================== */
+function registerOk(p) {
+  if (state.register === "all" || p.reg === "neutral") return true;
+  return state.register === "polite" ? p.reg === "formal" : p.reg === "informal";
+}
+function eligiblePhrases() {
+  return PHRASES.filter(p => (state.difficulty === "all" || p.diff === state.difficulty) && registerOk(p));
+}
+
+/* ===============================================================
+   Spaced repetition (Leitner boxes)
+   Each phrase has { box 0..5, due 'YYYY-MM-DD', seen, hits, last }.
+   A correct answer on a due card moves it up a box (longer gap);
+   a miss sends it back to box 0. Box >= 3 counts as "learned".
+   =============================================================== */
+function addDays(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  return dayKey(new Date(y, m - 1, d + n));
+}
+function daysUntil(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const [ty, tm, td] = todayKey().split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
+}
+function isLearned(id) { const r = state.srs[id]; return !!r && r.box >= LEARNED_BOX; }
+function isDue(id, t = todayKey()) { const r = state.srs[id]; return !!r && r.due <= t; }
+function learnedCount() { return Object.values(state.srs).filter(r => r.box >= LEARNED_BOX).length; }
+
+function ensureSrs(p) {
+  if (!state.srs[p.id]) {
+    const t = todayKey();
+    state.srs[p.id] = { box: 0, due: t, seen: 0, hits: 0, last: t };
+    saveState();
+  }
+  return state.srs[p.id];
+}
+
+function recordResult(p, ok) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  const wasDue = r.due <= t;
+  r.seen++; r.last = t;
+  if (ok) {
+    r.hits++;
+    if (wasDue) r.box = Math.min(MAX_BOX, r.box + 1); // extra practice doesn't speed up the schedule
+  } else {
+    r.box = 0;
+  }
+  if (!ok || wasDue) r.due = addDays(t, INTERVALS[r.box]);
+  saveState();
+}
+
+function scheduleNote(id) {
+  const d = daysUntil(state.srs[id].due);
+  return d <= 0 ? " Coming back later today." : d === 1 ? " See you tomorrow." : ` See you in ${d} days.`;
+}
+
+function toggleKnown(p) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  if (r.box >= LEARNED_BOX) {
+    r.box = 0; r.due = t;
+    if (session) session.locked.delete(p.id);
+    saveState();
+    showToast(`Moved "${p.zh}" back to learning`);
+    return;
+  }
+  r.box = LEARNED_BOX; r.due = addDays(t, INTERVALS[LEARNED_BOX]); r.last = t;
+  if (session) session.locked.add(p.id);
+  saveState();
+  showToast(`✓ 我識喇: "${p.zh}". I'll check back in ${INTERVALS[LEARNED_BOX]} days.`, "success");
+}
+
+function srsSummary() {
+  const t = todayKey();
+  let due = 0, fresh = 0, learning = 0, learned = 0;
+  const pool = eligiblePhrases();
+  for (const p of pool) {
+    const r = state.srs[p.id];
+    if (!r) { fresh++; continue; }
+    if (r.due <= t) due++;
+    if (r.box >= LEARNED_BOX) learned++; else learning++;
+  }
+  return { total: pool.length, due, fresh, learning, learned };
+}
+
+function renderSrsCard() {
+  const s = srsSummary();
+  const total = Math.max(1, s.total);
+  const bar = byId("srsBar");
+  bar.children[0].style.width = (s.fresh / total * 100) + "%";
+  bar.children[1].style.width = (s.learning / total * 100) + "%";
+  bar.children[2].style.width = (s.learned / total * 100) + "%";
+  const chip = byId("srsDue");
+  chip.textContent = `${s.due} due`;
+  chip.classList.toggle("muted", s.due === 0);
+  byId("srsSub").textContent = s.due > 0
+    ? `${s.due} ${s.due === 1 ? "phrase is" : "phrases are"} ready to review today.`
+    : (s.fresh > 0 ? "Nothing due. New phrases are waiting." : "All caught up. Nice work!");
+  byId("srsLegend").textContent = `${s.fresh} new · ${s.learning} learning · ${s.learned} learned`;
+}
+
+/* ===============================================================
+   Building a session queue: due reviews first, then new phrases
+   =============================================================== */
+// Round-robin across categories so new phrases aren't all from one topic.
+function varied(arr, n) {
+  const byCat = new Map();
+  for (const p of arr) { if (!byCat.has(p.cat)) byCat.set(p.cat, []); byCat.get(p.cat).push(p); }
+  const lists = shuffle([...byCat.values()]);
+  const out = [];
+  while (out.length < n && lists.some(l => l.length)) {
+    for (const l of lists) { if (l.length && out.length < n) out.push(l.shift()); }
+  }
+  return out;
+}
+
+function buildQueue(exclude = new Set()) {
+  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
+  const t = todayKey();
+  const pool = eligiblePhrases().filter(p => !exclude.has(p.id));
+  const by = (a, b) => state.srs[a.id].due.localeCompare(state.srs[b.id].due) || state.srs[a.id].box - state.srs[b.id].box;
+  const due = pool.filter(p => isDue(p.id, t)).sort(by);
+  const fresh = shuffle(pool.filter(p => !state.srs[p.id]));
+  const later = pool.filter(p => state.srs[p.id] && !isDue(p.id, t)).sort(by);
+  // Always leave room for a few new phrases, even with a big review backlog.
+  const minNew = Math.min(fresh.length, Math.max(2, Math.round(perSession * 0.25)));
+  const picked = due.slice(0, perSession - minNew);
+  picked.push(...varied(fresh, perSession - picked.length));
+  if (picked.length < perSession) picked.push(...later.slice(0, perSession - picked.length)); // extra practice
+  if (!picked.length && exclude.size) return buildQueue();
+  return shuffle(picked).map(p => ({ p }));
 }
 
 /* ===============================================================
    Practice session
+   Time is measured with Date.now() (not tick counts), so throttled or
+   suspended tabs don't lose minutes, and a paused session doesn't earn any.
    =============================================================== */
 let session = null;
+// { totalSec, list:[card], index, paused, accMs, resumedAt,
+//   viewed:Set, matched:Set, graded:Map(id->ok), locked:Set, requeued:Set }
+// card = { p, mode, answered, graded, result, feedback, transcript, options, chosen, build, intro }
 let timerHandle = null;
 
-function ensurePractice() {
-  if (!session) startSession();
+const MODE_LABEL = { repeat: "Listen & repeat", recall: "Recall", listen: "Listening quiz", build: "Word order" };
+const MODE_HINT = {
+  repeat: "Listen, then say it out loud.",
+  recall: "How do you say this in Cantonese? Say it, or tap Show answer.",
+  listen: "Listen. What does it mean?",
+  build: "Tap the words in the right order."
+};
+const MODE_HELP = {
+  mix: "Mixes all four, and gets harder as a phrase sticks. New phrases always start with listen & repeat.",
+  repeat: "Hear each phrase and say it back.",
+  recall: "See the English and say the Cantonese from memory. New phrases start with listen & repeat.",
+  listen: "Hear the Cantonese and pick what it means. New phrases start with listen & repeat.",
+  build: "Put the Cantonese words in the right order. New phrases start with listen & repeat."
+};
+
+function currentCard() { return session ? session.list[session.index] : null; }
+
+const zhSegmenter = (typeof Intl !== "undefined" && Intl.Segmenter) ? new Intl.Segmenter("zh-Hant", { granularity: "word" }) : null;
+function buildTokens(p) {
+  let toks = [];
+  if (zhSegmenter) toks = [...zhSegmenter.segment(p.zh)].filter(s => s.isWordLike).map(s => s.segment);
+  if (toks.length < 3) toks = [...p.zh].filter(ch => /[\u3400-\u9fffA-Za-z0-9]/.test(ch)); // per character
+  return toks;
 }
 
-function pickSessionList() {
-  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
-  let pool = filteredPhrases();
-  pool = pool.slice().sort(() => Math.random() - 0.5);
-  const seen = new Set();
-  const picked = [];
-  const cats = [...new Set(pool.map(p => p.cat))];
-  for (const c of cats) {
-    const cand = pool.find(p => p.cat === c);
-    if (cand) { picked.push(cand); seen.add(cand.id); }
-    if (picked.length >= perSession) break;
+// Which exercise a card gets. Unseen phrases are always introduced by listen & repeat.
+function modeFor(p) {
+  const r = state.srs[p.id];
+  if (!r) return "repeat";
+  let m = state.mode;
+  if (m === "mix") {
+    const pool = r.box <= 1 ? ["listen", "listen", "recall"]
+               : r.box <= 3 ? ["recall", "build", "listen"]
+               : ["recall", "build"];
+    m = pool[Math.floor(Math.random() * pool.length)];
   }
-  for (const p of pool) {
-    if (picked.length >= perSession) break;
-    if (!seen.has(p.id)) { picked.push(p); seen.add(p.id); }
-  }
-  return picked.length ? picked : pool.slice(0, perSession);
+  if (m === "build" && buildTokens(p).length < 3) m = "recall"; // too short to build
+  return m;
 }
+
+function sessionElapsedMs() {
+  if (!session) return 0;
+  return session.accMs + (session.paused ? 0 : Date.now() - session.resumedAt);
+}
+function sessionElapsedSec() { return Math.floor(sessionElapsedMs() / 1000); }
 
 function startSession() {
-  const list = pickSessionList();
-  const totalSec = state.lengthMin * 60;
+  stopTimer();
   session = {
-    duration: state.lengthMin,
-    totalSec,
-    startedAt: Date.now(),
-    list,
+    totalSec: state.lengthMin * 60,
+    list: buildQueue(),
     index: 0,
     paused: false,
-    elapsed: 0,
-    completedPhrases: new Set(),
-    perfectPhrases: new Set()
+    accMs: 0,
+    resumedAt: Date.now(),
+    viewed: new Set(),
+    matched: new Set(),
+    graded: new Map(),
+    locked: new Set(),   // phrases whose schedule was already updated this session
+    requeued: new Set()
   };
   startTimer();
+  renderTimer();
+  showCard(true);
+}
+
+function pauseSession(announce) {
+  if (!session || session.paused) return;
+  session.accMs += Date.now() - session.resumedAt;
+  session.paused = true;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  renderTimer();
+  updatePracticeUI();
+  if (announce) showToast("Session paused");
+}
+
+function resumeSession() {
+  if (!session || !session.paused) return;
+  session.paused = false;
+  session.resumedAt = Date.now();
+  renderTimer();
   renderPracticePhrase();
-  renderPracticeDots();
+  updatePracticeUI();
 }
 
 function startTimer() {
   if (timerHandle) clearInterval(timerHandle);
-  timerHandle = setInterval(tickTimer, 1000);
+  timerHandle = setInterval(tickTimer, 250);
 }
 function stopTimer() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
@@ -1258,9 +1729,8 @@ function stopTimer() {
 
 function tickTimer() {
   if (!session || session.paused) return;
-  session.elapsed++;
+  if (sessionElapsedSec() >= session.totalSec) { finishSession(true); return; }
   renderTimer();
-  if (session.elapsed >= session.totalSec) finishSession(true);
 }
 
 function formatTime(sec) {
@@ -1270,46 +1740,158 @@ function formatTime(sec) {
 }
 
 function renderTimer() {
+  const text = byId("timerText");
+  const label = byId("timerLabel");
+  const ring = byId("ringFg");
   if (!session) {
-    document.getElementById("timerText").textContent = formatTime(state.lengthMin*60);
-    document.getElementById("timerLabel").textContent = "Ready";
-    document.getElementById("ringFg").setAttribute("stroke-dashoffset", "0");
+    text.textContent = formatTime(state.lengthMin * 60);
+    label.textContent = "Ready";
+    ring.setAttribute("stroke-dashoffset", "314.159");
     return;
   }
-  const remaining = Math.max(0, session.totalSec - session.elapsed);
-  document.getElementById("timerText").textContent = formatTime(remaining);
-  const total = session.totalSec;
-  const ratio = total === 0 ? 0 : (session.elapsed/total);
-  const dash = 314.159;
-  document.getElementById("ringFg").setAttribute("stroke-dashoffset", String(dash * (1 - ratio)));
-  document.getElementById("timerLabel").textContent = session.paused ? "Paused" : (remaining <= 0 ? "完成！" : "Speaking");
+  const elapsed = Math.min(sessionElapsedMs() / 1000, session.totalSec);
+  const remaining = Math.max(0, Math.ceil(session.totalSec - elapsed));
+  text.textContent = formatTime(remaining);
+  ring.setAttribute("stroke-dashoffset", String(314.159 * (1 - elapsed / session.totalSec)));
+  label.textContent = session.paused ? "Paused" : (remaining <= 0 ? "完成！" : "Speaking");
+}
+
+function renderIdlePanel() {
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => {
+    const on = b.dataset.mode === state.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  byId("modeHelp").textContent = MODE_HELP[state.mode] || "";
+  const s = srsSummary();
+  byId("queueInfo").textContent = s.total
+    ? `${s.due} due for review · ${s.fresh} new ${s.fresh === 1 ? "phrase" : "phrases"} waiting`
+    : "No phrases match your filters. Change them in Settings.";
+}
+
+function updatePracticeUI() {
+  const active = !!session;
+  const paused = active && session.paused;
+  byId("idlePanel").style.display = active ? "none" : "";
+  byId("sessionControls").style.display = active ? "" : "none";
+  byId("pauseBtn").textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ["btnSpeak", "btnSlow", "btnMic", "btnKnown", "btnReveal", "btnAgain", "btnGood", "prevBtn", "nextBtn"].forEach(id => {
+    byId(id).disabled = !active || paused;
+  });
+  if (paused) document.querySelectorAll("#optionsArea button, #buildArea button").forEach(b => { b.disabled = true; });
+  byId("practiceSub").textContent = !active
+    ? "Pick a mode and press Start. The timer only runs while you practice."
+    : (paused ? "Paused. Press Resume to continue." : "Listen, repeat, and feel the tones.");
+  if (!active) renderIdlePanel();
+}
+
+/* ---------- Card rendering ---------- */
+function showCard(autoplay) {
+  renderPracticePhrase();
+  updatePracticeUI();
+  if (autoplay && session) {
+    const c = currentCard();
+    if (c && (c.mode === "repeat" || c.mode === "listen")) speakCurrent("normal");
+  }
 }
 
 function renderPracticePhrase() {
+  const hideAlso = ["modeChip", "regBadge", "phrasePrompt", "phrasePy", "phrasePron", "phraseEn", "phrasePair", "modeHint",
+                    "optionsArea", "buildArea", "audioRow", "recallRow", "gradeRow", "transcript", "feedback"];
   if (!session) {
-    document.getElementById("phraseCategory").textContent = "—";
-    document.getElementById("phraseZh").textContent = "Tap Start to begin";
-    document.getElementById("phrasePy").textContent = "";
-    document.getElementById("phrasePron").textContent = "";
-    document.getElementById("phraseEn").textContent = "";
-    document.getElementById("phraseProgress").textContent = "Phrase 0 / 0";
+    hideAlso.forEach(id => { byId(id).hidden = true; });
+    byId("phraseCategory").textContent = "—";
+    byId("phraseZh").hidden = false;
+    byId("phraseZh").textContent = "Press Start to begin";
+    byId("phraseProgress").textContent = "Phrase 0 / 0";
+    byId("phraseDots").innerHTML = "";
+    byId("btnKnown").classList.remove("active");
     return;
   }
-  const p = session.list[session.index];
-  document.getElementById("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
-  document.getElementById("phraseZh").textContent = p.zh;
-  document.getElementById("phrasePy").textContent = p.py;
-  document.getElementById("phrasePron").textContent = p.pron ? `"${p.pron}"` : "";
-  document.getElementById("phraseEn").textContent = p.en;
-  document.getElementById("phraseProgress").textContent = `Phrase ${session.index+1} / ${session.list.length}`;
-  document.getElementById("transcript").textContent = "Tap the mic 🎤 and speak the Cantonese phrase.";
-  document.getElementById("transcript").className = "transcript mt-2";
-  document.getElementById("btnKnown").classList.toggle("active", state.known.includes(p.id));
+  const card = currentCard();
+  const p = card.p;
+  if (!card.mode) {
+    card.mode = modeFor(p);
+    if (card.mode === "repeat" && !state.srs[p.id]) { ensureSrs(p); card.intro = true; }
+  }
+  session.viewed.add(p.id);
+  const m = card.mode, ans = !!card.answered;
+  const showDe = m === "repeat" || ans;
+
+  byId("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
+  const chip = byId("modeChip");
+  chip.hidden = false;
+  chip.textContent = (m === "repeat" && card.intro) ? "New phrase · listen & repeat" : MODE_LABEL[m];
+  const badge = byId("regBadge");
+  badge.hidden = p.reg === "neutral";
+  badge.className = "reg-badge " + p.reg;
+  badge.textContent = p.reg === "formal" ? "禮貌 · polite" : "口語 · casual";
+
+  const prompt = byId("phrasePrompt");
+  prompt.hidden = !(m === "recall" || m === "build");
+  prompt.textContent = p.en;
+  const de = byId("phraseZh"); de.hidden = !showDe; de.textContent = p.zh;
+  const py = byId("phrasePy"); py.hidden = !showDe; py.textContent = p.py;
+  const pr = byId("phrasePron"); pr.hidden = !showDe; pr.textContent = p.pron ? `"${p.pron}"` : "";
+  const en = byId("phraseEn"); en.hidden = !(m === "repeat" || (m === "listen" && ans)); en.textContent = p.en;
+
+  // The other form of the same phrase (polite <-> casual). Hidden until the answer is visible.
+  const pair = byId("phrasePair");
+  const pp = p.pair ? PHRASE_BY_ID[p.pair] : null;
+  pair.hidden = !(showDe && pp);
+  if (pp) {
+    pair.dataset.id = pp.id;
+    pair.replaceChildren();
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = (pp.reg === "informal" ? "Casual (口語): " : "Polite (禮貌): ");
+    const txt = document.createElement("span");
+    txt.lang = "zh"; txt.textContent = pp.zh;
+    const pyEl = document.createElement("span");
+    pyEl.textContent = " · " + pp.py;
+    pair.append(lbl, txt, pyEl, " 🔊");
+  }
+
+  const hint = byId("modeHint");
+  hint.hidden = ans && m !== "repeat";
+  hint.textContent = MODE_HINT[m];
+
+  byId("optionsArea").hidden = m !== "listen";
+  if (m === "listen") renderOptions(card);
+  byId("buildArea").hidden = m !== "build";
+  if (m === "build") renderBuild(card);
+
+  const vSpeak = showDe || m === "listen";
+  const vMic = m === "repeat" || (m === "recall" && !ans);
+  const vKnown = m === "repeat";
+  byId("btnSpeak").hidden = !vSpeak;
+  byId("btnSlow").hidden = !vSpeak;
+  byId("btnMic").hidden = !vMic;
+  byId("btnKnown").hidden = !vKnown;
+  byId("audioRow").hidden = !(vSpeak || vMic || vKnown);
+  byId("btnKnown").classList.toggle("active", isLearned(p.id));
+  byId("recallRow").hidden = !(m === "recall" && !ans);
+  byId("gradeRow").hidden = !(m === "recall" && ans && !card.graded);
+
+  const tr = byId("transcript");
+  tr.hidden = !(m === "repeat" || m === "recall");
+  if (card.transcript) {
+    tr.textContent = card.transcript.text;
+    tr.className = "transcript mt-2 " + card.transcript.cls;
+  } else {
+    tr.textContent = m === "recall" ? "Say it out loud with the mic 🎤, or tap Show answer." : "Tap the mic 🎤 and speak the Cantonese phrase.";
+    tr.className = "transcript mt-2";
+  }
+  const fb = byId("feedback");
+  fb.hidden = !card.feedback;
+  if (card.feedback) { fb.textContent = card.feedback.text; fb.className = "feedback " + card.feedback.cls; }
+
+  byId("phraseProgress").textContent = `Phrase ${session.index + 1} / ${session.list.length}`;
   renderPracticeDots();
 }
 
 function renderPracticeDots() {
-  const dots = document.getElementById("phraseDots");
+  const dots = byId("phraseDots");
   if (!session || !dots) return;
   dots.innerHTML = "";
   for (let i = 0; i < session.list.length; i++) {
@@ -1319,27 +1901,213 @@ function renderPracticeDots() {
   }
 }
 
+/* ---------- Grading ---------- */
+function requeue(card, offset) {
+  if (!session || session.requeued.has(card.p.id)) return;
+  session.requeued.add(card.p.id);
+  const at = Math.min(session.list.length, session.index + 1 + offset);
+  session.list.splice(at, 0, { p: card.p });
+}
+
+// Only the first result for a phrase in a session changes its schedule.
+function gradeCard(card, ok) {
+  if (!session || card.graded) return;
+  card.graded = true;
+  card.result = ok;
+  const id = card.p.id;
+  let note = "";
+  if (!session.locked.has(id)) {
+    session.locked.add(id);
+    recordResult(card.p, ok);
+    if (ok) note = scheduleNote(id);
+  }
+  if (!session.graded.has(id)) session.graded.set(id, ok);
+  card.feedback = ok ? { text: "✓ Correct!" + note, cls: "success" }
+                     : { text: "✗ Not quite. We'll practice it again soon.", cls: "error" };
+  if (!ok) requeue(card, 4);
+}
+
+function selfGrade(ok) {
+  const c = currentCard();
+  if (!session || session.paused || !c || !c.answered || c.graded) return;
+  gradeCard(c, ok);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+function revealCard(card) {
+  if (!session || session.paused || card.answered) return;
+  card.answered = true;
+  renderPracticePhrase(); updatePracticeUI();
+  speakCurrent("normal");
+}
+
+// Called by the mic matcher when the spoken phrase matches.
+function onMicPass(card) {
+  if (!session || card !== currentCard()) return;
+  if (card.mode === "recall" && !card.answered) { card.answered = true; gradeCard(card, true); }
+  else if (card.mode === "repeat") gradeCard(card, true);
+  else return;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Listening quiz ---------- */
+function makeOptions(p) {
+  const base = plainEn(p).toLowerCase();
+  const bad = PHRASES.filter(q => q.id !== p.id && q.id !== p.pair && plainEn(q).toLowerCase() !== base);
+  const same = shuffle(bad.filter(q => q.cat === p.cat));
+  const other = shuffle(bad.filter(q => q.cat !== p.cat));
+  const seen = new Set([base]);
+  const picks = [];
+  for (const q of [...same.slice(0, 2), ...other, ...same.slice(2)]) {
+    const k = plainEn(q).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k); picks.push(q);
+    if (picks.length === 3) break;
+  }
+  return shuffle([{ text: plainEn(p), correct: true }, ...picks.map(q => ({ text: plainEn(q), correct: false }))]);
+}
+
+function renderOptions(card) {
+  const box = byId("optionsArea");
+  if (!card.options) card.options = makeOptions(card.p);
+  box.replaceChildren();
+  card.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = o.text;
+    if (card.answered) {
+      b.disabled = true;
+      if (o.correct) b.classList.add("correct");
+      else if (i === card.chosen) b.classList.add("wrong");
+    }
+    b.addEventListener("click", () => chooseOption(card, i));
+    box.appendChild(b);
+  });
+}
+
+function chooseOption(card, i) {
+  if (!session || session.paused || card.answered) return;
+  card.chosen = i;
+  card.answered = true;
+  gradeCard(card, !!card.options[i].correct);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Word order ---------- */
+function makeBuild(p) {
+  const orig = buildTokens(p).map((t, i) => ({ t, orig: i }));
+  let toks = shuffle(orig);
+  for (let k = 0; k < 6 && toks.every((x, i) => x.orig === i); k++) toks = shuffle(orig);
+  return { toks, answer: [], attempts: 0, wrong: false };
+}
+
+function renderBuild(card) {
+  if (!card.build) card.build = makeBuild(card.p);
+  const b = card.build;
+  const ansBox = byId("buildAnswer"), bank = byId("buildBank");
+  ansBox.replaceChildren(); bank.replaceChildren();
+  ansBox.dataset.empty = b.answer.length ? "" : "1";
+  ansBox.classList.toggle("ok", !!card.answered && !b.revealed);
+  ansBox.classList.toggle("wrong", b.wrong && !card.answered);
+  b.answer.forEach(idx => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok"; t.lang = "zh";
+    t.textContent = b.toks[idx].t;
+    t.disabled = !!card.answered;
+    t.addEventListener("click", () => buildRemove(card, idx));
+    ansBox.appendChild(t);
+  });
+  b.toks.forEach((tok, idx) => {
+    const used = b.answer.includes(idx);
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok" + (used ? " ghost" : ""); t.lang = "zh";
+    t.textContent = tok.t;
+    t.disabled = used || !!card.answered;
+    t.addEventListener("click", () => buildAdd(card, idx));
+    bank.appendChild(t);
+  });
+  byId("buildActions").hidden = !!card.answered;
+  byId("btnCheck").disabled = !!card.answered || b.answer.length !== b.toks.length;
+  byId("btnClear").disabled = !!card.answered || !b.answer.length;
+}
+
+function buildAdd(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  if (!b.answer.includes(idx)) b.answer.push(idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function buildRemove(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  b.answer = b.answer.filter(i => i !== idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function clearBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  card.build.answer = []; card.build.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+// The first check decides the schedule. A wrong first check can be retried once;
+// a second wrong check shows the correct order.
+function checkBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  const b = card.build;
+  if (b.answer.length !== b.toks.length) return;
+  b.attempts++;
+  const got = b.answer.map(i => b.toks[i].t).join(" ");
+  const ok = fold(normalizeCantonese(got)) === fold(normalizeCantonese(card.p.zh));
+  if (ok) {
+    card.answered = true;
+    if (b.attempts === 1) gradeCard(card, true);
+    else card.feedback = { text: "✓ That's it. This one will come back soon.", cls: "success" };
+    renderPracticePhrase(); updatePracticeUI();
+    speakCurrent("normal");
+    return;
+  }
+  if (b.attempts === 1) {
+    gradeCard(card, false);
+    card.feedback = { text: "✗ Not quite. Try once more.", cls: "error" };
+    b.wrong = true;
+  } else {
+    card.answered = true;
+    b.revealed = true;
+    b.answer = b.toks.map((t, i) => i).sort((x, y) => b.toks[x].orig - b.toks[y].orig);
+    card.feedback = { text: "✗ Here's the correct order.", cls: "error" };
+    speakCurrent("normal");
+  }
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Navigation ---------- */
 function nextPhrase() {
-  if (!session) return;
+  if (!session || session.paused) return;
+  const card = currentCard();
+  // A new phrase that wasn't recalled yet comes back soon for a quick memory check.
+  if (card.intro && !session.locked.has(card.p.id) && state.mode !== "repeat") requeue(card, 5);
   if (session.index < session.list.length - 1) {
     session.index++;
-    renderPracticePhrase();
-    speakCurrent("normal");
+    showCard(true);
+  } else if (sessionElapsedSec() >= session.totalSec - 5) {
+    finishSession(true);
   } else {
-    if (session.elapsed >= session.totalSec - 5) {
-      finishSession(true);
-    } else {
-      session.list = pickSessionList();
-      session.index = 0;
-      renderPracticePhrase();
-      showToast("更多短語！(More phrases!) ✨");
-    }
+    // End of the queue with time left: build another batch, skipping what was just practiced.
+    const more = buildQueue(new Set(session.graded.keys()));
+    if (!more.length) { finishSession(true); return; }
+    session.list = more;
+    session.index = 0;
+    showToast("更多短語！(More phrases!) ✨");
+    showCard(true);
   }
 }
 function prevPhrase() {
-  if (!session) return;
+  if (!session || session.paused) return;
   session.index = Math.max(0, session.index - 1);
-  renderPracticePhrase();
+  showCard(false);
 }
 
 function endSessionEarly() {
@@ -1349,8 +2117,23 @@ function endSessionEarly() {
 
 function finishSession(completed) {
   if (!session) return;
+  const s = session;
+  const elapsedMs = Math.min(sessionElapsedMs(), s.totalSec * 1000);
+  const sec = Math.floor(elapsedMs / 1000);
   stopTimer();
-  const practicedMinutes = session.elapsed / 60;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  session = null;
+
+  // Don't count accidental sessions.
+  if (!completed && sec < MIN_SESSION_SEC) {
+    renderPracticePhrase(); renderTimer(); updatePracticeUI();
+    showToast(`Session under ${MIN_SESSION_SEC} s, so it wasn't counted`);
+    go("home");
+    return;
+  }
+
+  const practicedMinutes = elapsedMs / 60000;
   const k = todayKey();
   const oldHist = state.history[k] || { min: 0, done: false };
   state.history[k] = {
@@ -1360,26 +2143,26 @@ function finishSession(completed) {
   state.totalMin = +(state.totalMin + practicedMinutes).toFixed(2);
   state.sessions += 1;
   state.lastPracticedDay = k;
-  session.list.forEach(p => session.completedPhrases.add(p.id));
   saveState();
 
+  renderPracticePhrase(); renderTimer(); updatePracticeUI();
+
+  let correct = 0;
+  s.graded.forEach(v => { if (v) correct++; });
   const reachedGoal = (state.history[k].min >= state.lengthMin);
   const title = reachedGoal
     ? (completed ? "🎉 達標！" : "✅ 完成 (Done)")
     : "Session ended";
-  const body = `You practiced <strong>${practicedMinutes.toFixed(1)} min</strong> and worked through <strong>${session.completedPhrases.size}</strong> phrases.<br>` +
+  const body = `You practiced for <strong>${practicedMinutes.toFixed(1)} min</strong> and saw <strong>${s.viewed.size}</strong> phrases.` +
+               (s.graded.size ? `<br>Reviewed <strong>${s.graded.size}</strong>, <strong>${correct}</strong> correct.` : "") + `<br>` +
                (reachedGoal
                  ? `Streak is now <strong>${streakCount()} days</strong>! 加油！(Keep it up!)`
                  : `Today's progress: <strong>${state.history[k].min.toFixed(1)} / ${state.lengthMin} min</strong>.`);
-  showModal(title, body, "Back to home", "Keep practicing", () => {
-    session = null;
-    go("home");
-  }, () => {
-    session = null;
-    go("practice");
-  });
+  showModal(title, body, "Back to home", "Keep practicing",
+    () => go("home"),
+    () => { go("practice"); startSession(); },
+    false);
   if (reachedGoal && practicedMinutes >= state.lengthMin * 0.9) launchConfetti();
-  session = null;
   renderHome();
 }
 
@@ -1469,8 +2252,9 @@ function speak(text, opts = {}) {
 
 function speakCurrent(mode) {
   if (!session) return;
-  const p = session.list[session.index];
-  speak(p.zh, { rate: mode === "slow" ? 0.55 : state.rate });
+  const card = currentCard();
+  if (!card) return;
+  speak(card.p.zh, { rate: mode === "slow" ? 0.55 : state.rate });
 }
 
 /* ===============================================================
@@ -1483,77 +2267,162 @@ function setupRecognition() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return null;
   const r = new SR();
-  r.lang = "zh-HK";
+  r.lang = currentMicLang();
   r.interimResults = true;
   r.continuous = false;
   r.maxAlternatives = 3;
   return r;
 }
 
-// Normalize Cantonese (traditional Chinese): strip whitespace + punctuation.
+// Normalize Cantonese for matching: lower-case, turn Arabic numerals into Chinese numerals
+// (speech-to-text often returns "3點" for 三點), drop whitespace and punctuation (ASCII and
+// full-width). Speech-to-text output has no spaces, so matching is character by character.
+const ZH_DIGITS = "〇一二三四五六七八九";
+function numToZh(n) {
+  n = +n;
+  if (n < 10) return ZH_DIGITS[n];
+  if (n < 20) return "十" + (n % 10 ? ZH_DIGITS[n % 10] : "");
+  if (n < 100) return ZH_DIGITS[Math.floor(n / 10)] + "十" + (n % 10 ? ZH_DIGITS[n % 10] : "");
+  const h = Math.floor(n / 100), rest = n % 100;
+  return ZH_DIGITS[h] + "百" + (rest === 0 ? "" : rest < 10 ? "零" + ZH_DIGITS[rest] : (rest < 20 ? "一" : "") + numToZh(rest));
+}
 function normalizeCantonese(s) {
-  return s.replace(/\s+/g, "").replace(/[.,!?;:。，！？；：""''「」『』]/g, "").trim();
+  return s.toLowerCase()
+    .replace(/\d{1,3}/g, d => numToZh(d))
+    .replace(/[\s.,!?;:'"’‘“”()（）\-–—…·、，。！？；：「」『』《》]/g, "");
 }
 
-function similarity(a, b) {
-  if (!a || !b) return 0;
-  const hasCjk = (s) => /[\u3400-\u9fff]/.test(s);
-  if (hasCjk(a) || hasCjk(b)) {
-    const set = new Set(b.split(""));
-    let hits = 0;
-    for (const c of a) if (set.has(c)) hits++;
-    return a.length ? hits / a.length : 0;
+// Speech-to-text output varies: simplified vs traditional characters, standard written Chinese
+// vs Cantonese characters (是 vs 係), and 兩/两 vs 二. Both the heard text and the target are
+// folded to one canonical form before comparing, so these differences don't count as mistakes.
+const VARIANTS = [
+  ["吗","嗎"],["谢","謝"],["见","見"],["钱","錢"],["点","點"],["个","個"],["这","這"],["么","麼"],["请","請"],
+  ["对","對"],["话","話"],["东","東"],["广","廣"],["语","語"],["机","機"],["场","場"],["车","車"],["开","開"],
+  ["关","關"],["问","問"],["题","題"],["贵","貴"],["买","買"],["卖","賣"],["学","學"],["会","會"],["认","認"],
+  ["识","識"],["国","國"],["边","邊"],["时","時"],["间","間"],["还","還"],["后","後"],["门","門"],["饭","飯"],
+  ["饮","飲"],["钟","鍾"],["欢","歡"],["乐","樂"],["爱","愛"],["热","熱"],["冻","凍"],["柠","檸"],["码","碼"],
+  ["护","護"],["医","醫"],["药","藥"],["头","頭"],["烧","燒"],["帮","幫"],["远","遠"],["转","轉"],["单","單"],
+  ["过","過"],["价","價"],["气","氣"],["电","電"],["脑","腦"],["应","應"],["现","現"],["办","辦"],["报","報"],
+  ["说","講"],["說","講"],["讲","講"],
+  ["两","二"],["兩","二"],
+  ["不","唔"],["是","係"],["的","嘅"],["在","喺"],["没","冇"],["沒","冇"],["来","嚟"],["來","嚟"],
+  ["吃","食"],["看","睇"],["给","俾"],["給","俾"],["他","佢"],["她","佢"],["它","佢"],["们","哋"],["們","哋"]
+];
+const VARIANT_MAP = new Map(VARIANTS);
+function fold(s) {
+  let out = "";
+  for (const ch of s) out += VARIANT_MAP.get(ch) || ch;
+  return out;
+}
+
+// Longest common subsequence of heard vs wanted characters; `hit` holds the wanted indices matched.
+function lcsAlign(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+    }
   }
-  const wa = a.split(" ");
-  const wb = b.split(" ");
-  const set = new Set(wb);
-  let hits = 0;
-  const total = wa.length;
-  for (const w of wa) if (set.has(w)) hits++;
-  return total ? hits / total : 0;
+  const hit = new Set();
+  let i = m, j = n;
+  while (i > 0 && j > 0) {
+    if (a[i-1] === b[j-1]) { hit.add(j - 1); i--; j--; }
+    else if (dp[i-1][j] >= dp[i][j-1]) i--;
+    else j--;
+  }
+  return { len: dp[m][n], hit };
+}
+
+// Score what was heard against the target phrase, in order.
+//   recall    = share of target characters that were said
+//   precision = share of spoken characters that belong to the target
+// Pass needs both: saying only 你 doesn't pass 你好, and neither does a long
+// sentence that happens to contain it.
+function scoreAttempt(heardRaw, targetRaw) {
+  const heard = [...fold(normalizeCantonese(heardRaw))];
+  const want = [...fold(normalizeCantonese(targetRaw))];
+  const shown = [...normalizeCantonese(targetRaw)];
+  const { len, hit } = lcsAlign(heard, want);
+  const missed = shown.filter((_, k) => !hit.has(k));
+  const recall = want.length ? len / want.length : 0;
+  const precision = heard.length ? len / heard.length : 0;
+  return { recall, precision, missed, pass: recall >= 0.75 && precision >= 0.5 };
+}
+
+// Microphone language. Cantonese is "yue-Hant-HK" in Chrome. The older "zh-HK" tag is handled as
+// Mandarin (Hong Kong) by Chrome's recognizer, which is why the mic used to hear Mandarin while the
+// app spoke Cantonese. "zh-HK" stays as a fallback because Safari uses it for Cantonese.
+const MIC_LANGS = { auto: ["yue-Hant-HK", "zh-HK"], yue: ["yue-Hant-HK"], hk: ["zh-HK"] };
+let micLangIdx = 0;
+function micLangList() { return MIC_LANGS[state.micLang] || MIC_LANGS.auto; }
+function currentMicLang() { return micLangList()[Math.min(micLangIdx, micLangList().length - 1)]; }
+function nextMicLang() {
+  if (micLangIdx < micLangList().length - 1) { micLangIdx++; return true; }
+  return false;
 }
 
 function startListening() {
-  if (!session) return;
-  if (!recognition) recognition = setupRecognition();
+  if (!session || session.paused) return;
+  if (!recognition || recognition.lang !== currentMicLang()) recognition = setupRecognition();
   if (!recognition) {
     showToast("Speech recognition not supported here. You can still listen and repeat aloud 🙏", "error");
     return;
   }
   if (recognizing) return;
-  const target = session.list[session.index];
+  const sess = session;
+  const card = currentCard();
+  const target = card.p;
   const transcript = document.getElementById("transcript");
   const micBtn = document.getElementById("btnMic");
   transcript.className = "transcript mt-2";
-  transcript.textContent = "聽緊你… (Listening…)";
+  transcript.textContent = `Listening… (${recognition.lang})`;
   micBtn.classList.add("listening");
   recognizing = true;
 
   recognition.onresult = (event) => {
-    let interim = "", final = "";
+    let interim = "";
     for (let i = event.resultIndex; i < event.results.length; i++) {
-      const text = event.results[i][0].transcript;
-      if (event.results[i].isFinal) final += text;
-      else interim += text;
-    }
-    transcript.textContent = (final || interim) || "聽緊你…";
-    if (final) {
-      const got = normalizeCantonese(final);
-      const want = normalizeCantonese(target.zh);
-      const score = similarity(got, want);
-      if (score >= 0.5 || got.includes(want) || want.includes(got)) {
-        transcript.textContent = `✓ ${final.trim()}`;
-        transcript.classList.add("success");
-        if (!session.perfectPhrases.has(target.id)) session.perfectPhrases.add(target.id);
-      } else {
-        transcript.textContent = `Heard: ${final.trim()} — 再試多次 (try again)`;
-        transcript.classList.add("error");
+      const res = event.results[i];
+      if (!res.isFinal) { interim += res[0].transcript; continue; }
+      // Final result: keep the best of the recognizer's alternatives.
+      let best = null, bestText = "";
+      for (let j = 0; j < res.length; j++) {
+        const sc = scoreAttempt(res[j].transcript, target.zh);
+        if (!best || (sc.recall + sc.precision) > (best.recall + best.precision)) {
+          best = sc; bestText = res[j].transcript;
+        }
       }
+      if (sess !== session) return;
+      let text, cls;
+      if (best && best.pass) {
+        text = `✓ "${bestText.trim()}"`; cls = "success";
+        sess.matched.add(target.id);
+      } else {
+        const miss = best && best.missed.length ? ` (missing: ${best.missed.join(" ")})` : "";
+        text = `Heard: "${bestText.trim()}"${miss}. Try again.`; cls = "error";
+      }
+      card.transcript = { text, cls };
+      if (card === currentCard()) {
+        transcript.className = "transcript mt-2 " + cls;
+        transcript.textContent = text;
+      }
+      if (cls === "success") onMicPass(card);
+      return;
     }
+    if (interim && card === currentCard()) transcript.textContent = interim;
   };
   recognition.onerror = (e) => {
     recognizing = false;
     micBtn.classList.remove("listening");
+    if (e.error === "aborted") return; // we aborted it (pause / end of session)
+    if (e.error === "language-not-supported") {
+      const tried = recognition ? recognition.lang : "";
+      recognition = null;
+      if (nextMicLang()) showToast(`Mic language ${tried} isn't supported here. Trying ${currentMicLang()}…`, "error");
+      else showToast(`This browser can't recognize Cantonese (${tried}). You can still listen and repeat aloud.`, "error");
+      return;
+    }
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       showToast("Microphone access blocked. Check browser permissions.", "error");
     } else if (e.error === "no-speech") {
@@ -1573,20 +2442,36 @@ function startListening() {
    Practice binders
    =============================================================== */
 function bindPractice() {
-  document.getElementById("startPracticeBtn").addEventListener("click", () => go("practice"));
+  document.getElementById("startPracticeBtn").addEventListener("click", () => {
+    go("practice");
+    if (!session) startSession(); else resumeSession();
+  });
+  document.getElementById("startSessionBtn").addEventListener("click", () => startSession());
+  document.getElementById("pauseBtn").addEventListener("click", () => {
+    if (!session) return;
+    if (session.paused) resumeSession(); else pauseSession(false);
+  });
 
   document.getElementById("btnSpeak").addEventListener("click", () => speakCurrent("normal"));
   document.getElementById("btnSlow").addEventListener("click", () => speakCurrent("slow"));
   document.getElementById("btnMic").addEventListener("click", () => startListening());
-  document.getElementById("btnKnown").addEventListener("click", () => {
-    if (!session) return;
-    const p = session.list[session.index];
-    const idx = state.known.indexOf(p.id);
-    if (idx >= 0) { state.known.splice(idx,1); showToast(`Removed "${p.zh}" from known`); }
-    else { state.known.push(p.id); showToast(`✓ 我識喇: "${p.zh}"`, "success"); }
-    saveState();
-    renderPracticePhrase();
+  byId("btnKnown").addEventListener("click", () => {
+    const card = currentCard();
+    if (!session || session.paused || !card) return;
+    toggleKnown(card.p);
+    renderPracticePhrase(); updatePracticeUI();
   });
+  byId("btnReveal").addEventListener("click", () => { const c = currentCard(); if (c) revealCard(c); });
+  byId("btnGood").addEventListener("click", () => selfGrade(true));
+  byId("btnAgain").addEventListener("click", () => selfGrade(false));
+  byId("btnCheck").addEventListener("click", () => { const c = currentCard(); if (c) checkBuild(c); });
+  byId("btnClear").addEventListener("click", () => { const c = currentCard(); if (c) clearBuild(c); });
+  const playPair = () => { const p = PHRASE_BY_ID[byId("phrasePair").dataset.id]; if (p) speak(p.zh); };
+  byId("phrasePair").addEventListener("click", playPair);
+  byId("phrasePair").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playPair(); } });
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode; saveState(); renderIdlePanel();
+  }));
   document.getElementById("nextBtn").addEventListener("click", nextPhrase);
   document.getElementById("prevBtn").addEventListener("click", prevPhrase);
   document.getElementById("endSessionBtn").addEventListener("click", endSessionEarly);
@@ -1612,33 +2497,37 @@ function renderCategoryBar() {
   });
 }
 
+function foldSearch(s) {
+  return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function renderPhrases() {
   if (!document.getElementById("phraseList")) return;
   renderCategoryBar();
-  const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
   const listEl = document.getElementById("phraseList");
   listEl.innerHTML = "";
-  let items = PHRASES.filter(p => currentCat === "all" ? true : p.cat === currentCat);
-  if (state.difficulty !== "all") items = items.filter(p => p.diff === state.difficulty);
+  let items = eligiblePhrases().filter(p => currentCat === "all" ? true : p.cat === currentCat);
   if (q) items = items.filter(p =>
-    p.zh.toLowerCase().includes(q) ||
-    p.py.toLowerCase().includes(q) ||
-    p.en.toLowerCase().includes(q) ||
-    (p.pron || "").toLowerCase().includes(q)
+    foldSearch(p.zh).includes(q) || foldSearch(p.py).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
   );
   if (items.length === 0) {
-    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search.</div>';
+    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your Register and difficulty settings.</div>';
     return;
   }
   items.forEach(p => {
     const row = document.createElement("div");
     row.className = "phrase-item";
+    const r = state.srs[p.id];
+    const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "禮貌" : "口語"}</span>`;
+    const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
     row.innerHTML = `
       <div class="text">
-        <div class="zh">${escapeHtml(p.zh)}</div>
+        <div class="zh" lang="zh">${escapeHtml(p.zh)}</div>
         <div class="py">${escapeHtml(p.py)}</div>
         <div class="en">${escapeHtml(p.en)}</div>
-        <div class="pron">${escapeHtml(p.pron || "")}</div>
+        <div class="pron">${escapeHtml(p.pron)}</div>
+        ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
       </div>
       <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
     `;
@@ -1685,11 +2574,101 @@ function populateVoices() {
 function renderSettings() {
   document.getElementById("lengthSelect").value = String(state.lengthMin);
   document.getElementById("difficultySelect").value = state.difficulty;
+  document.getElementById("registerSelect").value = state.register;
+  document.getElementById("micLangSelect").value = state.micLang;
   document.getElementById("rateSelect").value = String(state.rate);
   populateVoices();
 }
 
+function exportProgress() {
+  const payload = { app: "cantoneseFive", version: 1, exported: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `cantonese-five-backup-${todayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Backup downloaded", "success");
+}
+
+// Validate an imported backup field by field; never trust the file's shape.
+function sanitizeImported(raw) {
+  const src = raw && typeof raw === "object" && raw.state ? raw.state : raw;
+  if (!src || typeof src !== "object" || Array.isArray(src)) return null;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const num = v => (Number.isFinite(+v) && +v >= 0) ? +v : 0;
+  const ids = new Set(PHRASES.map(p => p.id));
+  const out = structuredClone(defaultSettings);
+  if (src.theme === "dark" || src.theme === "light") out.theme = src.theme;
+  if ([3, 5, 7, 10].includes(+src.lengthMin)) out.lengthMin = +src.lengthMin;
+  if (["all", "beginner", "intermediate"].includes(src.difficulty)) out.difficulty = src.difficulty;
+  if (typeof src.voiceName === "string") out.voiceName = src.voiceName.slice(0, 200);
+  if ([0.7, 0.9, 1.1].includes(+src.rate)) out.rate = +src.rate;
+  if (Array.isArray(src.known)) out.known = [...new Set(src.known.filter(id => ids.has(id)))];
+  if (["all", "polite", "casual"].includes(src.register)) out.register = src.register;
+  if (["auto", "yue", "hk"].includes(src.micLang)) out.micLang = src.micLang;
+  if (MODES.includes(src.mode)) out.mode = src.mode;
+  if (src.srs && typeof src.srs === "object" && !Array.isArray(src.srs)) {
+    for (const [id, r] of Object.entries(src.srs)) {
+      if (!ids.has(id) || !r || typeof r !== "object") continue;
+      const box = Math.floor(+r.box);
+      if (!(box >= 0 && box <= MAX_BOX)) continue;
+      out.srs[id] = {
+        box,
+        due: DATE_RE.test(r.due) ? r.due : todayKey(),
+        seen: Math.floor(num(r.seen)),
+        hits: Math.floor(num(r.hits)),
+        last: DATE_RE.test(r.last) ? r.last : ""
+      };
+    }
+  }
+  out.sessions = Math.floor(num(src.sessions));
+  out.totalMin = +num(src.totalMin).toFixed(2);
+  if (src.history && typeof src.history === "object") {
+    for (const [k, v] of Object.entries(src.history)) {
+      if (DATE_RE.test(k) && v && typeof v === "object") out.history[k] = { min: +num(v.min).toFixed(2), done: !!v.done };
+    }
+  }
+  if (typeof src.lastPracticedDay === "string" && DATE_RE.test(src.lastPracticedDay)) out.lastPracticedDay = src.lastPracticedDay;
+  return out;
+}
+
+function importProgress(file) {
+  const reader = new FileReader();
+  reader.onerror = () => showToast("Couldn't read that file", "error");
+  reader.onload = () => {
+    let parsed = null;
+    try { parsed = JSON.parse(reader.result); } catch {}
+    const clean = sanitizeImported(parsed);
+    if (!clean) { showToast("That isn't a valid Cantonese Five backup", "error"); return; }
+    showModal(
+      "Restore this backup?",
+      `It contains <strong>${clean.sessions}</strong> sessions, <strong>${Math.round(clean.totalMin)}</strong> minutes and <strong>${Object.values(clean.srs).filter(r => r.box >= LEARNED_BOX).length + clean.known.filter(id => !clean.srs[id]).length}</strong> learned phrases. This replaces your current progress and settings.`,
+      "Cancel", "Restore",
+      () => {},
+      () => {
+        stopTimer(); session = null;
+        state = clean;
+        normalizeState();
+        saveState();
+        applyTheme(state.theme);
+        renderHome(); renderSettings();
+        showToast("Backup restored", "success");
+      }
+    );
+  };
+  reader.readAsText(file);
+}
+
 function bindSettings() {
+  document.getElementById("exportBtn").addEventListener("click", exportProgress);
+  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importProgress(f);
+    e.target.value = "";
+  });
   document.getElementById("lengthSelect").addEventListener("change", e => {
     state.lengthMin = parseInt(e.target.value, 10) || 5;
     saveState();
@@ -1697,6 +2676,15 @@ function bindSettings() {
   });
   document.getElementById("difficultySelect").addEventListener("change", e => {
     state.difficulty = e.target.value;
+    saveState();
+  });
+  document.getElementById("registerSelect").addEventListener("change", e => {
+    state.register = e.target.value;
+    saveState();
+  });
+  document.getElementById("micLangSelect").addEventListener("change", e => {
+    state.micLang = e.target.value;
+    micLangIdx = 0; recognition = null;   // re-create the recognizer with the new language
     saveState();
   });
   document.getElementById("rateSelect").addEventListener("change", e => {
@@ -1718,8 +2706,11 @@ function bindSettings() {
       "Reset everything",
       () => {},
       () => {
-        state = structuredClone(defaultSettings);
-        state.theme = state.theme;
+        // Reset progress only; keep the user's settings.
+        const keep = { theme: state.theme, lengthMin: state.lengthMin, difficulty: state.difficulty,
+                       voiceName: state.voiceName, rate: state.rate, register: state.register, mode: state.mode, micLang: state.micLang };
+        stopTimer(); session = null;
+        state = Object.assign(structuredClone(defaultSettings), keep);
         saveState();
         applyTheme(state.theme);
         renderHome();
@@ -1740,11 +2731,12 @@ function showToast(msg, kind = "") {
   showToast._h = setTimeout(() => t.classList.remove("show"), 2400);
 }
 let modalHandlers = null;
-function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm) {
+function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm, danger = true) {
   document.getElementById("modalTitle").textContent = title;
   document.getElementById("modalBody").innerHTML = body;
   document.getElementById("modalCancel").textContent = cancelLabel;
   document.getElementById("modalConfirm").textContent = confirmLabel;
+  document.getElementById("modalConfirm").className = danger ? "btn btn-danger" : "btn";
   document.getElementById("modal").classList.add("show");
   modalHandlers = { onCancel, onConfirm };
 }
@@ -1809,6 +2801,7 @@ function init() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") loadVoices();
+    else pauseSession(false); // screen locked / tab hidden: stop the clock
   });
 
   go("home");

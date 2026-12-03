@@ -1384,11 +1384,36 @@ function finishSession(completed) {
 }
 
 /* ===============================================================
-   Speech synthesis — Cantonese (zh-HK)
+   Speech synthesis — Cantonese (zh-HK) ONLY.
+   Note: "cmn" / "zh-CN" / "zh-Hans" are Mandarin codes and must
+   NEVER leak into the Cantonese voice list, otherwise the app
+   silently speaks Mandarin instead of Cantonese.
    =============================================================== */
 let voices = [];
+
+// Strict Cantonese detector: matches zh-HK, yue, zh-Hant-HK, zh-yue,
+// and voice names like "Sin-Ji", "Microsoft Hong-Yu", etc.
+function isCantoneseVoice(v) {
+  const lang = (v.lang || "").toLowerCase().replace(/_/g, "-");
+  const name = (v.name || "").toLowerCase();
+  // Cantonese language tags (BCP-47 / ISO 639)
+  if (/^zh-hk(\b|-)/.test(lang)) return true;        // zh-HK, zh-HK-...
+  if (/^zh-hant/.test(lang) && /-hk/.test(lang)) return true; // zh-Hant-HK
+  if (/^zh-yue(\b|-)/.test(lang)) return true;       // zh-yue, zh-yue-...
+  if (/^yue(\b|-)/.test(lang)) return true;          // yue, yue-Hant-HK
+  // Voice-name fallback (some systems don't set the lang correctly)
+  if (/\b(yue|canton(ese)?|hong[- ]?kong)\b/i.test(name)) return true;
+  // Negative guards — explicitly reject Mandarin codes
+  if (/^zh-cn/.test(lang)) return false;
+  if (/^zh-hans/.test(lang)) return false;
+  if (/^cmn/.test(lang)) return false;
+  if (/^zh\b(?!-)/.test(lang)) return false;          // bare "zh" (no region) = ambiguous, reject
+  return false;
+}
+
 function loadVoices() {
-  voices = window.speechSynthesis ? window.speechSynthesis.getVoices().filter(v => /zh-HK|yue|zh\b/i.test(v.lang) || /canton|hong kong/i.test(v.name)) : [];
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  voices = all.filter(isCantoneseVoice);
   return voices;
 }
 if (window.speechSynthesis) {
@@ -1399,6 +1424,19 @@ if (window.speechSynthesis) {
   };
 }
 
+// Auto-pick the best Cantonese voice available.
+function pickCantoneseVoice() {
+  return (
+    voices.find(v => /^zh-hk/.test((v.lang || "").toLowerCase())) ||
+    voices.find(v => /^zh-hant/.test((v.lang || "").toLowerCase())) ||
+    voices.find(v => /^yue/.test((v.lang || "").toLowerCase())) ||
+    voices.find(v => /hong[- ]?kong/i.test(v.name)) ||
+    voices.find(v => /canton(ese)?/i.test(v.name)) ||
+    voices[0] ||
+    null
+  );
+}
+
 function speak(text, opts = {}) {
   if (!window.speechSynthesis) {
     showToast("Speech not supported on this browser", "error");
@@ -1406,14 +1444,25 @@ function speak(text, opts = {}) {
   }
   try { window.speechSynthesis.cancel(); } catch {}
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "zh-HK";
+  u.lang = "zh-HK";          // Cantonese (Hong Kong) language tag
   u.rate = opts.rate ?? state.rate;
   u.pitch = 1.0;
-  let v = voices.find(v => v.name === state.voiceName);
-  if (!v) v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh-hk"))
-           || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("yue"))
-           || voices.find(v => /canton|hong kong/i.test(v.name));
-  if (v) u.voice = v;
+
+  // 1) Honor user's explicit voice choice — but ONLY if it passes the
+  //    Cantonese filter (the voices array is already Cantonese-only).
+  let v = state.voiceName ? voices.find(vv => vv.name === state.voiceName) : null;
+
+  // 2) Otherwise auto-pick from the Cantonese list.
+  if (!v) v = pickCantoneseVoice();
+
+  if (v) {
+    u.voice = v;
+  } else {
+    // No Cantonese voice installed at all. Speak without u.voice so the
+    // engine still gets lang="zh-HK" and picks its best zh-HK voice,
+    // but warn the user clearly.
+    showToast("No Cantonese voice installed — please install one in your OS settings (e.g. Sin-Ji on macOS, Microsoft Hong-Yu on Windows).", "error");
+  }
   u.onerror = () => {};
   window.speechSynthesis.speak(u);
 }
@@ -1611,7 +1660,7 @@ function populateVoices() {
   const previous = sel.value || state.voiceName;
   sel.innerHTML = "";
   const optAuto = document.createElement("option");
-  optAuto.value = ""; optAuto.textContent = voices.length ? `Auto (${voices.length} Cantonese voices)` : "No Cantonese voices available";
+  optAuto.value = ""; optAuto.textContent = voices.length ? `Auto (${voices.length} Cantonese voices)` : "No Cantonese voices available — install one in OS settings";
   sel.appendChild(optAuto);
   voices.forEach(v => {
     const o = document.createElement("option");
@@ -1619,8 +1668,18 @@ function populateVoices() {
     o.textContent = `${v.name} (${v.lang})`;
     sel.appendChild(o);
   });
-  if (previous && [...sel.options].some(o => o.value === previous)) sel.value = previous;
-  else sel.value = "";
+  if (previous && [...sel.options].some(o => o.value === previous)) {
+    sel.value = previous;
+  } else {
+    sel.value = "";
+    // If the saved voice is no longer in our Cantonese-only list
+    // (e.g. it was a Mandarin voice from before the fix), drop it
+    // and warn the user.
+    if (state.voiceName && previous && previous === state.voiceName) {
+      state.voiceName = "";
+      saveState();
+    }
+  }
 }
 
 function renderSettings() {

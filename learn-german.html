@@ -358,6 +358,7 @@
     transition: background-color .15s ease, transform .1s ease;
   }
   .audio-btn:active { transform: scale(.94); }
+  .audio-btn.active { background: var(--success-soft); color: var(--success); }
   .audio-btn.listening { background: var(--danger-soft); color: var(--danger); animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.4);} 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0);} }
   .audio-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -370,7 +371,7 @@
     margin-bottom: 12px;
     font-weight: 600;
   }
-  .practice-progress .dots { display: flex; gap: 4px; }
+  .practice-progress .dots { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 60%; }
   .practice-progress .dots > span {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--border-strong);
@@ -415,16 +416,17 @@
   }
 
   .category-bar {
-    display: flex; gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 4px;
     margin-bottom: 14px;
-    scrollbar-width: none;
   }
-  .category-bar::-webkit-scrollbar { display: none; }
   .cat-pill {
-    flex: 0 0 auto;
-    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
     border-radius: 999px;
     background: var(--bg-elev);
     border: 1px solid var(--border);
@@ -435,6 +437,38 @@
     transition: background-color .15s ease, color .15s ease, border-color .15s ease;
   }
   .cat-pill.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .cat-pill .count {
+    font-size: 11px;
+    opacity: .75;
+    font-weight: 600;
+  }
+
+  .cat-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 14px 2px 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .cat-section-header:first-child { margin-top: 2px; }
+  .cat-section-header .count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mute);
+  }
+  .cat-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+  }
 
   .phrase-list { display: flex; flex-direction: column; gap: 10px; }
   .phrase-item {
@@ -444,6 +478,7 @@
     background: var(--bg-elev);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    cursor: pointer;
     transition: background-color .15s ease;
   }
   .phrase-item:active { background: var(--bg-soft); }
@@ -473,6 +508,7 @@
     border-radius: 999px;
     transition: background-color .2s ease;
     flex: 0 0 auto;
+    cursor: pointer;
   }
   .toggle::after {
     content: "";
@@ -586,8 +622,6 @@
     }
   }
 
-  /* Reduce motion */
-
   [hidden] { display: none !important; }
   .chip-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
   .mode-chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
@@ -624,7 +658,7 @@
   .srs-bar .u { background: var(--border-strong); }
   .srs-bar .l { background: var(--warning, #d97706); }
   .srs-bar .m { background: var(--success); }
-  .phrase-item .meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .phrase-item .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
   .phrase-item .status { font-size: 11px; color: var(--text-mute); font-weight: 600; }
   .phrase-item .status.learned { color: var(--success); }
   .audio-btn[disabled] { opacity: .4; cursor: not-allowed; pointer-events: none; }
@@ -700,7 +734,7 @@
       <div class="small mt-2" id="srsLegend"></div>
     </div>
 
-    <button class="btn btn-large" id="startPracticeBtn">
+    <button class="btn btn-large mt-3" id="startPracticeBtn">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 21 12 6 21 6 3" fill="currentColor"/></svg>
       Start today's practice
     </button>
@@ -988,68 +1022,68 @@ const PHRASES = [
   { id: "g1",  de: "Guten Morgen!",                       en: "Good morning!",                        pron: "GOO-ten MOR-gen",          cat: "greetings", diff: "beginner" },
   { id: "g2",  de: "Guten Tag!",                          en: "Good day (Hello)",                     pron: "GOO-ten TAHK",             cat: "greetings", diff: "beginner" },
   { id: "g3",  de: "Guten Abend!",                        en: "Good evening!",                        pron: "GOO-ten AY-bent",          cat: "greetings", diff: "beginner" },
-  { id: "g4",  de: "Hallo, wie geht's?",                  en: "Hi, how are you? (informal)",                     pron: "HAH-lo, vee GAYTS",        cat: "greetings", diff: "beginner" },
+  { id: "g4",  de: "Hallo, wie geht's?",                  en: "Hi, how are you? (informal)",          pron: "HAH-lo, vee GAYTS",        cat: "greetings", diff: "beginner" },
   { id: "g5",  de: "Mir geht es gut, danke.",             en: "I'm doing well, thanks.",              pron: "meer GAYT es goot, DAHN-keh", cat: "greetings", diff: "beginner" },
   { id: "g6",  de: "Und Ihnen?",                          en: "And you? (formal)",                    pron: "oont EE-nen",              cat: "greetings", diff: "beginner" },
-  { id: "g7",  de: "Freut mich, Sie kennenzulernen.",     en: "Nice to meet you. (formal)",                    pron: "froyt mish, zee KEN-en-tsoo-LAIR-nen", cat: "greetings", diff: "intermediate" },
+  { id: "g7",  de: "Freut mich, Sie kennenzulernen.",     en: "Nice to meet you. (formal)",           pron: "froyt mish, zee KEN-en-tsoo-LAIR-nen", cat: "greetings", diff: "intermediate" },
   { id: "g8",  de: "Auf Wiedersehen!",                    en: "Goodbye (formal)",                     pron: "owf VEE-der-zayn",         cat: "greetings", diff: "beginner" },
-  { id: "g9",  de: "Tschüss!",                            en: "Bye (informal)",                       pron: "tchews",                    cat: "greetings", diff: "beginner" },
+  { id: "g9",  de: "Tschüss!",                            en: "Bye (informal)",                       pron: "tchews",                   cat: "greetings", diff: "beginner" },
   { id: "g10", de: "Bis später!",                         en: "See you later!",                       pron: "bis SHPAY-ter",            cat: "greetings", diff: "beginner" },
 
   // ---- Café & restaurant ----
   { id: "c1",  de: "Ich hätte gern einen Kaffee.",        en: "I would like a coffee.",               pron: "ikh HET-teh gern AY-nen KAH-feh", cat: "cafe", diff: "beginner" },
-  { id: "c2",  de: "Was empfehlen Sie?",                  en: "What do you recommend?",               pron: "vas emp-FAY-len zee",       cat: "cafe", diff: "intermediate" },
-  { id: "c3",  de: "Die Rechnung, bitte.",                en: "The bill, please.",                    pron: "dee REKH-noong, BIT-teh",   cat: "cafe", diff: "beginner" },
+  { id: "c2",  de: "Was empfehlen Sie?",                  en: "What do you recommend?",               pron: "vas emp-FAY-len zee",      cat: "cafe", diff: "intermediate" },
+  { id: "c3",  de: "Die Rechnung, bitte.",                en: "The bill, please.",                    pron: "dee REKH-noong, BIT-teh",  cat: "cafe", diff: "beginner" },
   { id: "c4",  de: "Kann ich mit Karte zahlen?",          en: "Can I pay by card?",                   pron: "kahn ikh mit KAR-teh TSAH-len", cat: "cafe", diff: "beginner" },
-  { id: "c5",  de: "Ein Bier, bitte.",                    en: "One beer, please.",                    pron: "ayn BEER, BIT-teh",         cat: "cafe", diff: "beginner" },
-  { id: "c6",  de: "Zum Mitnehmen.",                      en: "To go (takeaway).",                    pron: "tsoom MIT-nay-men",         cat: "cafe", diff: "beginner" },
-  { id: "c7",  de: "Ist hier noch frei?",                 en: "Is this seat free?",                   pron: "ist heer nokh FRY",         cat: "cafe", diff: "intermediate" },
-  { id: "c8",  de: "Noch ein Stück Kuchen?",              en: "Another piece of cake?",               pron: "nokh ayn shtewk KOO-khen",  cat: "cafe", diff: "intermediate" },
-  { id: "c9",  de: "Ohne Zucker, bitte.",                 en: "No sugar, please.",                    pron: "OH-neh TSOO-ker, BIT-teh",  cat: "cafe", diff: "beginner" },
+  { id: "c5",  de: "Ein Bier, bitte.",                    en: "One beer, please.",                    pron: "ayn BEER, BIT-teh",        cat: "cafe", diff: "beginner" },
+  { id: "c6",  de: "Zum Mitnehmen.",                      en: "To go (takeaway).",                    pron: "tsoom MIT-nay-men",        cat: "cafe", diff: "beginner" },
+  { id: "c7",  de: "Ist hier noch frei?",                 en: "Is this seat free?",                   pron: "ist heer nokh FRY",        cat: "cafe", diff: "intermediate" },
+  { id: "c8",  de: "Noch ein Stück Kuchen?",              en: "Another piece of cake?",               pron: "nokh ayn shtewk KOO-khen", cat: "cafe", diff: "intermediate" },
+  { id: "c9",  de: "Ohne Zucker, bitte.",                 en: "No sugar, please.",                    pron: "OH-neh TSOO-ker, BIT-teh", cat: "cafe", diff: "beginner" },
 
   // ---- Shopping ----
-  { id: "s1",  de: "Wie viel kostet das?",                en: "How much does that cost?",             pron: "vee feel KOS-tet das",      cat: "shopping", diff: "beginner" },
+  { id: "s1",  de: "Wie viel kostet das?",                en: "How much does that cost?",             pron: "vee feel KOS-tet das",     cat: "shopping", diff: "beginner" },
   { id: "s2",  de: "Haben Sie das in Größe M?",           en: "Do you have this in size M?",          pron: "HAH-ben zee das in GRER-seh em", cat: "shopping", diff: "intermediate" },
   { id: "s3",  de: "Kann ich es anprobieren?",            en: "Can I try it on?",                     pron: "kahn ikh es ahn-pro-BEE-ren", cat: "shopping", diff: "intermediate" },
   { id: "s4",  de: "Ich suche ein Souvenir.",             en: "I'm looking for a souvenir.",          pron: "ikh ZOO-kheh ayn zoo-VE-neer", cat: "shopping", diff: "intermediate" },
-  { id: "s5",  de: "Gibt es einen Rabatt?",               en: "Is there a discount?",                 pron: "gibt es AY-nen RAH-baht",   cat: "shopping", diff: "intermediate" },
+  { id: "s5",  de: "Gibt es einen Rabatt?",               en: "Is there a discount?",                 pron: "gibt es AY-nen RAH-baht",  cat: "shopping", diff: "intermediate" },
   { id: "s6",  de: "Wo finde ich die Umkleidekabinen?",   en: "Where are the fitting rooms?",         pron: "voh FIN-deh ikh dee OOM-kly-deh-KAH-bin-en", cat: "shopping", diff: "intermediate" },
 
   // ---- Directions ----
-  { id: "d1",  de: "Wo ist der Bahnhof?",                 en: "Where is the train station?",          pron: "voh ist dair BAHN-hof",     cat: "directions", diff: "beginner" },
+  { id: "d1",  de: "Wo ist der Bahnhof?",                 en: "Where is the train station?",          pron: "voh ist dair BAHN-hof",    cat: "directions", diff: "beginner" },
   { id: "d2",  de: "Wie komme ich zum Marktplatz?",       en: "How do I get to the market square?",   pron: "vee KOM-meh ikh tsoom MARKT-plats", cat: "directions", diff: "intermediate" },
   { id: "d3",  de: "Gehen Sie geradeaus.",                en: "Go straight ahead.",                   pron: "GAY-en zee ge-RAH-deh-ows", cat: "directions", diff: "beginner" },
-  { id: "d4",  de: "Biegen Sie links ab.",                en: "Turn left.",                           pron: "BEE-gen zee links ahp",     cat: "directions", diff: "beginner" },
-  { id: "d5",  de: "Biegen Sie rechts ab.",               en: "Turn right.",                          pron: "BEE-gen zee rekhts ahp",    cat: "directions", diff: "beginner" },
+  { id: "d4",  de: "Biegen Sie links ab.",                en: "Turn left.",                           pron: "BEE-gen zee links ahp",    cat: "directions", diff: "beginner" },
+  { id: "d5",  de: "Biegen Sie rechts ab.",               en: "Turn right.",                          pron: "BEE-gen zee rekhts ahp",   cat: "directions", diff: "beginner" },
   { id: "d6",  de: "Es ist gleich um die Ecke.",          en: "It's right around the corner.",        pron: "es ist glykh oom dee EK-eh", cat: "directions", diff: "intermediate" },
-  { id: "d7",  de: "Ist es weit von hier?",               en: "Is it far from here?",                 pron: "ist es vyt fon heer",       cat: "directions", diff: "intermediate" },
+  { id: "d7",  de: "Ist es weit von hier?",               en: "Is it far from here?",                 pron: "ist es vyt fon heer",      cat: "directions", diff: "intermediate" },
 
   // ---- Travel & transit ----
   { id: "t1",  de: "Eine Fahrkarte nach Berlin, bitte.",  en: "One ticket to Berlin, please.",        pron: "AY-neh FAR-kar-teh nakh ber-LEEN, BIT-teh", cat: "travel", diff: "intermediate" },
   { id: "t2",  de: "Wann fährt der nächste Zug?",         en: "When does the next train leave?",      pron: "vahn fairt dair NAYKHS-teh tsoog", cat: "travel", diff: "intermediate" },
   { id: "t3",  de: "Wo kann ich Tickets kaufen?",         en: "Where can I buy tickets?",             pron: "voh kahn ikh TIK-ets KOW-fen", cat: "travel", diff: "intermediate" },
   { id: "t4",  de: "Ich habe mich verfahren.",            en: "I've gotten lost (driving).",          pron: "ikh HAH-beh mikh fer-FAH-ren", cat: "travel", diff: "intermediate" },
-  { id: "t5",  de: "Können Sie mir helfen?",              en: "Can you help me? (formal)",                     pron: "KER-nen zee meer HELF-en",  cat: "travel", diff: "beginner" },
-  { id: "t6",  de: "Ich möchte einchecken.",              en: "I would like to check in.",            pron: "ikh MERKH-teh ayn-CHEK-en",  cat: "travel", diff: "intermediate" },
+  { id: "t5",  de: "Können Sie mir helfen?",              en: "Can you help me? (formal)",            pron: "KER-nen zee meer HELF-en", cat: "travel", diff: "beginner" },
+  { id: "t6",  de: "Ich möchte einchecken.",              en: "I would like to check in.",            pron: "ikh MERKH-teh ayn-CHEK-en", cat: "travel", diff: "intermediate" },
 
   // ---- Daily life & numbers ----
-  { id: "n1",  de: "Wie spät ist es?",                    en: "What time is it?",                     pron: "vee shpayt ist es",         cat: "daily", diff: "beginner" },
-  { id: "n2",  de: "Es ist halb drei.",                   en: "It's 2:30 (half three).",              pron: "es ist halp dry",           cat: "daily", diff: "intermediate" },
-  { id: "n3",  de: "Ich muss zur Arbeit.",                en: "I have to go to work.",                pron: "ikh moos tsoor AR-bite",     cat: "daily", diff: "beginner" },
-  { id: "n4",  de: "Ich bin müde.",                       en: "I'm tired.",                           pron: "ikh bin MEW-deh",         cat: "daily", diff: "beginner" },
-  { id: "n5",  de: "Kannst du das wiederholen?",          en: "Can you repeat that? (informal)",                 pron: "KAHNST doo das VEE-der-ho-len", cat: "daily", diff: "intermediate" },
-  { id: "n6",  de: "Einen Moment, bitte.",                en: "One moment, please.",                  pron: "AY-nen mo-MENT",            cat: "daily", diff: "beginner" },
+  { id: "n1",  de: "Wie spät ist es?",                    en: "What time is it?",                     pron: "vee shpayt ist es",        cat: "daily", diff: "beginner" },
+  { id: "n2",  de: "Es ist halb drei.",                   en: "It's 2:30 (half three).",              pron: "es ist halp dry",          cat: "daily", diff: "intermediate" },
+  { id: "n3",  de: "Ich muss zur Arbeit.",                en: "I have to go to work.",                pron: "ikh moos tsoor AR-bite",    cat: "daily", diff: "beginner" },
+  { id: "n4",  de: "Ich bin müde.",                       en: "I'm tired.",                           pron: "ikh bin MEW-deh",          cat: "daily", diff: "beginner" },
+  { id: "n5",  de: "Kannst du das wiederholen?",          en: "Can you repeat that? (informal)",      pron: "KAHNST doo das VEE-der-ho-len", cat: "daily", diff: "intermediate" },
+  { id: "n6",  de: "Einen Moment, bitte.",                en: "One moment, please.",                  pron: "AY-nen mo-MENT",           cat: "daily", diff: "beginner" },
   { id: "n7",  de: "Das verstehe ich nicht.",             en: "I don't understand that.",             pron: "das fer-SHTAY-eh ikh nisht", cat: "daily", diff: "intermediate" },
-  { id: "n8",  de: "Können Sie langsamer sprechen?",      en: "Can you speak slower? (formal)",                pron: "KER-nen zee LAHNG-zah-mer SHPREKH-en", cat: "daily", diff: "intermediate" },
+  { id: "n8",  de: "Können Sie langsamer sprechen?",      en: "Can you speak slower? (formal)",       pron: "KER-nen zee LAHNG-zah-mer SHPREKH-en", cat: "daily", diff: "intermediate" },
 
   // ---- Small talk & compliments ----
-  { id: "st1", de: "Schönes Wetter heute!",               en: "Nice weather today!",                  pron: "SHER-nes VET-ter HOY-teh",  cat: "smalltalk", diff: "beginner" },
-  { id: "st2", de: "Woher kommen Sie?",                   en: "Where are you from? (formal)",                  pron: "voh-HAIR KOM-men zee",      cat: "smalltalk", diff: "beginner" },
+  { id: "st1", de: "Schönes Wetter heute!",               en: "Nice weather today!",                  pron: "SHER-nes VET-ter HOY-teh", cat: "smalltalk", diff: "beginner" },
+  { id: "st2", de: "Woher kommen Sie?",                   en: "Where are you from? (formal)",         pron: "voh-HAIR KOM-men zee",     cat: "smalltalk", diff: "beginner" },
   { id: "st3", de: "Ich komme aus Amerika.",              en: "I'm from America.",                    pron: "ikh KOM-meh ows a-MEH-ri-kah", cat: "smalltalk", diff: "beginner" },
-  { id: "st4", de: "Was machen Sie beruflich?",           en: "What do you do for work? (formal)",             pron: "vas MAKH-en zee be-ROOF-likh", cat: "smalltalk", diff: "intermediate" },
-  { id: "st5", de: "Das schmeckt sehr gut!",              en: "That tastes very good!",              pron: "das SHMEKT zair goot",       cat: "smalltalk", diff: "beginner" },
-  { id: "st6", de: "Ich lerne Deutsch.",                  en: "I'm learning German.",                 pron: "ikh LER-neh DOYCH",         cat: "smalltalk", diff: "beginner" },
-  { id: "st7", de: "Sprechen Sie Englisch?",             en: "Do you speak English? (formal)",                pron: "SHPREKH-en zee ENG-lish",   cat: "smalltalk", diff: "beginner" },
+  { id: "st4", de: "Was machen Sie beruflich?",           en: "What do you do for work? (formal)",    pron: "vas MAKH-en zee be-ROOF-likh", cat: "smalltalk", diff: "intermediate" },
+  { id: "st5", de: "Das schmeckt sehr gut!",              en: "That tastes very good!",              pron: "das SHMEKT zair goot",      cat: "smalltalk", diff: "beginner" },
+  { id: "st6", de: "Ich lerne Deutsch.",                  en: "I'm learning German.",                 pron: "ikh LER-neh DOYCH",        cat: "smalltalk", diff: "beginner" },
+  { id: "st7", de: "Sprechen Sie Englisch?",             en: "Do you speak English? (formal)",       pron: "SHPREKH-en zee ENG-lish",  cat: "smalltalk", diff: "beginner" },
   { id: "g11", de: "Wie heißen Sie?", en: "What's your name? (formal)", pron: "vee HY-sen zee", cat: "greetings", diff: "beginner", reg: "formal" },
   { id: "g12", de: "Wie heißt du?", en: "What's your name? (informal)", pron: "vee HYST doo", cat: "greetings", diff: "beginner", reg: "informal" },
   { id: "g13", de: "Ich heiße Anna.", en: "My name is Anna.", pron: "ikh HY-seh AH-nah", cat: "greetings", diff: "beginner", reg: "neutral" },
@@ -1296,11 +1330,8 @@ function bindNav() {
    Home / stats
    =============================================================== */
 function streakCount() {
-  // Walk back from today. If today has at least 3 minutes practiced, count it.
-  // Continue backward while consecutive days had practice (>=3 min).
   let count = 0;
   const d = new Date();
-  // Break immediately if today has nothing yet, but still count up to yesterday if yesterday was done.
   const todayK = todayKey();
   const todayHas = (state.history[todayK]?.min || 0) >= STREAK_MIN;
   if (!todayHas) {
@@ -1402,9 +1433,6 @@ function eligiblePhrases() {
 
 /* ===============================================================
    Spaced repetition (Leitner boxes)
-   Each phrase has { box 0..5, due 'YYYY-MM-DD', seen, hits, last }.
-   A correct answer on a due card moves it up a box (longer gap);
-   a miss sends it back to box 0. Box >= 3 counts as "learned".
    =============================================================== */
 function addDays(key, n) {
   const [y, m, d] = key.split("-").map(Number);
@@ -1435,7 +1463,7 @@ function recordResult(p, ok) {
   r.seen++; r.last = t;
   if (ok) {
     r.hits++;
-    if (wasDue) r.box = Math.min(MAX_BOX, r.box + 1); // extra practice doesn't speed up the schedule
+    if (wasDue) r.box = Math.min(MAX_BOX, r.box + 1);
   } else {
     r.box = 0;
   }
@@ -1496,7 +1524,6 @@ function renderSrsCard() {
 /* ===============================================================
    Building a session queue: due reviews first, then new phrases
    =============================================================== */
-// Round-robin across categories so new phrases aren't all from one topic.
 function varied(arr, n) {
   const byCat = new Map();
   for (const p of arr) { if (!byCat.has(p.cat)) byCat.set(p.cat, []); byCat.get(p.cat).push(p); }
@@ -1516,24 +1543,18 @@ function buildQueue(exclude = new Set()) {
   const due = pool.filter(p => isDue(p.id, t)).sort(by);
   const fresh = shuffle(pool.filter(p => !state.srs[p.id]));
   const later = pool.filter(p => state.srs[p.id] && !isDue(p.id, t)).sort(by);
-  // Always leave room for a few new phrases, even with a big review backlog.
   const minNew = Math.min(fresh.length, Math.max(2, Math.round(perSession * 0.25)));
   const picked = due.slice(0, perSession - minNew);
   picked.push(...varied(fresh, perSession - picked.length));
-  if (picked.length < perSession) picked.push(...later.slice(0, perSession - picked.length)); // extra practice
+  if (picked.length < perSession) picked.push(...later.slice(0, perSession - picked.length));
   if (!picked.length && exclude.size) return buildQueue();
   return shuffle(picked).map(p => ({ p }));
 }
 
 /* ===============================================================
    Practice session
-   Time is measured with Date.now() (not tick counts), so throttled or
-   suspended tabs don't lose minutes, and a paused session doesn't earn any.
    =============================================================== */
 let session = null;
-// { totalSec, list:[card], index, paused, accMs, resumedAt,
-//   viewed:Set, matched:Set, graded:Map(id->ok), locked:Set, requeued:Set }
-// card = { p, mode, answered, graded, result, feedback, transcript, options, chosen, build, intro }
 let timerHandle = null;
 
 const MODE_LABEL = { repeat: "Listen & repeat", recall: "Recall", listen: "Listening quiz", build: "Word order" };
@@ -1555,7 +1576,6 @@ function currentCard() { return session ? session.list[session.index] : null; }
 
 function buildTokens(p) { return p.de.split(/\s+/).filter(Boolean); }
 
-// Which exercise a card gets. Unseen phrases are always introduced by listen & repeat.
 function modeFor(p) {
   const r = state.srs[p.id];
   if (!r) return "repeat";
@@ -1566,7 +1586,7 @@ function modeFor(p) {
                : ["recall", "build"];
     m = pool[Math.floor(Math.random() * pool.length)];
   }
-  if (m === "build" && buildTokens(p).length < 3) m = "recall"; // too short to build
+  if (m === "build" && buildTokens(p).length < 3) m = "recall";
   return m;
 }
 
@@ -1588,7 +1608,7 @@ function startSession() {
     viewed: new Set(),
     matched: new Set(),
     graded: new Map(),
-    locked: new Set(),   // phrases whose schedule was already updated this session
+    locked: new Set(),
     requeued: new Set()
   };
   startTimer();
@@ -1731,7 +1751,6 @@ function renderPracticePhrase() {
   const pr = byId("phrasePron"); pr.hidden = !showDe; pr.textContent = p.pron;
   const en = byId("phraseEn"); en.hidden = !(m === "repeat" || (m === "listen" && ans)); en.textContent = p.en;
 
-  // The other form of the same phrase (du <-> Sie). Hidden until the answer is visible.
   const pair = byId("phrasePair");
   const pp = p.pair ? PHRASE_BY_ID[p.pair] : null;
   pair.hidden = !(showDe && pp);
@@ -1803,7 +1822,6 @@ function requeue(card, offset) {
   session.list.splice(at, 0, { p: card.p });
 }
 
-// Only the first result for a phrase in a session changes its schedule.
 function gradeCard(card, ok) {
   if (!session || card.graded) return;
   card.graded = true;
@@ -1835,7 +1853,6 @@ function revealCard(card) {
   speakCurrent("normal");
 }
 
-// Called by the mic matcher when the spoken phrase matches.
 function onMicPass(card) {
   if (!session || card !== currentCard()) return;
   if (card.mode === "recall" && !card.answered) { card.answered = true; gradeCard(card, true); }
@@ -1946,8 +1963,6 @@ function clearBuild(card) {
   renderPracticePhrase(); updatePracticeUI();
 }
 
-// The first check decides the schedule. A wrong first check can be retried once;
-// a second wrong check shows the correct order.
 function checkBuild(card) {
   if (!session || session.paused || card.answered || !card.build) return;
   const b = card.build;
@@ -1981,7 +1996,6 @@ function checkBuild(card) {
 function nextPhrase() {
   if (!session || session.paused) return;
   const card = currentCard();
-  // A new phrase that wasn't recalled yet comes back soon for a quick memory check.
   if (card.intro && !session.locked.has(card.p.id) && state.mode !== "repeat") requeue(card, 5);
   if (session.index < session.list.length - 1) {
     session.index++;
@@ -1989,7 +2003,6 @@ function nextPhrase() {
   } else if (sessionElapsedSec() >= session.totalSec - 5) {
     finishSession(true);
   } else {
-    // End of the queue with time left: build another batch, skipping what was just practiced.
     const more = buildQueue(new Set(session.graded.keys()));
     if (!more.length) { finishSession(true); return; }
     session.list = more;
@@ -2019,7 +2032,6 @@ function finishSession(completed) {
   try { if (recognizing && recognition) recognition.abort(); } catch {}
   session = null;
 
-  // Don't count accidental sessions.
   if (!completed && sec < MIN_SESSION_SEC) {
     renderPracticePhrase(); renderTimer(); updatePracticeUI();
     showToast(`Session under ${MIN_SESSION_SEC} s, so it wasn't counted`);
@@ -2086,7 +2098,6 @@ function speak(text, opts = {}) {
   u.lang = "de-DE";
   u.rate = opts.rate ?? state.rate;
   u.pitch = 1.0;
-  // Voice selection
   let v = voices.find(v => v.name === state.voiceName);
   if (!v) v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
   if (v) u.voice = v;
@@ -2102,7 +2113,7 @@ function speakCurrent(mode) {
 }
 
 /* ===============================================================
-   Speech recognition (STT) — best-effort Chrome/Edge/Safari
+   Speech recognition (STT)
    =============================================================== */
 let recognition = null;
 let recognizing = false;
@@ -2118,8 +2129,6 @@ function setupRecognition() {
   return r;
 }
 
-// Lower-case, expand common contractions, strip punctuation. Umlauts are kept
-// here (so feedback shows real German); fold() is used only for comparison.
 const DIGIT_WORDS = { "2":"zwei","3":"drei","4":"vier","5":"fünf","6":"sechs","7":"sieben","8":"acht","9":"neun","10":"zehn","11":"elf","12":"zwölf" };
 function normalizeGerman(s) {
   return s.toLowerCase()
@@ -2147,19 +2156,12 @@ function editDistance(a, b) {
   }
   return prev[n];
 }
-// Words match if identical after folding, or (for words > 3 letters) within
-// ~25% edit distance, which forgives typical recognizer slips.
 function wordMatch(h, w) {
   const a = fold(h), b = fold(w);
   if (a === b) return true;
   const len = Math.max(a.length, b.length);
   return len > 3 && editDistance(a, b) / len <= 0.25;
 }
-// Score what was heard against the target phrase.
-//   recall    = share of target words that were said
-//   precision = share of spoken words that belong to the target
-// Pass needs both: saying only "Guten" no longer passes "Guten Morgen",
-// and neither does babbling a long sentence that happens to contain it.
 function scoreAttempt(heardRaw, targetRaw) {
   const heard = normalizeGerman(heardRaw).split(" ").filter(Boolean);
   const want  = normalizeGerman(targetRaw).split(" ").filter(Boolean);
@@ -2199,7 +2201,6 @@ function startListening() {
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const res = event.results[i];
       if (!res.isFinal) { interim += res[0].transcript; continue; }
-      // Final result: keep the best of the recognizer's alternatives.
       let best = null, bestText = "";
       for (let j = 0; j < res.length; j++) {
         const sc = scoreAttempt(res[j].transcript, target.de);
@@ -2229,7 +2230,7 @@ function startListening() {
   recognition.onerror = (e) => {
     recognizing = false;
     micBtn.classList.remove("listening");
-    if (e.error === "aborted") return; // we aborted it (pause / end of session)
+    if (e.error === "aborted") return;
     if (e.error === "not-allowed" || e.error === "service-not-allowed") {
       showToast("Microphone access blocked. Check browser permissions.", "error");
     } else if (e.error === "no-speech") {
@@ -2288,16 +2289,24 @@ function bindPractice() {
    Phrases library view
    =============================================================== */
 let currentCat = "all";
-function renderCategoryBar() {
+
+function renderCategoryBar(eligible) {
+  const list = Array.isArray(eligible) ? eligible : eligiblePhrases();
   const bar = document.getElementById("categoryBar");
+  if (!bar) return;
   bar.innerHTML = "";
+  const counts = { all: list.length };
+  for (const p of list) counts[p.cat] = (counts[p.cat] || 0) + 1;
+
   CATEGORIES.forEach(c => {
     const pill = document.createElement("button");
+    pill.type = "button";
     pill.className = "cat-pill" + (c.id === currentCat ? " active" : "");
-    pill.textContent = c.label;
+    pill.setAttribute("aria-pressed", c.id === currentCat ? "true" : "false");
+    const n = counts[c.id] || 0;
+    pill.innerHTML = escapeHtml(c.label) + ' <span class="count">(' + n + ')</span>';
     pill.addEventListener("click", () => {
       currentCat = c.id;
-      renderCategoryBar();
       renderPhrases();
     });
     bar.appendChild(pill);
@@ -2308,13 +2317,35 @@ function foldSearch(s) {
   return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+function createPhraseRow(p, showCatTag) {
+  const row = document.createElement("div");
+  row.className = "phrase-item";
+  const r = state.srs[p.id];
+  const catBadge = showCatTag ? '<span class="cat-tag">' + escapeHtml(CAT_LABEL[p.cat] || p.cat) + '</span>' : "";
+  const regBadge = p.reg === "neutral" ? "" : '<span class="reg-badge ' + p.reg + '">' + (p.reg === "formal" ? "Sie" : "du") + '</span>';
+  const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
+  const metaHtml = [catBadge, regBadge, status].filter(Boolean).join("");
+  row.innerHTML =
+    '<div class="text">' +
+      '<div class="de" lang="de">' + escapeHtml(p.de) + '</div>' +
+      '<div class="en">' + escapeHtml(p.en) + '</div>' +
+      '<div class="pron">' + escapeHtml(p.pron) + '</div>' +
+      (metaHtml ? '<div class="meta">' + metaHtml + '</div>' : '') +
+    '</div>' +
+    '<button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>';
+  row.addEventListener("click", () => speak(p.de));
+  return row;
+}
+
 function renderPhrases() {
-  if (!document.getElementById("phraseList")) return;
-  renderCategoryBar();
-  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
   const listEl = document.getElementById("phraseList");
+  if (!listEl) return;
+  const eligible = eligiblePhrases();
+  renderCategoryBar(eligible);
+  const searchEl = document.getElementById("searchInput");
+  const q = foldSearch((searchEl ? searchEl.value : "").trim());
   listEl.innerHTML = "";
-  let items = eligiblePhrases().filter(p => currentCat === "all" ? true : p.cat === currentCat);
+  let items = eligible.filter(p => currentCat === "all" ? true : p.cat === currentCat);
   if (q) items = items.filter(p =>
     foldSearch(p.de).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
   );
@@ -2322,24 +2353,19 @@ function renderPhrases() {
     listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your Du / Sie and difficulty settings.</div>';
     return;
   }
-  items.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "phrase-item";
-    const r = state.srs[p.id];
-    const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "Sie" : "du"}</span>`;
-    const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
-    row.innerHTML = `
-      <div class="text">
-        <div class="de" lang="de">${escapeHtml(p.de)}</div>
-        <div class="en">${escapeHtml(p.en)}</div>
-        <div class="pron">${escapeHtml(p.pron)}</div>
-        ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
-      </div>
-      <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
-    `;
-    row.addEventListener("click", () => speak(p.de));
-    listEl.appendChild(row);
-  });
+  if (currentCat === "all" && !q) {
+    CATEGORIES.filter(c => c.id !== "all").forEach(c => {
+      const catItems = items.filter(p => p.cat === c.id);
+      if (!catItems.length) return;
+      const header = document.createElement("div");
+      header.className = "cat-section-header";
+      header.innerHTML = '<span>' + escapeHtml(c.label) + '</span><span class="count">' + catItems.length + ' phrases</span>';
+      listEl.appendChild(header);
+      catItems.forEach(p => listEl.appendChild(createPhraseRow(p, false)));
+    });
+  } else {
+    items.forEach(p => listEl.appendChild(createPhraseRow(p, currentCat === "all")));
+  }
 }
 
 function escapeHtml(s) {
@@ -2387,7 +2413,6 @@ function exportProgress() {
   showToast("Backup downloaded", "success");
 }
 
-// Validate an imported backup field by field; never trust the file's shape.
 function sanitizeImported(raw) {
   const src = raw && typeof raw === "object" && raw.state ? raw.state : raw;
   if (!src || typeof src !== "object" || Array.isArray(src)) return null;
@@ -2493,9 +2518,8 @@ function bindSettings() {
       "This will clear your streak, minutes, known phrases, and history. This cannot be undone.",
       "Cancel",
       "Reset everything",
-      () => {}, // cancel just closes modal
+      () => {},
       () => {
-        // Reset progress only; keep the user's settings.
         const keep = { theme: state.theme, lengthMin: state.lengthMin, difficulty: state.difficulty,
                        voiceName: state.voiceName, rate: state.rate, register: state.register, mode: state.mode };
         stopTimer(); session = null;
@@ -2590,7 +2614,7 @@ function init() {
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") loadVoices();
-    else pauseSession(false); // screen locked / tab hidden: stop the clock
+    else pauseSession(false);
   });
 
   go("home");

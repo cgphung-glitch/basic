@@ -446,13 +446,39 @@
   }
 
   .category-bar {
-    display: flex; gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 14px;
-    scrollbar-width: none;
   }
-  .category-bar::-webkit-scrollbar { display: none; }
+  .cat-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 16px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-header:first-child { margin-top: 4px; }
+  .cat-header .count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-mute);
+  }
+  .phrase-item .cat-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+  }
   .cat-pill {
     flex: 0 0 auto;
     padding: 8px 14px;
@@ -2389,13 +2415,15 @@ function bindPractice() {
    Phrases library
    =============================================================== */
 let currentCat = "all";
-function renderCategoryBar() {
+function renderCategoryBar(eligible = eligiblePhrases()) {
   const bar = document.getElementById("categoryBar");
   bar.innerHTML = "";
   CATEGORIES.forEach(c => {
+    const count = c.id === "all" ? eligible.length : eligible.filter(p => p.cat === c.id).length;
     const pill = document.createElement("button");
+    pill.type = "button";
     pill.className = "cat-pill" + (c.id === currentCat ? " active" : "");
-    pill.textContent = c.label;
+    pill.textContent = `${c.label} (${count})`;
     pill.addEventListener("click", () => {
       currentCat = c.id;
       renderCategoryBar();
@@ -2409,39 +2437,55 @@ function foldSearch(s) {
   return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+function makePhraseRow(p) {
+  const row = document.createElement("div");
+  row.className = "phrase-item";
+  const r = state.srs[p.id];
+  const catTag = `<span class="cat-tag">${escapeHtml(CAT_LABEL[p.cat] || p.cat)}</span>`;
+  const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "您" : "你"}</span>`;
+  const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
+  row.innerHTML = `
+    <div class="text">
+      <div class="zh" lang="zh">${escapeHtml(p.zh)}</div>
+      <div class="py">${escapeHtml(p.py)}</div>
+      <div class="en">${escapeHtml(p.en)}</div>
+      <div class="pron">${escapeHtml(p.pron)}</div>
+      <div class="meta">${catTag}${badge}${status}</div>
+    </div>
+    <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
+  `;
+  row.addEventListener("click", () => speak(p.zh));
+  return row;
+}
+
 function renderPhrases() {
   if (!document.getElementById("phraseList")) return;
-  renderCategoryBar();
+  const eligible = eligiblePhrases();
+  renderCategoryBar(eligible);
   const q = foldSearch((document.getElementById("searchInput").value || "").trim());
   const listEl = document.getElementById("phraseList");
   listEl.innerHTML = "";
-  let items = eligiblePhrases().filter(p => currentCat === "all" ? true : p.cat === currentCat);
+  let items = eligible.filter(p => currentCat === "all" ? true : p.cat === currentCat);
   if (q) items = items.filter(p =>
-    foldSearch(p.zh).includes(q) || foldSearch(p.py).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
+    foldSearch(p.zh).includes(q) || foldSearch(p.py).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q) || foldSearch(CAT_LABEL[p.cat] || p.cat).includes(q)
   );
   if (items.length === 0) {
     listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your 你 / 您 and difficulty settings.</div>';
     return;
   }
-  items.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "phrase-item";
-    const r = state.srs[p.id];
-    const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "您" : "你"}</span>`;
-    const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
-    row.innerHTML = `
-      <div class="text">
-        <div class="zh" lang="zh">${escapeHtml(p.zh)}</div>
-        <div class="py">${escapeHtml(p.py)}</div>
-        <div class="en">${escapeHtml(p.en)}</div>
-        <div class="pron">${escapeHtml(p.pron)}</div>
-        ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
-      </div>
-      <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
-    `;
-    row.addEventListener("click", () => speak(p.zh));
-    listEl.appendChild(row);
-  });
+  if (currentCat === "all") {
+    CATEGORIES.filter(c => c.id !== "all").forEach(c => {
+      const group = items.filter(p => p.cat === c.id);
+      if (!group.length) return;
+      const header = document.createElement("div");
+      header.className = "cat-header";
+      header.innerHTML = `<span>${escapeHtml(c.label)}</span><span class="count">${group.length} ${group.length === 1 ? "phrase" : "phrases"}</span>`;
+      listEl.appendChild(header);
+      group.forEach(p => listEl.appendChild(makePhraseRow(p)));
+    });
+  } else {
+    items.forEach(p => listEl.appendChild(makePhraseRow(p)));
+  }
 }
 
 function escapeHtml(s) {

@@ -432,13 +432,18 @@
   }
 
   .category-bar {
-    display: flex; gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 10px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 4px;
     margin-bottom: 14px;
-    scrollbar-width: none;
   }
-  .category-bar::-webkit-scrollbar { display: none; }
+  .cat-pill .count { margin-left: 4px; font-size: 11px; font-weight: 600; opacity: .7; }
+  .cat-pill.empty { opacity: .45; }
+  .cat-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 10px 2px 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  }
+  .cat-header:first-child { margin-top: 0; }
+  .cat-header .n { font-size: 12px; font-weight: 600; color: var(--text-mute); }
   .cat-pill {
     flex: 0 0 auto;
     padding: 8px 14px;
@@ -2315,57 +2320,87 @@ function bindPractice() {
    Phrases library view
    =============================================================== */
 let currentCat = "all";
-function renderCategoryBar() {
+
+function foldSearch(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+// Phrases that pass the Tú / Usted + difficulty settings and the search box (before the category filter).
+function libraryMatches() {
+  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
+  let items = eligiblePhrases();
+  if (q) items = items.filter(p =>
+    foldSearch(p.de).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
+  );
+  return items;
+}
+
+// One button per category, each with the number of phrases it holds right now.
+function renderCategoryBar(matches = libraryMatches()) {
   const bar = document.getElementById("categoryBar");
   bar.innerHTML = "";
+  const counts = {};
+  matches.forEach(p => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
   CATEGORIES.forEach(c => {
+    const n = c.id === "all" ? matches.length : (counts[c.id] || 0);
     const pill = document.createElement("button");
-    pill.className = "cat-pill" + (c.id === currentCat ? " active" : "");
-    pill.textContent = c.label;
-    pill.addEventListener("click", () => {
-      currentCat = c.id;
-      renderCategoryBar();
-      renderPhrases();
-    });
+    pill.type = "button";
+    pill.className = "cat-pill" + (c.id === currentCat ? " active" : "") + (n === 0 ? " empty" : "");
+    pill.setAttribute("aria-pressed", c.id === currentCat ? "true" : "false");
+    pill.append(c.label + " ");
+    const badge = document.createElement("span");
+    badge.className = "count";
+    badge.textContent = n;
+    pill.appendChild(badge);
+    pill.addEventListener("click", () => { currentCat = c.id; renderPhrases(); });
     bar.appendChild(pill);
   });
 }
 
-function foldSearch(s) {
-  return s.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function phraseRow(p) {
+  const row = document.createElement("div");
+  row.className = "phrase-item";
+  const r = state.srs[p.id];
+  const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "usted" : "tú"}</span>`;
+  const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
+  row.innerHTML = `
+    <div class="text">
+      <div class="de" lang="es">${escapeHtml(p.de)}</div>
+      <div class="en">${escapeHtml(p.en)}</div>
+      <div class="pron">${escapeHtml(p.pron)}</div>
+      ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
+    </div>
+    <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
+  `;
+  row.addEventListener("click", () => speak(p.de));
+  return row;
 }
 
 function renderPhrases() {
   if (!document.getElementById("phraseList")) return;
-  renderCategoryBar();
-  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
+  const matches = libraryMatches();
+  renderCategoryBar(matches);
   const listEl = document.getElementById("phraseList");
   listEl.innerHTML = "";
-  let items = eligiblePhrases().filter(p => currentCat === "all" ? true : p.cat === currentCat);
-  if (q) items = items.filter(p =>
-    foldSearch(p.de).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
-  );
+  const items = currentCat === "all" ? matches : matches.filter(p => p.cat === currentCat);
   if (items.length === 0) {
     listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your Tú / Usted and difficulty settings.</div>';
     return;
   }
-  items.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "phrase-item";
-    const r = state.srs[p.id];
-    const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "usted" : "tú"}</span>`;
-    const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
-    row.innerHTML = `
-      <div class="text">
-        <div class="de" lang="es">${escapeHtml(p.de)}</div>
-        <div class="en">${escapeHtml(p.en)}</div>
-        <div class="pron">${escapeHtml(p.pron)}</div>
-        ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
-      </div>
-      <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
-    `;
-    row.addEventListener("click", () => speak(p.de));
-    listEl.appendChild(row);
+  // Group the phrases under a heading for each category, in the same order as the buttons above.
+  CATEGORIES.filter(c => c.id !== "all").forEach(c => {
+    const group = items.filter(p => p.cat === c.id);
+    if (!group.length) return;
+    const h = document.createElement("h2");
+    h.className = "cat-header";
+    const name = document.createElement("span");
+    name.textContent = c.label;
+    const num = document.createElement("span");
+    num.className = "n";
+    num.textContent = `${group.length} ${group.length === 1 ? "phrase" : "phrases"}`;
+    h.append(name, num);
+    listEl.appendChild(h);
+    group.forEach(p => listEl.appendChild(phraseRow(p)));
   });
 }
 

@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>हिंदी पाँच — 5 minutes of Hindi a day</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E🇨🇳%3C/text%3E%3C/svg%3E" />
+<style>
+  /* ============================================================
+     Reset and base
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; padding: 0; }
+  input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  :root {
+    /* Light theme (default) */
+    --bg: #f8fafc;
+    --bg-soft: #ffffff;
+    --bg-elev: #ffffff;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-mute: #94a3b8;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --accent: #c2410c;            /* saffron */
+    --accent-hover: #9a3412;
+    --accent-soft: #ffedd5;
+    --accent-text: #ffffff;
+    --secondary: #15803d;         /* green */
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+    --shadow-lg: 0 10px 30px rgba(15,23,42,.12);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --radius-lg: 22px;
+    --nav-bg: rgba(255,255,255,.85);
+    --nav-border: rgba(15,23,42,.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --bg-soft: #111a2e;
+    --bg-elev: #16223b;
+    --text: #e6edf7;
+    --text-soft: #aab7c9;
+    --text-mute: #6b7a93;
+    --border: #1f2c47;
+    --border-strong: #2c3a59;
+    --accent: #fb923c;
+    --accent-hover: #f97316;
+    --accent-soft: #7c2d12;
+    --accent-text: #0b1220;
+    --secondary: #4ade80;
+    --success: #4ade80;
+    --success-soft: #14532d;
+    --warning: #fbbf24;
+    --warning-soft: #78350f;
+    --danger: #f87171;
+    --danger-soft: #7f1d1d;
+    --shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 12px rgba(0,0,0,.25);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+    --nav-bg: rgba(11,18,32,.85);
+    --nav-border: rgba(255,255,255,.06);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+    transition: background-color .25s ease, color .25s ease;
+  }
+
+  /* Devanagari fonts */
+  .dv {
+    font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", sans-serif;
+  }
+
+  /* ============================================================
+     App layout
+     ============================================================ */
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 88px;
+    padding-top: env(safe-area-inset-top, 0);
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--nav-border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -.01em;
+  }
+  .brand-flag {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    flex: 0 0 auto;
+    background: #c2410c;
+    color: #ffffff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px; line-height: 1;
+    font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", sans-serif;
+  }
+  .brand-name { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-name small { font-weight: 500; font-size: 11px; color: var(--text-mute); letter-spacing: .02em; }
+
+  .topbar-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    transition: background-color .15s ease, transform .15s ease;
+  }
+  .icon-btn:active { transform: scale(.94); }
+  .icon-btn svg { width: 20px; height: 20px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ============================================================
+     Main view / route container
+     ============================================================ */
+  .view { padding: 18px 16px; display: none; }
+  .view.active { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  h1.page-title { font-size: 26px; line-height: 1.15; margin: 4px 0 6px; letter-spacing: -.02em; }
+  .page-sub { color: var(--text-soft); font-size: 14px; margin-bottom: 18px; }
+
+  /* ============================================================
+     Cards
+     ============================================================ */
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 14px; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center; justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color .15s ease, transform .1s ease;
+    min-height: 44px;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:hover { background: var(--accent-hover); }
+  .btn.btn-secondary { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border-strong); }
+  .btn.btn-secondary:hover { background: var(--bg-soft); }
+  .btn.btn-ghost { background: transparent; color: var(--text); }
+  .btn.btn-large { padding: 16px 22px; font-size: 16px; min-height: 56px; border-radius: 14px; width: 100%; }
+  .btn.btn-danger { background: var(--danger); }
+  .btn.btn-danger:hover { background: #b91c1c; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+  .chip.muted { background: var(--bg-soft); color: var(--text-soft); border-color: var(--border); }
+  .chip.success { background: var(--success-soft); color: var(--success); }
+
+  /* ============================================================
+     Bottom navigation
+     ============================================================ */
+  .nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 30;
+    background: var(--nav-bg);
+    backdrop-filter: saturate(180%) blur(14px);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--nav-border);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 6px 8px;
+    color: var(--text-mute);
+    font-size: 11px;
+    gap: 3px;
+    transition: color .15s ease;
+    min-height: 56px;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn:active { transform: scale(.95); }
+
+  /* ============================================================
+     Home / Stats
+     ============================================================ */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+  .stat .label { color: var(--text-soft); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -.02em; }
+  .stat .sub { color: var(--text-mute); font-size: 12px; margin-top: 2px; }
+  .stat.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    color: var(--accent-text);
+    border-color: transparent;
+  }
+  .stat.primary .label { color: rgba(255,255,255,.85); }
+  .stat.primary .sub { color: rgba(255,255,255,.75); }
+
+  .progress-bar {
+    width: 100%; height: 8px;
+    background: var(--bg-soft);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar > span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    border-radius: 999px;
+    transition: width .4s ease;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .calendar .day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-mute);
+    font-weight: 600;
+  }
+  .calendar .day.done { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+  .calendar .day.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ============================================================
+     Practice view
+     ============================================================ */
+  .practice-timer {
+    text-align: center;
+    margin: 4px 0 18px;
+  }
+  .practice-timer .ring {
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto;
+  }
+  .practice-timer svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+  .practice-timer .ring-bg { stroke: var(--border); fill: none; stroke-width: 10; }
+  .practice-timer .ring-fg { stroke: var(--accent); fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .practice-timer .ring-text {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .practice-timer .time { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .practice-timer .label { color: var(--text-mute); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+  .phrase-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .phrase-card .category {
+    color: var(--text-mute);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 8px;
+  }
+  .phrase-card .hi {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .02em;
+    margin-bottom: 8px;
+    font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", sans-serif;
+  }
+  .phrase-card .rom {
+    color: var(--accent);
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    letter-spacing: .01em;
+  }
+  .phrase-card .pron {
+    color: var(--text-soft);
+    font-style: italic;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .phrase-card .en {
+    color: var(--text-soft);
+    font-size: 15px;
+  }
+  .phrase-card .audio-row {
+    display: flex; justify-content: center; gap: 10px;
+    margin-top: 14px;
+  }
+  .audio-btn {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color .15s ease, transform .1s ease;
+  }
+  .audio-btn:active { transform: scale(.94); }
+  .audio-btn.listening { background: var(--danger-soft); color: var(--danger); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.4);} 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0);} }
+  .audio-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .audio-btn.filled { fill: currentColor; }
+
+  .practice-progress {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--text-soft);
+    font-size: 13px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .practice-progress .dots { display: flex; gap: 4px; }
+  .practice-progress .dots > span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border-strong);
+  }
+  .practice-progress .dots > span.done { background: var(--accent); }
+
+  .transcript {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    color: var(--text-soft);
+    font-size: 14px;
+    min-height: 36px;
+    text-align: left;
+    border: 1px dashed var(--border-strong);
+  }
+  .transcript.success { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .transcript.error { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+  /* ============================================================
+     Phrases library
+     ============================================================ */
+  .search {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search input {
+    width: 100%;
+    padding: 12px 14px 12px 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text);
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .search input::placeholder { color: var(--text-mute); }
+  .search svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; stroke: var(--text-mute); fill: none; stroke-width: 2;
+  }
+
+  .category-bar {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+  }
+  .cat-pill .count { margin-left: 4px; font-size: 11px; font-weight: 600; opacity: .7; }
+  .cat-pill.empty { opacity: .45; }
+  .cat-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin: 10px 2px 0; font-size: 15px; font-weight: 700; letter-spacing: -.01em;
+  }
+  .cat-header:first-child { margin-top: 0; }
+  .cat-header .n { font-size: 12px; font-weight: 600; color: var(--text-mute); }
+  .cat-pill {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .cat-pill.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+  .phrase-list { display: flex; flex-direction: column; gap: 10px; }
+  .phrase-item {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: background-color .15s ease;
+  }
+  .phrase-item:active { background: var(--bg-soft); }
+  .phrase-item .text { min-width: 0; flex: 1; }
+  .phrase-item .hi { font-weight: 600; font-size: 18px; margin-bottom: 2px; line-height: 1.3;
+                      font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Nirmala UI", "Mangal", sans-serif; }
+  .phrase-item .rom { color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .phrase-item .en { color: var(--text-soft); font-size: 13px; }
+  .phrase-item .pron { color: var(--text-mute); font-size: 12px; font-style: italic; margin-top: 2px; }
+  .phrase-item .audio-btn { flex: 0 0 auto; }
+
+  /* ============================================================
+     Settings
+     ============================================================ */
+  .setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-row .label { font-weight: 600; font-size: 15px; }
+  .setting-row .help { color: var(--text-soft); font-size: 13px; margin-top: 2px; }
+
+  /* Toggle */
+  .toggle {
+    position: relative;
+    width: 46px; height: 26px;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background-color .2s ease;
+    flex: 0 0 auto;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 20px; height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform .2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Select */
+  select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    min-height: 36px;
+  }
+
+  /* ============================================================
+     Toast / banner
+     ============================================================ */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 100px;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--bg);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 60;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--success); color: white; }
+  .toast.error { background: var(--danger); color: white; }
+
+  /* ============================================================
+     Modal
+     ============================================================ */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; animation: fade .2s ease; }
+  .modal {
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .modal h2 { margin: 0 0 6px; font-size: 22px; }
+  .modal p { color: var(--text-soft); margin: 0 0 18px; font-size: 14px; }
+
+  /* ============================================================
+     Empty state
+     ============================================================ */
+  .empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+
+  /* Helpers */
+  .mt-2 { margin-top: 8px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .mb-2 { margin-bottom: 8px; }
+  .mb-3 { margin-bottom: 12px; }
+  .mb-4 { margin-bottom: 16px; }
+  .text-center { text-align: center; }
+  .small { font-size: 12px; color: var(--text-mute); }
+  .hide { display: none !important; }
+
+  /* Confetti */
+  .confetti { position: fixed; pointer-events: none; inset: 0; z-index: 55; overflow: hidden; }
+  .confetti span {
+    position: absolute; top: -10px; display: block;
+    width: 10px; height: 14px;
+    background: var(--accent);
+    animation: fall 2s linear forwards;
+  }
+  @keyframes fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  /* Speech-level legend */
+  .level-legend {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+  }
+  .level-legend .row { gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .level-legend .level-chip {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Modal helper */
+  .modal .rom { color: var(--accent); font-weight: 600; }
+
+  /* Reduce motion */
+
+  [hidden] { display: none !important; }
+  .chip-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .mode-chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .reg-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+  .reg-badge.formal { background: var(--bg-soft); color: var(--text); border-color: var(--border-strong); }
+  .reg-badge.informal { background: var(--success-soft); color: var(--success); }
+  .phrase-card .prompt { font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; margin-bottom: 8px; }
+  .phrase-card .pair { margin-top: 12px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+  .phrase-card .pair .lbl { font-weight: 600; }
+  .mode-hint { margin: 6px 0 4px; font-size: 13px; color: var(--text-soft); }
+  .options { display: grid; gap: 8px; margin-top: 12px; }
+  .opt { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg-soft); color: var(--text); text-align: left; font-weight: 600; font-size: 15px; min-height: 44px; }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+  .opt.wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+  .build-answer { min-height: 56px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 10px; margin-top: 12px; border: 1px dashed var(--border-strong); border-radius: 12px; background: var(--bg-soft); }
+  .build-answer[data-empty="1"]::before { content: "Tap the words below"; color: var(--text-mute); font-size: 13px; }
+  .build-answer.ok { border-color: var(--success); background: var(--success-soft); }
+  .build-answer.wrong { border-color: var(--danger); background: var(--danger-soft); }
+  .build-bank { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+  .tok { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); font-weight: 600; font-size: 15px; min-height: 40px; }
+  .tok.ghost { visibility: hidden; }
+  .tok:disabled { cursor: default; }
+  .tok { font-size: 18px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .recall-row { margin-top: 12px; display: flex; justify-content: center; }
+  .btn.btn-small { padding: 9px 14px; min-height: 40px; font-size: 14px; }
+  .feedback { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: left; }
+  .feedback.success { background: var(--success-soft); color: var(--success); }
+  .feedback.error { background: var(--danger-soft); color: var(--danger); }
+  .mode-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .queue-info { margin: 0 0 14px; font-size: 14px; color: var(--text-soft); font-weight: 600; }
+  .srs-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--bg-soft); border: 1px solid var(--border); }
+  .srs-bar span { display: block; height: 100%; transition: width .4s ease; }
+  .srs-bar .u { background: var(--border-strong); }
+  .srs-bar .l { background: var(--warning, #d97706); }
+  .srs-bar .m { background: var(--success); }
+  .phrase-item .meta { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+  .phrase-item .status { font-size: 11px; color: var(--text-mute); font-weight: 600; }
+  .phrase-item .status.learned { color: var(--success); }
+  .phrase-card .hi, .phrase-item .hi, .dv { line-height: 1.5; }
+  .audio-btn[disabled] { opacity: .4; cursor: not-allowed; pointer-events: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-flag" aria-hidden="true">हि</div>
+      <div class="brand-name">
+        <span>हिंदी पाँच</span>
+        <small>5 minutes of Hindi a day</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggleTop" aria-label="Toggle theme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" id="themeIconTop"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== HOME VIEW ========== -->
+  <section class="view active" id="view-home" aria-labelledby="home-title">
+    <h1 class="page-title" id="home-title"><span class="dv">नमस्ते!</span> 👋</h1>
+    <p class="page-sub" id="welcomeMsg">Ready to learn some Hindi today?</p>
+
+    <div class="stat primary mb-3">
+      <div class="label">Today's goal · <span class="dv">आज का लक्ष्य</span></div>
+      <div class="value" id="todayMin">0 / 5 min</div>
+      <div class="progress-bar mt-2"><span id="todayBar" style="width:0%"></span></div>
+      <div class="sub mt-2" id="todaySub">Start a 5-minute session to begin.</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="label">Streak 🔥</div>
+        <div class="value" id="statStreak">0</div>
+        <div class="sub">days in a row</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total minutes</div>
+        <div class="value" id="statMinutes">0</div>
+        <div class="sub">of practice</div>
+      </div>
+      <div class="stat">
+        <div class="label">Phrases learned</div>
+        <div class="value" id="statPhrases">0</div>
+        <div class="sub">recalled 3+ times</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sessions</div>
+        <div class="value" id="statSessions">0</div>
+        <div class="sub">completed</div>
+      </div>
+    </div>
+
+    <div class="card mt-3" id="srsCard">
+      <div class="row" style="justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div style="font-weight: 600;">Review queue</div>
+          <div class="small" id="srsSub">&nbsp;</div>
+        </div>
+        <span class="chip muted" id="srsDue">0 due</span>
+      </div>
+      <div class="srs-bar mt-3" id="srsBar" aria-hidden="true"><span class="u"></span><span class="l"></span><span class="m"></span></div>
+      <div class="small mt-2" id="srsLegend"></div>
+    </div>
+
+    <button class="btn btn-large" id="startPracticeBtn">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 21 12 6 21 6 3" fill="currentColor"/></svg>
+      Start today's practice
+    </button>
+
+    <div class="card mt-4">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <div style="font-weight:600;">Last 14 days</div>
+          <div class="small">Green = practiced at least 3 min</div>
+        </div>
+        <div id="calendarCount" class="chip muted">0 / 14</div>
+      </div>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="level-legend">
+        <div style="font-weight:600;">आप or तुम? · <span class="dv">बोलचाल का स्तर</span></div>
+        <div class="row">
+          <span class="level-chip">आप · polite, respectful</span>
+          <span class="level-chip">तुम · casual, friendly</span>
+        </div>
+        <div class="small mt-2">Use आप with elders, strangers and in shops; तुम with friends and people younger than you. Tap 🔊 then 🎤.</div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <div style="font-weight:600;">Quick tip · <span class="dv">सुझाव</span></div>
+          <div class="small mt-2">Each phrase shows Devanagari (<span class="dv">देवनागरी</span>), romanization (in <span style="color:var(--accent)">accent</span>), an English sound-alike, and the meaning.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PRACTICE VIEW ========== -->
+  <section class="view" id="view-practice" aria-labelledby="practice-title">
+    <h1 class="page-title" id="practice-title">Practice · <span class="dv">अभ्यास</span></h1>
+    <p class="page-sub" id="practiceSub">Listen, repeat, and feel the rhythm.</p>
+
+    <div class="practice-timer">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"/>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314.159" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-text">
+          <div class="time" id="timerText">5:00</div>
+          <div class="label" id="timerLabel">Ready</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="practice-progress">
+      <span id="phraseProgress">Phrase 0 / 0</span>
+      <div class="dots" id="phraseDots"></div>
+    </div>
+
+    <div class="phrase-card" id="phraseCard">
+      <div class="category" id="phraseCategory">—</div>
+      <div class="chip-row"><span class="mode-chip" id="modeChip" hidden></span><span class="reg-badge" id="regBadge" hidden></span></div>
+      <div class="prompt" id="phrasePrompt" hidden></div>
+      <div class="hi" id="phraseHi" lang="hi">—</div>
+      <div class="rom" id="phraseRom">—</div>
+      <div class="pron" id="phrasePron">—</div>
+      <div class="en" id="phraseEn">—</div>
+      <div class="pair" id="phrasePair" role="button" tabindex="0" title="Tap to hear" hidden></div>
+      <div class="mode-hint" id="modeHint" hidden></div>
+      <div class="options" id="optionsArea" hidden></div>
+      <div class="build" id="buildArea" hidden>
+        <div class="build-answer" id="buildAnswer" aria-live="polite"></div>
+        <div class="build-bank" id="buildBank"></div>
+        <div class="two-col" id="buildActions">
+          <button class="btn btn-secondary btn-small" id="btnClear">Clear</button>
+          <button class="btn btn-small" id="btnCheck">Check</button>
+        </div>
+      </div>
+      <div class="audio-row" id="audioRow">
+        <button class="audio-btn" id="btnSpeak" aria-label="Play pronunciation" title="Play pronunciation">
+          <svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-btn" id="btnMic" aria-label="Speak" title="Tap and speak the Hindi phrase">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <button class="audio-btn" id="btnSlow" aria-label="Play slowly" title="Play slowly">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 3-6 3z" fill="currentColor"/></svg>
+        </button>
+        <button class="audio-btn" id="btnKnown" aria-label="Mark as known" title="I already know this">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7"/></svg>
+        </button>
+      </div>
+      <div class="recall-row" id="recallRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnReveal">Show answer</button>
+      </div>
+      <div class="two-col" id="gradeRow" hidden>
+        <button class="btn btn-secondary btn-small" id="btnAgain">Missed it</button>
+        <button class="btn btn-small" id="btnGood">Got it</button>
+      </div>
+      <div class="transcript mt-2" id="transcript" hidden>Tap the mic and speak the Hindi phrase.</div>
+      <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+    </div>
+
+    <div id="idlePanel">
+      <div class="mode-picker" id="modePicker" role="group" aria-label="Practice mode">
+        <button type="button" class="cat-pill" data-mode="mix">Mix</button>
+        <button type="button" class="cat-pill" data-mode="repeat">Listen &amp; repeat</button>
+        <button type="button" class="cat-pill" data-mode="recall">Recall</button>
+        <button type="button" class="cat-pill" data-mode="listen">Listening quiz</button>
+        <button type="button" class="cat-pill" data-mode="build">Word order</button>
+      </div>
+      <p class="small" id="modeHelp" style="margin: 0 0 6px;"></p>
+      <p class="queue-info" id="queueInfo"></p>
+      <button class="btn btn-large" id="startSessionBtn">▶ Start session</button>
+    </div>
+
+    <div id="sessionControls" style="display:none">
+      <div class="row" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="prevBtn">← Previous</button>
+        <button class="btn" id="nextBtn">Next →</button>
+      </div>
+      <div class="row mt-3" style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-secondary" id="pauseBtn">⏸ Pause</button>
+        <button class="btn btn-ghost" id="endSessionBtn">End session</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PHRASES VIEW ========== -->
+  <section class="view" id="view-phrases" aria-labelledby="phrases-title">
+    <h1 class="page-title" id="phrases-title">Phrase library · <span class="dv">वाक्य-संग्रह</span></h1>
+    <p class="page-sub">Browse phrases by category. Tap any card to hear it.</p>
+    <p class="small" style="margin:-8px 0 6px;">Romanization is simplified: aa, ee, oo are long vowels, and endings like “-ain” or “-oon” are nasal. Capital T and D in the respelling mark the harder “retroflex” sounds (ट, ड). The quoted respelling is only a rough guide.</p>
+    <p class="small" style="margin:0 0 14px;"><strong>आप</strong> (respectful), <strong>तुम</strong> (friendly) and <strong>तू</strong> (very intimate) all mean “you”. Use आप with elders, strangers and in shops; तुम with friends and people younger than you; leave तू alone until you know it well. Verbs change with the pronoun.</p>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="search" id="searchInput" placeholder="Search Hindi, romanization, or English..." autocomplete="off"/>
+    </div>
+
+    <div class="category-bar" id="categoryBar"></div>
+
+    <div class="phrase-list" id="phraseList"></div>
+  </section>
+
+  <!-- ========== SETTINGS VIEW ========== -->
+  <section class="view" id="view-settings" aria-labelledby="settings-title">
+    <h1 class="page-title" id="settings-title">Settings · <span class="dv">सेटिंग्स</span></h1>
+    <p class="page-sub">Personalize your daily practice.</p>
+
+    <div class="card">
+      <div class="setting-row">
+        <div>
+          <div class="label">Dark mode</div>
+          <div class="help">Easier on the eyes at night.</div>
+        </div>
+        <div class="toggle" id="themeToggle" role="switch" tabindex="0" aria-checked="false"></div>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Practice length</div>
+          <div class="help">How long each session lasts.</div>
+        </div>
+        <select id="lengthSelect">
+          <option value="3">3 min</option>
+          <option value="5" selected>5 min</option>
+          <option value="7">7 min</option>
+          <option value="10">10 min</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Difficulty</div>
+          <div class="help">Filter phrases by complexity.</div>
+        </div>
+        <select id="difficultySelect">
+          <option value="all" selected>All</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Politeness · <span class="dv">आप / तुम</span></div>
+          <div class="help">Practice polite (आप), casual (तुम), or both.</div>
+        </div>
+        <select id="registerSelect">
+          <option value="all" selected>Both</option>
+          <option value="polite">Polite आप</option>
+          <option value="casual">Casual तुम</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row">
+        <div>
+          <div class="label">Voice</div>
+          <div class="help">Pick a Hindi voice for pronunciation.</div>
+        </div>
+        <select id="voiceSelect"></select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Speech rate</div>
+          <div class="help">How fast the example plays back.</div>
+        </div>
+        <select id="rateSelect">
+          <option value="0.6">Slow</option>
+          <option value="0.85" selected>Normal</option>
+          <option value="1.05">Fast</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary mt-3" id="testVoiceBtn">
+        🔊 Test voice · <span class="dv">आवाज़ जाँचें</span>
+      </button>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row">
+        <div>
+          <div class="label">Back up progress</div>
+          <div class="help">Save your streak, history and settings to a file.</div>
+        </div>
+        <button class="btn btn-secondary" id="exportBtn">Export</button>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="label">Restore from backup</div>
+          <div class="help">Replaces current progress with a saved file.</div>
+        </div>
+        <button class="btn btn-secondary" id="importBtn">Import</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="setting-row" style="cursor:pointer;" id="resetProgressBtn">
+        <div>
+          <div class="label" style="color: var(--danger);">Reset progress</div>
+          <div class="help">Clears streak, history, and known phrases.</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 small">
+      Made with ♥ for Hindi learners. Your data stays on this device.
+    </div>
+  </section>
+
+</div>
+
+<!-- Bottom navigation -->
+<nav class="nav" aria-label="Main navigation">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-route="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2V10z"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" data-route="practice" aria-label="Practice">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></svg>
+      Practice
+    </button>
+    <button class="nav-btn" data-route="phrases" aria-label="Phrases">
+      <svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12a2 2 0 0 1-2 2H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      Phrases
+    </button>
+    <button class="nav-btn" data-route="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 9c.1.4.5.9 1 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true">
+  <div class="modal" id="modalContent">
+    <h2 id="modalTitle">Title</h2>
+    <p id="modalBody">Body</p>
+    <div class="row" style="gap:8px; justify-content: center;">
+      <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===============================================================
+   वाक्य (Phrases) — Hindi
+   Devanagari, a simple romanization, an English-style respelling, and the meaning.
+   reg: formal = आप (polite/respectful), informal = तुम (casual/friendly), neutral = same for both.
+   =============================================================== */
+const PHRASES = [
+  { id: "g1", hi: "नमस्ते।", rom: "namaste", en: "Hello. / Goodbye. (polite)", pron: "nuh-mus-teh", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g2", hi: "हाय!", rom: "haay", en: "Hi! (casual)", pron: "hai", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g3", hi: "आप कैसे हैं?", rom: "aap kaise hain?", en: "How are you? (polite)", pron: "aap kai-seh hain", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g4", hi: "तुम कैसे हो?", rom: "tum kaise ho?", en: "How are you? (casual)", pron: "tum kai-seh hoh", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g5", hi: "मैं ठीक हूँ, धन्यवाद।", rom: "main theek hoon, dhanyavaad", en: "I'm fine, thank you.", pron: "main teek hoon, dhun-yuh-vaad", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g6", hi: "और आप?", rom: "aur aap?", en: "And you? (polite)", pron: "awr aap", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g7", hi: "और तुम?", rom: "aur tum?", en: "And you? (casual)", pron: "awr tum", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g8", hi: "धन्यवाद।", rom: "dhanyavaad", en: "Thank you.", pron: "dhun-yuh-vaad", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g9", hi: "शुक्रिया।", rom: "shukriya", en: "Thanks.", pron: "shuk-ri-yaa", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g10", hi: "बहुत धन्यवाद।", rom: "bahut dhanyavaad", en: "Thank you very much.", pron: "buh-hut dhun-yuh-vaad", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g11", hi: "आपका स्वागत है।", rom: "aapka swaagat hai", en: "You're welcome. / Welcome.", pron: "aap-kaa swaa-gut hai", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g13", hi: "माफ़ कीजिए।", rom: "maaf kijiye", en: "Excuse me. / Sorry. (polite)", pron: "maaf kee-ji-yeh", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g14", hi: "माफ़ करना।", rom: "maaf karna", en: "Sorry. (casual)", pron: "maaf kur-naa", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g15", hi: "हाँ।", rom: "haan", en: "Yes.", pron: "haan", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g16", hi: "नहीं।", rom: "nahin", en: "No.", pron: "nuh-heen", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g17", hi: "ठीक है।", rom: "theek hai", en: "Okay. / Alright.", pron: "teek hai", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g18", hi: "आपका नाम क्या है?", rom: "aapka naam kya hai?", en: "What's your name? (polite)", pron: "aap-kaa naam kyaa hai", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g19", hi: "तुम्हारा नाम क्या है?", rom: "tumhaara naam kya hai?", en: "What's your name? (casual)", pron: "tum-haa-raa naam kyaa hai", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g20", hi: "मेरा नाम राहुल है।", rom: "mera naam Rahul hai", en: "My name is Rahul.", pron: "may-raa naam raa-hul hai", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g21", hi: "आपसे मिलकर ख़ुशी हुई।", rom: "aapse milkar khushi hui", en: "Nice to meet you. (polite)", pron: "aap-seh mil-kur khoo-shee hu-ee", cat: "greetings", diff: "intermediate", reg: "formal" },
+  { id: "g22", hi: "तुमसे मिलकर ख़ुशी हुई।", rom: "tumse milkar khushi hui", en: "Nice to meet you. (casual)", pron: "tum-seh mil-kur khoo-shee hu-ee", cat: "greetings", diff: "intermediate", reg: "informal" },
+  { id: "g23", hi: "सुप्रभात!", rom: "suprabhaat", en: "Good morning!", pron: "su-prah-bhaat", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g24", hi: "शुभ रात्रि।", rom: "shubh raatri", en: "Good night.", pron: "shubh raat-ri", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g25", hi: "फिर मिलेंगे।", rom: "phir milenge", en: "See you again.", pron: "fir mi-len-geh", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g26", hi: "कल मिलते हैं।", rom: "kal milte hain", en: "See you tomorrow.", pron: "kul mil-teh hain", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g27", hi: "बधाई हो!", rom: "badhaai ho", en: "Congratulations!", pron: "buh-dhaa-ee hoh", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g28", hi: "शुभकामनाएँ!", rom: "shubhkaamnaayen", en: "Best wishes!", pron: "shubh-kaam-naa-yen", cat: "greetings", diff: "intermediate", reg: "neutral" },
+  { id: "g29", hi: "अंदर आइए।", rom: "andar aaiye", en: "Please come in. (polite)", pron: "un-dur aa-ee-yeh", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g30", hi: "अंदर आओ।", rom: "andar aao", en: "Come in. (casual)", pron: "un-dur aa-oh", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g31", hi: "बैठिए।", rom: "baithiye", en: "Please sit down. (polite)", pron: "bai-thi-yeh", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g32", hi: "बैठो।", rom: "baitho", en: "Sit down. (casual)", pron: "bai-thoh", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g33", hi: "एक मिनट रुकिए।", rom: "ek minute rukiye", en: "Please wait a minute. (polite)", pron: "ek mi-nuT ru-ki-yeh", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "g34", hi: "एक मिनट रुको।", rom: "ek minute ruko", en: "Wait a minute. (casual)", pron: "ek mi-nuT ru-koh", cat: "greetings", diff: "beginner", reg: "informal" },
+  { id: "g35", hi: "कोई बात नहीं।", rom: "koi baat nahin", en: "No problem.", pron: "ko-ee baat nuh-heen", cat: "greetings", diff: "beginner", reg: "neutral" },
+  { id: "g36", hi: "जी हाँ।", rom: "jee haan", en: "Yes, sir / ma'am.", pron: "jee haan", cat: "greetings", diff: "beginner", reg: "formal" },
+  { id: "c1", hi: "एक चाय, कृपया।", rom: "ek chaay, kripya", en: "A tea, please.", pron: "ek chaai, krip-yaa", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c2", hi: "एक कॉफ़ी दीजिए।", rom: "ek coffee dijiye", en: "A coffee, please.", pron: "ek kaw-fee dee-ji-yeh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c3", hi: "पानी दीजिए।", rom: "paani dijiye", en: "Water, please. (polite)", pron: "paa-nee dee-ji-yeh", cat: "cafe", diff: "beginner", reg: "formal" },
+  { id: "c4", hi: "पानी दो।", rom: "paani do", en: "Water, please. (casual)", pron: "paa-nee doh", cat: "cafe", diff: "beginner", reg: "informal" },
+  { id: "c5", hi: "मुझे मेन्यू दिखाइए।", rom: "mujhe menu dikhaiye", en: "Please show me the menu.", pron: "mu-jheh men-yoo dik-haa-ee-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c6", hi: "मैं शाकाहारी हूँ।", rom: "main shaakaahaari hoon", en: "I'm vegetarian.", pron: "main shaa-kaa-haa-ree hoon", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c7", hi: "मैं मांस नहीं खाता।", rom: "main maans nahin khaata", en: "I don't eat meat. (male; female: खाती)", pron: "main maans nuh-heen khaa-taa", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c8", hi: "मिर्च कम डालिए।", rom: "mirch kam daaliye", en: "Less chili, please.", pron: "mirch kum daa-li-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c9", hi: "बहुत स्वादिष्ट है!", rom: "bahut swaadisht hai", en: "It's very tasty!", pron: "buh-hut swaa-dishT hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c10", hi: "बिल दीजिए।", rom: "bill dijiye", en: "The bill, please.", pron: "bil dee-ji-yeh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c11", hi: "मुझे भूख लगी है।", rom: "mujhe bhookh lagi hai", en: "I'm hungry.", pron: "mu-jheh bhookh luh-gee hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c12", hi: "मुझे प्यास लगी है।", rom: "mujhe pyaas lagi hai", en: "I'm thirsty.", pron: "mu-jheh pyaas luh-gee hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c13", hi: "मेरा पेट भर गया।", rom: "mera pet bhar gaya", en: "I'm full.", pron: "may-raa peT bhur guh-yaa", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c14", hi: "पैक कर दीजिए।", rom: "pack kar dijiye", en: "Pack it to go, please.", pron: "paik kur dee-ji-yeh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c15", hi: "एक और रोटी दीजिए।", rom: "ek aur roti dijiye", en: "One more roti, please.", pron: "ek awr roh-tee dee-ji-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c16", hi: "क्या यह तीखा है?", rom: "kya yeh teekha hai?", en: "Is this spicy?", pron: "kyaa yeh tee-khaa hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c17", hi: "यह क्या है?", rom: "yeh kya hai?", en: "What is this?", pron: "yeh kyaa hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c18", hi: "बिना मिर्च वाला दीजिए।", rom: "bina mirch vaala dijiye", en: "One without chili, please.", pron: "bi-naa mirch vaa-laa dee-ji-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c19", hi: "क्या वाई-फ़ाई है?", rom: "kya wi-fi hai?", en: "Is there wifi?", pron: "kyaa wai-fai hai", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "c20", hi: "ठंडा पानी दीजिए।", rom: "thanda paani dijiye", en: "Cold water, please.", pron: "tun-daa paa-nee dee-ji-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c21", hi: "अलग-अलग बिल बनाइए।", rom: "alag-alag bill banaiye", en: "Separate bills, please.", pron: "uh-lug uh-lug bil buh-naa-ee-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c22", hi: "खाना बहुत अच्छा था।", rom: "khaana bahut accha tha", en: "The food was very good.", pron: "khaa-naa buh-hut uch-chaa thaa", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c23", hi: "थोड़ा और दीजिए।", rom: "thoda aur dijiye", en: "A little more, please.", pron: "thoh-Daa awr dee-ji-yeh", cat: "cafe", diff: "intermediate", reg: "neutral" },
+  { id: "c24", hi: "दो चाय लाइए।", rom: "do chaay laaiye", en: "Two teas, please.", pron: "doh chaai laa-ee-yeh", cat: "cafe", diff: "beginner", reg: "neutral" },
+  { id: "s1", hi: "यह कितने का है?", rom: "yeh kitne ka hai?", en: "How much is this?", pron: "yeh kit-neh kaa hai", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s2", hi: "यह बहुत महँगा है।", rom: "yeh bahut mehnga hai", en: "This is too expensive.", pron: "yeh buh-hut meh-hen-gaa hai", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s3", hi: "कुछ कम कीजिए।", rom: "kuch kam kijiye", en: "Reduce the price a little.", pron: "kuchh kum kee-ji-yeh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s4", hi: "मैं बस देख रहा हूँ।", rom: "main bas dekh raha hoon", en: "I'm just looking. (male; female: रही)", pron: "main bus dekh ruh-haa hoon", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s5", hi: "मैं यह लूँगा।", rom: "main yeh loonga", en: "I'll take this. (male; female: लूँगी)", pron: "main yeh loon-gaa", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s6", hi: "इससे बड़ा है?", rom: "isse bada hai?", en: "Do you have a bigger one?", pron: "is-seh bu-Daa hai", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s7", hi: "इससे छोटा है?", rom: "isse chhota hai?", en: "Do you have a smaller one?", pron: "is-seh chhoh-taa hai", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s8", hi: "क्या मैं इसे पहनकर देख सकता हूँ?", rom: "kya main ise pehankar dekh sakta hoon?", en: "Can I try it on? (male; female: सकती)", pron: "kyaa main i-seh peh-hun-kur dekh suk-taa hoon", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s9", hi: "क्या कार्ड चलेगा?", rom: "kya card chalega?", en: "Will a card work?", pron: "kyaa kaard chuh-leh-gaa", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s10", hi: "मैं नकद दूँगा।", rom: "main nakad doonga", en: "I'll pay cash. (male; female: दूँगी)", pron: "main nuh-kud doon-gaa", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s11", hi: "एक थैला दीजिए।", rom: "ek thaila dijiye", en: "A bag, please.", pron: "ek thai-laa dee-ji-yeh", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s12", hi: "दुकान कब बंद होती है?", rom: "dukaan kab band hoti hai?", en: "When does the shop close?", pron: "du-kaan kub bund hoh-tee hai", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s13", hi: "कोई और रंग है?", rom: "koi aur rang hai?", en: "Is there another color?", pron: "ko-ee awr rung hai", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s14", hi: "मुझे यह वापस करना है।", rom: "mujhe yeh vaapas karna hai", en: "I want to return this.", pron: "mu-jheh yeh vaa-pus kur-naa hai", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s15", hi: "बहुत सुंदर है!", rom: "bahut sundar hai", en: "It's very beautiful!", pron: "buh-hut sun-dur hai", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s16", hi: "मुझे यह पसंद है।", rom: "mujhe yeh pasand hai", en: "I like this.", pron: "mu-jheh yeh puh-sund hai", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s17", hi: "मुझे यह पसंद नहीं है।", rom: "mujhe yeh pasand nahin hai", en: "I don't like this.", pron: "mu-jheh yeh puh-sund nuh-heen hai", cat: "shopping", diff: "beginner", reg: "neutral" },
+  { id: "s18", hi: "रसीद दीजिए।", rom: "raseed dijiye", en: "A receipt, please.", pron: "ruh-seed dee-ji-yeh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "s19", hi: "क्या आप मदद कर सकते हैं?", rom: "kya aap madad kar sakte hain?", en: "Can you help me? (polite)", pron: "kyaa aap mu-dud kur suk-teh hain", cat: "shopping", diff: "beginner", reg: "formal" },
+  { id: "s20", hi: "क्या तुम मदद कर सकते हो?", rom: "kya tum madad kar sakte ho?", en: "Can you help me? (casual)", pron: "kyaa tum mu-dud kur suk-teh hoh", cat: "shopping", diff: "beginner", reg: "informal" },
+  { id: "s21", hi: "ये दो दीजिए।", rom: "ye do dijiye", en: "Give me these two.", pron: "yeh doh dee-ji-yeh", cat: "shopping", diff: "intermediate", reg: "neutral" },
+  { id: "d1", hi: "शौचालय कहाँ है?", rom: "shauchaalay kahaan hai?", en: "Where is the restroom?", pron: "shaw-chaa-luy ku-haan hai", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d2", hi: "मेट्रो स्टेशन कहाँ है?", rom: "metro station kahaan hai?", en: "Where is the metro station?", pron: "met-roh stay-shun ku-haan hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d3", hi: "बस स्टॉप कहाँ है?", rom: "bus stop kahaan hai?", en: "Where is the bus stop?", pron: "bus stawp ku-haan hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d4", hi: "हवाई अड्डा कहाँ है?", rom: "havaai adda kahaan hai?", en: "Where is the airport?", pron: "huv-aa-ee uD-Daa ku-haan hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d5", hi: "सीधे जाइए।", rom: "seedhe jaaiye", en: "Go straight. (polite)", pron: "see-dheh jaa-ee-yeh", cat: "directions", diff: "beginner", reg: "formal" },
+  { id: "d6", hi: "सीधे जाओ।", rom: "seedhe jaao", en: "Go straight. (casual)", pron: "see-dheh jaa-oh", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d7", hi: "बाएँ मुड़िए।", rom: "baayen mudiye", en: "Turn left. (polite)", pron: "baa-yen mu-Dee-yeh", cat: "directions", diff: "beginner", reg: "formal" },
+  { id: "d8", hi: "बाएँ मुड़ो।", rom: "baayen mudo", en: "Turn left. (casual)", pron: "baa-yen mu-Doh", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d9", hi: "दाएँ मुड़िए।", rom: "daayen mudiye", en: "Turn right. (polite)", pron: "daa-yen mu-Dee-yeh", cat: "directions", diff: "beginner", reg: "formal" },
+  { id: "d10", hi: "दाएँ मुड़ो।", rom: "daayen mudo", en: "Turn right. (casual)", pron: "daa-yen mu-Doh", cat: "directions", diff: "beginner", reg: "informal" },
+  { id: "d11", hi: "यह यहाँ से दूर है?", rom: "yeh yahaan se door hai?", en: "Is it far from here?", pron: "yeh yu-haan seh door hai", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d12", hi: "पास में है?", rom: "paas mein hai?", en: "Is it nearby?", pron: "paas mayn hai", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d13", hi: "पैदल कितनी देर लगेगी?", rom: "paidal kitni der lagegi?", en: "How long on foot?", pron: "pai-dul kit-nee dayr luh-geh-gee", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d14", hi: "मैं रास्ता भूल गया हूँ।", rom: "main raasta bhool gaya hoon", en: "I'm lost. (male; female: गई)", pron: "main raas-taa bhool guh-yaa hoon", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d15", hi: "सड़क के उस पार है।", rom: "sadak ke us paar hai", en: "It's across the road.", pron: "suh-duk keh us paar hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d16", hi: "सामने है।", rom: "saamne hai", en: "It's straight ahead.", pron: "saam-neh hai", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d17", hi: "पीछे है।", rom: "peechhe hai", en: "It's behind.", pron: "pee-chheh hai", cat: "directions", diff: "beginner", reg: "neutral" },
+  { id: "d18", hi: "मोड़ पर है।", rom: "mod par hai", en: "It's at the corner.", pron: "moD pur hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d19", hi: "मुझे संग्रहालय जाना है।", rom: "mujhe sangrahaalay jaana hai", en: "I want to go to the museum.", pron: "mu-jheh sung-ruh-haa-luy jaa-naa hai", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d20", hi: "यहीं रोकिए।", rom: "yaheen rokiye", en: "Stop right here, please.", pron: "yuh-heen roh-ki-yeh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d21", hi: "इस पते पर चलिए।", rom: "is pate par chaliye", en: "To this address, please.", pron: "is puh-teh pur chuh-li-yeh", cat: "directions", diff: "intermediate", reg: "neutral" },
+  { id: "d22", hi: "रास्ता बताइए।", rom: "raasta bataiye", en: "Please tell me the way. (polite)", pron: "raas-taa buh-taa-ee-yeh", cat: "directions", diff: "intermediate", reg: "formal" },
+  { id: "d23", hi: "रास्ता बताओ।", rom: "raasta bataao", en: "Tell me the way. (casual)", pron: "raas-taa buh-taa-oh", cat: "directions", diff: "intermediate", reg: "informal" },
+  { id: "t1", hi: "दिल्ली का एक टिकट दीजिए।", rom: "dilli ka ek ticket dijiye", en: "A ticket to Delhi, please.", pron: "dil-lee kaa ek ti-kuT dee-ji-yeh", cat: "travel", diff: "beginner", reg: "neutral" },
+  { id: "t2", hi: "आने-जाने का टिकट दीजिए।", rom: "aane-jaane ka ticket dijiye", en: "A return ticket, please.", pron: "aa-neh jaa-neh kaa ti-kuT dee-ji-yeh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t3", hi: "ट्रेन कितने बजे जाती है?", rom: "train kitne baje jaati hai?", en: "What time does the train leave?", pron: "tren kit-neh buh-jeh jaa-tee hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t4", hi: "उड़ान देर से है।", rom: "udaan der se hai", en: "The flight is delayed.", pron: "u-Daan dayr seh hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t5", hi: "मेरा सामान खो गया है।", rom: "mera saamaan kho gaya hai", en: "My luggage is lost.", pron: "may-raa saa-maan khoh guh-yaa hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t6", hi: "मुझे टैक्सी चाहिए।", rom: "mujhe taxi chaahiye", en: "I need a taxi.", pron: "mu-jheh taik-see chaa-hi-yeh", cat: "travel", diff: "beginner", reg: "neutral" },
+  { id: "t7", hi: "हवाई अड्डे तक कितना लगेगा?", rom: "havaai adde tak kitna lagega?", en: "How much to the airport?", pron: "huv-aa-ee uD-Deh tuk kit-naa luh-geh-gaa", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t8", hi: "मीटर चालू कीजिए।", rom: "meter chaalu kijiye", en: "Please turn on the meter.", pron: "mee-tur chaa-loo kee-ji-yeh", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t9", hi: "यह रहा मेरा पासपोर्ट।", rom: "yeh raha mera passport", en: "Here's my passport.", pron: "yeh ru-haa may-raa paas-pohrt", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t10", hi: "गेट नंबर कौन सा है?", rom: "gate number kaun sa hai?", en: "Which gate number?", pron: "gayt num-bur kawn saa hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t11", hi: "क्या यह बस बाज़ार जाएगी?", rom: "kya yeh bus baazaar jaayegi?", en: "Does this bus go to the market?", pron: "kyaa yeh bus baa-zaar jaa-yeh-gee", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t12", hi: "क्या आप मेरी मदद करेंगे?", rom: "kya aap meri madad karenge?", en: "Will you help me? (polite)", pron: "kyaa aap may-ree mu-dud ku-ren-geh", cat: "travel", diff: "beginner", reg: "formal" },
+  { id: "t13", hi: "क्या तुम मेरी मदद करोगे?", rom: "kya tum meri madad karoge?", en: "Will you help me? (casual)", pron: "kyaa tum may-ree mu-dud ku-roh-geh", cat: "travel", diff: "beginner", reg: "informal" },
+  { id: "t14", hi: "कहाँ बदलना है?", rom: "kahaan badalna hai?", en: "Where do I change (trains)?", pron: "ku-haan buh-dul-naa hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "t15", hi: "प्लेटफ़ॉर्म कौन सा है?", rom: "platform kaun sa hai?", en: "Which platform?", pron: "plait-fawrm kawn saa hai", cat: "travel", diff: "intermediate", reg: "neutral" },
+  { id: "h1", hi: "मेरी बुकिंग है।", rom: "meri booking hai", en: "I have a booking.", pron: "may-ree boo-king hai", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h2", hi: "क्या कोई कमरा खाली है?", rom: "kya koi kamra khaali hai?", en: "Is a room available?", pron: "kyaa ko-ee kum-raa khaa-lee hai", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h3", hi: "एक सिंगल कमरा चाहिए।", rom: "ek single kamra chaahiye", en: "A single room, please.", pron: "ek sing-gul kum-raa chaa-hi-yeh", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h4", hi: "एक डबल कमरा चाहिए।", rom: "ek double kamra chaahiye", en: "A double room, please.", pron: "ek duh-bul kum-raa chaa-hi-yeh", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h5", hi: "एक रात का कितना है?", rom: "ek raat ka kitna hai?", en: "How much per night?", pron: "ek raat kaa kit-naa hai", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h6", hi: "क्या नाश्ता शामिल है?", rom: "kya naashta shaamil hai?", en: "Is breakfast included?", pron: "kyaa naash-taa shaa-mil hai", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h7", hi: "नाश्ता कितने बजे है?", rom: "naashta kitne baje hai?", en: "What time is breakfast?", pron: "naash-taa kit-neh buh-jeh hai", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h8", hi: "वाई-फ़ाई का पासवर्ड क्या है?", rom: "wi-fi ka password kya hai?", en: "What's the wifi password?", pron: "wai-fai kaa paas-wurD kyaa hai", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h9", hi: "मैं चेक-आउट करना चाहता हूँ।", rom: "main check-out karna chaahta hoon", en: "I'd like to check out. (male; female: चाहती)", pron: "main chek-owt kur-naa chaah-taa hoon", cat: "hotel", diff: "beginner", reg: "neutral" },
+  { id: "h10", hi: "एसी काम नहीं कर रहा।", rom: "AC kaam nahin kar raha", en: "The AC isn't working.", pron: "ay-see kaam nuh-heen kur ru-haa", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h11", hi: "कमरे में बहुत शोर है।", rom: "kamre mein bahut shor hai", en: "The room is very noisy.", pron: "kum-reh mayn buh-hut shor hai", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h12", hi: "एक टैक्सी बुलाइए।", rom: "ek taxi bulaiye", en: "Please call a taxi.", pron: "ek taik-see bu-laa-ee-yeh", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "h13", hi: "एक और तौलिया चाहिए।", rom: "ek aur tauliya chaahiye", en: "One more towel, please.", pron: "ek awr taw-li-yaa chaa-hi-yeh", cat: "hotel", diff: "intermediate", reg: "neutral" },
+  { id: "m1", hi: "मुझे डॉक्टर चाहिए।", rom: "mujhe doctor chaahiye", en: "I need a doctor.", pron: "mu-jheh DawK-tur chaa-hi-yeh", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m2", hi: "दवाई की दुकान कहाँ है?", rom: "davaai ki dukaan kahaan hai?", en: "Where is the pharmacy?", pron: "duh-vaa-ee kee du-kaan ku-haan hai", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m3", hi: "मेरे सिर में दर्द है।", rom: "mere sir mein dard hai", en: "I have a headache.", pron: "may-reh sir mayn durd hai", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m4", hi: "मेरे पेट में दर्द है।", rom: "mere pet mein dard hai", en: "I have a stomachache.", pron: "may-reh peT mayn durd hai", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m5", hi: "मेरी तबीयत ठीक नहीं है।", rom: "meri tabiyat theek nahin hai", en: "I don't feel well.", pron: "may-ree tuh-bee-yut teek nuh-heen hai", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m6", hi: "मुझे एलर्जी है।", rom: "mujhe allergy hai", en: "I have an allergy.", pron: "mu-jheh ai-lur-jee hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m7", hi: "मुझे बुखार है।", rom: "mujhe bukhaar hai", en: "I have a fever.", pron: "mu-jheh bu-khaar hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m8", hi: "बचाओ!", rom: "bachaao", en: "Help!", pron: "buh-chaa-oh", cat: "health", diff: "beginner", reg: "neutral" },
+  { id: "m9", hi: "एम्बुलेंस बुलाइए!", rom: "ambulance bulaiye", en: "Call an ambulance!", pron: "aim-byoo-luns bu-laa-ee-yeh", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m10", hi: "मेरा पासपोर्ट खो गया है।", rom: "mera passport kho gaya hai", en: "I lost my passport.", pron: "may-raa paas-pohrt khoh guh-yaa hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m11", hi: "पुलिस थाना कहाँ है?", rom: "police thaana kahaan hai?", en: "Where is the police station?", pron: "pu-lis thaa-naa ku-haan hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m12", hi: "मुझे खाँसी है।", rom: "mujhe khaansi hai", en: "I have a cough.", pron: "mu-jheh khaan-see hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m13", hi: "मुझे मूँगफली से एलर्जी है।", rom: "mujhe moongphali se allergy hai", en: "I'm allergic to peanuts.", pron: "mu-jheh moong-fuh-lee seh ai-lur-jee hai", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "m14", hi: "मुझे चक्कर आ रहे हैं।", rom: "mujhe chakkar aa rahe hain", en: "I feel dizzy.", pron: "mu-jheh chuk-kur aa ru-heh hain", cat: "health", diff: "intermediate", reg: "neutral" },
+  { id: "n1", hi: "कितने बजे हैं?", rom: "kitne baje hain?", en: "What time is it?", pron: "kit-neh buh-jeh hain", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n2", hi: "तीन बजे हैं।", rom: "teen baje hain", en: "It's three o'clock.", pron: "teen buh-jeh hain", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n3", hi: "आज सोमवार है।", rom: "aaj somvaar hai", en: "Today is Monday.", pron: "aaj sohm-vaar hai", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n4", hi: "मुझे नहीं पता।", rom: "mujhe nahin pata", en: "I don't know.", pron: "mu-jheh nuh-heen puh-taa", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n5", hi: "मैं समझ गया।", rom: "main samajh gaya", en: "I understand. (male; female: गई)", pron: "main suh-mujh guh-yaa", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n6", hi: "मुझे समझ नहीं आया।", rom: "mujhe samajh nahin aaya", en: "I didn't understand.", pron: "mu-jheh suh-mujh nuh-heen aa-yaa", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n7", hi: "कृपया धीरे बोलिए।", rom: "kripya dheere boliye", en: "Please speak slowly. (polite)", pron: "krip-yaa dhee-reh boh-li-yeh", cat: "daily", diff: "beginner", reg: "formal" },
+  { id: "n8", hi: "ज़रा धीरे बोलो।", rom: "zara dheere bolo", en: "Speak a bit slower. (casual)", pron: "zuh-raa dhee-reh boh-loh", cat: "daily", diff: "beginner", reg: "informal" },
+  { id: "n9", hi: "कृपया दोबारा कहिए।", rom: "kripya dobaara kahiye", en: "Please say it again. (polite)", pron: "krip-yaa doh-baa-raa kuh-hi-yeh", cat: "daily", diff: "beginner", reg: "formal" },
+  { id: "n10", hi: "फिर से बोलो।", rom: "phir se bolo", en: "Say it again. (casual)", pron: "fir seh boh-loh", cat: "daily", diff: "beginner", reg: "informal" },
+  { id: "n11", hi: "इसे हिंदी में क्या कहते हैं?", rom: "ise hindi mein kya kehte hain?", en: "What's this called in Hindi?", pron: "i-seh hin-dee mayn kyaa kay-teh hain", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n12", hi: "कृपया लिख दीजिए।", rom: "kripya likh dijiye", en: "Please write it down.", pron: "krip-yaa likh dee-ji-yeh", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n13", hi: "मैं थका हुआ हूँ।", rom: "main thaka hua hoon", en: "I'm tired. (male; female: थकी हुई)", pron: "main thuh-kaa hu-aa hoon", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n14", hi: "मैं बहुत ख़ुश हूँ।", rom: "main bahut khush hoon", en: "I'm very happy.", pron: "main buh-hut khoosh hoon", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "n15", hi: "मैं थोड़ी हिंदी बोलता हूँ।", rom: "main thodi hindi bolta hoon", en: "I speak a little Hindi. (male; female: बोलती)", pron: "main thoh-Dee hin-dee bohl-taa hoon", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n16", hi: "क्या आप अंग्रेज़ी बोलते हैं?", rom: "kya aap angrezi bolte hain?", en: "Do you speak English? (polite)", pron: "kyaa aap ung-reh-zee bohl-teh hain", cat: "daily", diff: "beginner", reg: "formal" },
+  { id: "n17", hi: "क्या तुम अंग्रेज़ी बोलते हो?", rom: "kya tum angrezi bolte ho?", en: "Do you speak English? (casual)", pron: "kyaa tum ung-reh-zee bohl-teh hoh", cat: "daily", diff: "beginner", reg: "informal" },
+  { id: "n18", hi: "थोड़ा इंतज़ार कीजिए।", rom: "thoda intezaar kijiye", en: "Please wait a little.", pron: "thoh-Daa in-tuh-zaar kee-ji-yeh", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n19", hi: "आज मौसम अच्छा है।", rom: "aaj mausam accha hai", en: "The weather is nice today.", pron: "aaj maw-sum uch-chaa hai", cat: "daily", diff: "intermediate", reg: "neutral" },
+  { id: "n20", hi: "मैं व्यस्त हूँ।", rom: "main vyast hoon", en: "I'm busy.", pron: "main vyust hoon", cat: "daily", diff: "beginner", reg: "neutral" },
+  { id: "st1", hi: "आप कहाँ से हैं?", rom: "aap kahaan se hain?", en: "Where are you from? (polite)", pron: "aap ku-haan seh hain", cat: "smalltalk", diff: "beginner", reg: "formal" },
+  { id: "st2", hi: "तुम कहाँ से हो?", rom: "tum kahaan se ho?", en: "Where are you from? (casual)", pron: "tum ku-haan seh hoh", cat: "smalltalk", diff: "beginner", reg: "informal" },
+  { id: "st3", hi: "मैं अमेरिका से हूँ।", rom: "main America se hoon", en: "I'm from America.", pron: "main uh-may-ri-kaa seh hoon", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st4", hi: "आप क्या काम करते हैं?", rom: "aap kya kaam karte hain?", en: "What do you do for work? (polite)", pron: "aap kyaa kaam kur-teh hain", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st5", hi: "तुम क्या काम करते हो?", rom: "tum kya kaam karte ho?", en: "What do you do for work? (casual)", pron: "tum kyaa kaam kur-teh hoh", cat: "smalltalk", diff: "intermediate", reg: "informal" },
+  { id: "st6", hi: "मैं शिक्षक हूँ।", rom: "main shikshak hoon", en: "I'm a teacher.", pron: "main shik-shuk hoon", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st7", hi: "क्या आपके भाई-बहन हैं?", rom: "kya aapke bhai-behen hain?", en: "Do you have siblings? (polite)", pron: "kyaa aap-keh bhaa-ee bay-hen hain", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st8", hi: "क्या तुम्हारे भाई-बहन हैं?", rom: "kya tumhare bhai-behen hain?", en: "Do you have siblings? (casual)", pron: "kyaa tum-haa-reh bhaa-ee bay-hen hain", cat: "smalltalk", diff: "intermediate", reg: "informal" },
+  { id: "st9", hi: "मुझे भारत पसंद है।", rom: "mujhe bhaarat pasand hai", en: "I like India.", pron: "mu-jheh bhaa-rut puh-sund hai", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st10", hi: "कितना सुंदर है!", rom: "kitna sundar hai", en: "How beautiful!", pron: "kit-naa sun-dur hai", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st11", hi: "क्या मैं फ़ोटो ले सकता हूँ?", rom: "kya main photo le sakta hoon?", en: "May I take a photo? (male; female: सकती)", pron: "kyaa main foh-toh leh suk-taa hoon", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st12", hi: "क्या आप यहाँ रहते हैं?", rom: "kya aap yahaan rehte hain?", en: "Do you live here? (polite)", pron: "kyaa aap yu-haan ray-teh hain", cat: "smalltalk", diff: "beginner", reg: "formal" },
+  { id: "st13", hi: "क्या तुम यहाँ रहते हो?", rom: "kya tum yahaan rehte ho?", en: "Do you live here? (casual)", pron: "kyaa tum yu-haan ray-teh hoh", cat: "smalltalk", diff: "beginner", reg: "informal" },
+  { id: "st14", hi: "मैं भी।", rom: "main bhi", en: "Me too.", pron: "main bhee", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st15", hi: "वाह!", rom: "vaah", en: "Wow!", pron: "vaah", cat: "smalltalk", diff: "beginner", reg: "neutral" },
+  { id: "st16", hi: "चलो साथ में खाते हैं।", rom: "chalo saath mein khaate hain", en: "Let's eat together.", pron: "chuh-loh saath mayn khaa-teh hain", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st17", hi: "आप क्या पिएँगे?", rom: "aap kya piyenge?", en: "What will you drink? (polite)", pron: "aap kyaa pi-yen-geh", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st18", hi: "तुम क्या पियोगे?", rom: "tum kya piyoge?", en: "What will you drink? (casual)", pron: "tum kyaa pi-yoh-geh", cat: "smalltalk", diff: "intermediate", reg: "informal" },
+  { id: "st19", hi: "मुझे भारतीय खाना बहुत पसंद है।", rom: "mujhe bhaarateey khaana bahut pasand hai", en: "I really like Indian food.", pron: "mu-jheh bhaa-ruh-teey khaa-naa buh-hut puh-sund hai", cat: "smalltalk", diff: "intermediate", reg: "neutral" },
+  { id: "st20", hi: "आपका शौक़ क्या है?", rom: "aapka shauq kya hai?", en: "What's your hobby? (polite)", pron: "aap-kaa shawk kyaa hai", cat: "smalltalk", diff: "intermediate", reg: "formal" },
+  { id: "st21", hi: "तुम्हारा शौक़ क्या है?", rom: "tumhaara shauq kya hai?", en: "What's your hobby? (casual)", pron: "tum-haa-raa shawk kyaa hai", cat: "smalltalk", diff: "intermediate", reg: "informal" },
+  { id: "st22", hi: "चलो चलें!", rom: "chalo chalen", en: "Let's go!", pron: "chuh-loh chu-len", cat: "smalltalk", diff: "beginner", reg: "neutral" }
+];
+PHRASES.forEach(p => { p.reg = p.reg || "neutral"; });
+const PHRASE_BY_ID = Object.fromEntries(PHRASES.map(p => [p.id, p]));
+// आप (polite) and तुम (casual) versions of the same phrase: [polite id, casual id].
+const REG_PAIRS = [["g1", "g2"], ["g3", "g4"], ["g6", "g7"], ["g13", "g14"], ["g18", "g19"], ["g21", "g22"], ["g29", "g30"], ["g31", "g32"], ["g33", "g34"], ["c3", "c4"], ["s19", "s20"], ["d5", "d6"], ["d7", "d8"], ["d9", "d10"], ["d22", "d23"], ["t12", "t13"], ["n7", "n8"], ["n9", "n10"], ["n16", "n17"], ["st1", "st2"], ["st4", "st5"], ["st7", "st8"], ["st12", "st13"], ["st17", "st18"], ["st20", "st21"]];
+REG_PAIRS.forEach(([f, i]) => { PHRASE_BY_ID[f].pair = i; PHRASE_BY_ID[i].pair = f; });
+
+const CATEGORIES = [
+  { id: "all",        label: "All" },
+  { id: "greetings",  label: "👋 Greetings" },
+  { id: "cafe",       label: "☕ Café & food" },
+  { id: "shopping",   label: "🛍 Shopping" },
+  { id: "directions", label: "🗺 Directions" },
+  { id: "travel",     label: "🚆 Travel" },
+  { id: "daily",      label: "🏠 Daily life" },
+  { id: "smalltalk",  label: "💬 Small talk" },
+  { id: "hotel",      label: "🏨 Hotel" },
+  { id: "health",     label: "🩺 Health & help" }
+];
+
+const CAT_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+/* ===============================================================
+   State (separate storage from German & Spanish)
+   =============================================================== */
+const LS_KEY = "hindiFive.v1";
+const STREAK_MIN = 3;       // minutes needed for a day to count toward the streak
+const MIN_SESSION_SEC = 10; // ended-early sessions shorter than this are discarded
+const INTERVALS = [0, 1, 3, 7, 14, 30]; // days until the next review, by Leitner box 0..5
+const MAX_BOX = INTERVALS.length - 1;
+const LEARNED_BOX = 3;      // box 3+ counts as "learned"
+const MODES = ["mix", "repeat", "recall", "listen", "build"];
+const defaultSettings = {
+  theme: "light",
+  lengthMin: 5,
+  difficulty: "all",
+  voiceName: "",
+  rate: 0.85,
+  known: [],         // legacy: phrase ids marked as known (migrated into srs)
+  srs: {},           // { phraseId: { box, due, seen, hits, last } }
+  mode: "mix",       // mix | repeat | recall | listen | build
+  register: "all",   // all | polite (आप) | casual (तुम)
+  sessions: 0,
+  totalMin: 0,
+  currentDayMin: 0,
+  history: {},
+  lastPracticedDay: ""
+};
+
+let state = loadState();
+
+// Repair odd saved data and fold the old "known" list into the review schedule.
+function normalizeState() {
+  if (!state.srs || typeof state.srs !== "object" || Array.isArray(state.srs)) state.srs = {};
+  if (!MODES.includes(state.mode)) state.mode = "mix";
+  if (!["all", "polite", "casual"].includes(state.register)) state.register = "all";
+  if (Array.isArray(state.known) && state.known.length) {
+    const t = todayKey();
+    for (const id of state.known) {
+      if (PHRASE_BY_ID[id] && !state.srs[id]) {
+        state.srs[id] = { box: LEARNED_BOX, due: addDays(t, INTERVALS[LEARNED_BOX]), seen: 0, hits: 0, last: t };
+      }
+    }
+  }
+  state.known = [];
+}
+normalizeState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return structuredClone(defaultSettings);
+    return Object.assign(structuredClone(defaultSettings), JSON.parse(raw));
+  } catch {
+    return structuredClone(defaultSettings);
+  }
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
+}
+function dayKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function todayKey() {
+  return dayKey(new Date());
+}
+
+/* ===============================================================
+   Theme
+   =============================================================== */
+function applyTheme(theme) {
+  if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
+  const icon = document.getElementById("themeIconTop");
+  if (icon) {
+    if (theme === "dark") {
+      icon.innerHTML = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" stroke="currentColor"/>';
+    } else {
+      icon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+    }
+  }
+  const t = document.getElementById("themeToggle");
+  if (t) {
+    t.classList.toggle("on", theme === "dark");
+    t.setAttribute("aria-checked", theme === "dark" ? "true" : "false");
+  }
+}
+function setTheme(theme) {
+  state.theme = theme;
+  applyTheme(theme);
+  saveState();
+}
+function bindTheme() {
+  document.getElementById("themeToggleTop").addEventListener("click", () => {
+    setTheme(state.theme === "dark" ? "light" : "dark");
+  });
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    setTheme(state.theme === "dark" ? "light" : "dark");
+  });
+  document.getElementById("themeToggle").addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); setTheme(state.theme === "dark" ? "light" : "dark"); }
+  });
+}
+
+/* ===============================================================
+   Routing
+   =============================================================== */
+let activeRoute = "home";
+function go(route) {
+  if (route !== "practice" && session && !session.paused) pauseSession(true);
+  activeRoute = route;
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  const target = document.getElementById(`view-${route}`);
+  if (target) target.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.route === route);
+  });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (route === "home") renderHome();
+  if (route === "practice") { renderPracticePhrase(); renderTimer(); updatePracticeUI(); }
+  if (route === "phrases") renderPhrases();
+  if (route === "settings") renderSettings();
+}
+function bindNav() {
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.addEventListener("click", () => go(b.dataset.route));
+  });
+}
+
+/* ===============================================================
+   Home / Stats
+   =============================================================== */
+function streakCount() {
+  let count = 0;
+  const d = new Date();
+  const todayK = todayKey();
+  const todayHas = (state.history[todayK]?.min || 0) >= STREAK_MIN;
+  if (!todayHas) d.setDate(d.getDate() - 1);
+  while (true) {
+    const k = dayKey(d);
+    const v = state.history[k];
+    if (!v || (v.min||0) < STREAK_MIN) break;
+    count++;
+    d.setDate(d.getDate() - 1);
+  }
+  return count;
+}
+
+function renderHome() {
+  const k = todayKey();
+  const min = +(state.history[k]?.min || 0).toFixed(1);
+  const goal = state.lengthMin;
+  document.getElementById("todayMin").textContent = `${min.toFixed(1)} / ${goal} min`;
+  document.getElementById("todayBar").style.width = `${Math.min(100, (min/goal)*100)}%`;
+  const done = min >= goal;
+  document.getElementById("todaySub").textContent = done
+    ? "🎉 लक्ष्य पूरा! (Goal reached!)"
+    : (min > 0 ? `${(goal-min).toFixed(1)} min to go.` : `Start a ${goal}-minute session to begin.`);
+
+  document.getElementById("statStreak").textContent = streakCount();
+  document.getElementById("statMinutes").textContent = Math.round(state.totalMin);
+  document.getElementById("statPhrases").textContent = learnedCount();
+  renderSrsCard();
+  document.getElementById("statSessions").textContent = state.sessions;
+
+  const cal = document.getElementById("calendar");
+  cal.innerHTML = "";
+  const dayList = [];
+  const today = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    dayList.push(d);
+  }
+  let doneCount = 0;
+  dayList.forEach(d => {
+    const k = dayKey(d);
+    const v = state.history[k];
+    const isToday = (k === todayKey());
+    const el = document.createElement("div");
+    el.className = "day";
+    if (v && (v.min||0) >= STREAK_MIN) { el.classList.add("done"); doneCount++; }
+    if (isToday) el.classList.add("today");
+    el.textContent = d.getDate();
+    el.title = `${k}: ${v ? (v.min.toFixed(1)+" min") : "no practice"}`;
+    cal.appendChild(el);
+  });
+  document.getElementById("calendarCount").textContent = `${doneCount} / 14`;
+
+  const msgs = [
+    "Ready to learn some Hindi today?",
+    "नमस्ते! स्वागत है। (Hello! Welcome.)",
+    "रोज़ पाँच मिनट काफ़ी हैं। (Five minutes a day is enough.)",
+    "हज़ार मील का सफ़र पहले क़दम से शुरू होता है। (A journey of a thousand miles begins with a single step.)",
+    "धीरे-धीरे सीखिए, हिंदी मज़ेदार है। (Learn slowly — Hindi is fun.)"
+  ];
+  const m = msgs[new Date().getDate() % msgs.length];
+  document.getElementById("welcomeMsg").textContent = m;
+}
+
+/* ===============================================================
+   Helpers
+   =============================================================== */
+const byId = id => document.getElementById(id);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// English text without "(formal)" style notes, for quiz answer options.
+function plainEn(p) { return p.en.replace(/\s*\((?:formal|informal|male;[^)]*)\)/gi, "").replace(/\s+/g, " ").trim(); }
+
+/* ===============================================================
+   Which phrases are in play (difficulty + politeness setting)
+   =============================================================== */
+function registerOk(p) {
+  if (state.register === "all" || p.reg === "neutral") return true;
+  return state.register === "polite" ? p.reg === "formal" : p.reg === "informal";
+}
+function eligiblePhrases() {
+  return PHRASES.filter(p => (state.difficulty === "all" || p.diff === state.difficulty) && registerOk(p));
+}
+
+/* ===============================================================
+   Spaced repetition (Leitner boxes)
+   Each phrase has { box 0..5, due 'YYYY-MM-DD', seen, hits, last }.
+   A correct answer on a due card moves it up a box (longer gap);
+   a miss sends it back to box 0. Box >= 3 counts as "learned".
+   =============================================================== */
+function addDays(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  return dayKey(new Date(y, m - 1, d + n));
+}
+function daysUntil(key) {
+  const [y, m, d] = key.split("-").map(Number);
+  const [ty, tm, td] = todayKey().split("-").map(Number);
+  return Math.round((new Date(y, m - 1, d) - new Date(ty, tm - 1, td)) / 86400000);
+}
+function isLearned(id) { const r = state.srs[id]; return !!r && r.box >= LEARNED_BOX; }
+function isDue(id, t = todayKey()) { const r = state.srs[id]; return !!r && r.due <= t; }
+function learnedCount() { return Object.values(state.srs).filter(r => r.box >= LEARNED_BOX).length; }
+
+function ensureSrs(p) {
+  if (!state.srs[p.id]) {
+    const t = todayKey();
+    state.srs[p.id] = { box: 0, due: t, seen: 0, hits: 0, last: t };
+    saveState();
+  }
+  return state.srs[p.id];
+}
+
+function recordResult(p, ok) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  const wasDue = r.due <= t;
+  r.seen++; r.last = t;
+  if (ok) {
+    r.hits++;
+    if (wasDue) r.box = Math.min(MAX_BOX, r.box + 1); // extra practice doesn't speed up the schedule
+  } else {
+    r.box = 0;
+  }
+  if (!ok || wasDue) r.due = addDays(t, INTERVALS[r.box]);
+  saveState();
+}
+
+function scheduleNote(id) {
+  const d = daysUntil(state.srs[id].due);
+  return d <= 0 ? " Coming back later today." : d === 1 ? " See you tomorrow." : ` See you in ${d} days.`;
+}
+
+function toggleKnown(p) {
+  const t = todayKey();
+  const r = ensureSrs(p);
+  if (r.box >= LEARNED_BOX) {
+    r.box = 0; r.due = t;
+    if (session) session.locked.delete(p.id);
+    saveState();
+    showToast(`Moved "${p.hi}" back to learning`);
+    return;
+  }
+  r.box = LEARNED_BOX; r.due = addDays(t, INTERVALS[LEARNED_BOX]); r.last = t;
+  if (session) session.locked.add(p.id);
+  saveState();
+  showToast(`✓ याद है: "${p.hi}". I'll check back in ${INTERVALS[LEARNED_BOX]} days.`, "success");
+}
+
+function srsSummary() {
+  const t = todayKey();
+  let due = 0, fresh = 0, learning = 0, learned = 0;
+  const pool = eligiblePhrases();
+  for (const p of pool) {
+    const r = state.srs[p.id];
+    if (!r) { fresh++; continue; }
+    if (r.due <= t) due++;
+    if (r.box >= LEARNED_BOX) learned++; else learning++;
+  }
+  return { total: pool.length, due, fresh, learning, learned };
+}
+
+function renderSrsCard() {
+  const s = srsSummary();
+  const total = Math.max(1, s.total);
+  const bar = byId("srsBar");
+  bar.children[0].style.width = (s.fresh / total * 100) + "%";
+  bar.children[1].style.width = (s.learning / total * 100) + "%";
+  bar.children[2].style.width = (s.learned / total * 100) + "%";
+  const chip = byId("srsDue");
+  chip.textContent = `${s.due} due`;
+  chip.classList.toggle("muted", s.due === 0);
+  byId("srsSub").textContent = s.due > 0
+    ? `${s.due} ${s.due === 1 ? "phrase is" : "phrases are"} ready to review today.`
+    : (s.fresh > 0 ? "Nothing due. New phrases are waiting." : "All caught up. Nice work!");
+  byId("srsLegend").textContent = `${s.fresh} new · ${s.learning} learning · ${s.learned} learned`;
+}
+
+/* ===============================================================
+   Building a session queue: due reviews first, then new phrases
+   =============================================================== */
+// Round-robin across categories so new phrases aren't all from one topic.
+function varied(arr, n) {
+  const byCat = new Map();
+  for (const p of arr) { if (!byCat.has(p.cat)) byCat.set(p.cat, []); byCat.get(p.cat).push(p); }
+  const lists = shuffle([...byCat.values()]);
+  const out = [];
+  while (out.length < n && lists.some(l => l.length)) {
+    for (const l of lists) { if (l.length && out.length < n) out.push(l.shift()); }
+  }
+  return out;
+}
+
+function buildQueue(exclude = new Set()) {
+  const perSession = Math.max(6, Math.round(state.lengthMin * 4));
+  const t = todayKey();
+  const pool = eligiblePhrases().filter(p => !exclude.has(p.id));
+  const by = (a, b) => state.srs[a.id].due.localeCompare(state.srs[b.id].due) || state.srs[a.id].box - state.srs[b.id].box;
+  const due = pool.filter(p => isDue(p.id, t)).sort(by);
+  const fresh = shuffle(pool.filter(p => !state.srs[p.id]));
+  const later = pool.filter(p => state.srs[p.id] && !isDue(p.id, t)).sort(by);
+  // Always leave room for a few new phrases, even with a big review backlog.
+  const minNew = Math.min(fresh.length, Math.max(2, Math.round(perSession * 0.25)));
+  const picked = due.slice(0, perSession - minNew);
+  picked.push(...varied(fresh, perSession - picked.length));
+  if (picked.length < perSession) picked.push(...later.slice(0, perSession - picked.length)); // extra practice
+  if (!picked.length && exclude.size) return buildQueue();
+  return shuffle(picked).map(p => ({ p }));
+}
+
+/* ===============================================================
+   Practice session
+   Time is measured with Date.now() (not tick counts), so throttled or
+   suspended tabs don't lose minutes, and a paused session doesn't earn any.
+   =============================================================== */
+let session = null;
+// { totalSec, list:[card], index, paused, accMs, resumedAt,
+//   viewed:Set, matched:Set, graded:Map(id->ok), locked:Set, requeued:Set }
+// card = { p, mode, answered, graded, result, feedback, transcript, options, chosen, build, intro }
+let timerHandle = null;
+
+const MODE_LABEL = { repeat: "Listen & repeat", recall: "Recall", listen: "Listening quiz", build: "Word order" };
+const MODE_HINT = {
+  repeat: "Listen, then say it out loud.",
+  recall: "How do you say this in Hindi? Say it, or tap Show answer.",
+  listen: "Listen. What does it mean?",
+  build: "Tap the words in the right order."
+};
+const MODE_HELP = {
+  mix: "Mixes all four, and gets harder as a phrase sticks. New phrases always start with listen & repeat.",
+  repeat: "Hear each phrase and say it back.",
+  recall: "See the English and say the Hindi from memory. New phrases start with listen & repeat.",
+  listen: "Hear the Hindi and pick what it means. New phrases start with listen & repeat.",
+  build: "Put the Hindi words in the right order. New phrases start with listen & repeat."
+};
+
+function currentCard() { return session ? session.list[session.index] : null; }
+
+// Word-order tiles: the spaced words (punctuation such as ।, ? and ! removed). Phrases with fewer
+// than three words have too few tiles and use Recall instead.
+function buildTokens(p) {
+  return p.hi.split(/\s+/).map(w => w.replace(/[।.,!?;:]+/g, "")).filter(Boolean);
+}
+
+// Which exercise a card gets. Unseen phrases are always introduced by listen & repeat.
+function modeFor(p) {
+  const r = state.srs[p.id];
+  if (!r) return "repeat";
+  let m = state.mode;
+  if (m === "mix") {
+    const pool = r.box <= 1 ? ["listen", "listen", "recall"]
+               : r.box <= 3 ? ["recall", "build", "listen"]
+               : ["recall", "build"];
+    m = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (m === "build" && buildTokens(p).length < 3) m = "recall"; // too short to build
+  return m;
+}
+
+function sessionElapsedMs() {
+  if (!session) return 0;
+  return session.accMs + (session.paused ? 0 : Date.now() - session.resumedAt);
+}
+function sessionElapsedSec() { return Math.floor(sessionElapsedMs() / 1000); }
+
+function startSession() {
+  stopTimer();
+  session = {
+    totalSec: state.lengthMin * 60,
+    list: buildQueue(),
+    index: 0,
+    paused: false,
+    accMs: 0,
+    resumedAt: Date.now(),
+    viewed: new Set(),
+    matched: new Set(),
+    graded: new Map(),
+    locked: new Set(),   // phrases whose schedule was already updated this session
+    requeued: new Set()
+  };
+  startTimer();
+  renderTimer();
+  showCard(true);
+}
+
+function pauseSession(announce) {
+  if (!session || session.paused) return;
+  session.accMs += Date.now() - session.resumedAt;
+  session.paused = true;
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  renderTimer();
+  updatePracticeUI();
+  if (announce) showToast("Session paused");
+}
+
+function resumeSession() {
+  if (!session || !session.paused) return;
+  session.paused = false;
+  session.resumedAt = Date.now();
+  renderTimer();
+  renderPracticePhrase();
+  updatePracticeUI();
+}
+
+function startTimer() {
+  if (timerHandle) clearInterval(timerHandle);
+  timerHandle = setInterval(tickTimer, 250);
+}
+function stopTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+
+function tickTimer() {
+  if (!session || session.paused) return;
+  if (sessionElapsedSec() >= session.totalSec) { finishSession(true); return; }
+  renderTimer();
+}
+
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${String(s).padStart(2,"0")}`;
+}
+
+function renderTimer() {
+  const text = byId("timerText");
+  const label = byId("timerLabel");
+  const ring = byId("ringFg");
+  if (!session) {
+    text.textContent = formatTime(state.lengthMin * 60);
+    label.textContent = "Ready";
+    ring.setAttribute("stroke-dashoffset", "314.159");
+    return;
+  }
+  const elapsed = Math.min(sessionElapsedMs() / 1000, session.totalSec);
+  const remaining = Math.max(0, Math.ceil(session.totalSec - elapsed));
+  text.textContent = formatTime(remaining);
+  ring.setAttribute("stroke-dashoffset", String(314.159 * (1 - elapsed / session.totalSec)));
+  label.textContent = session.paused ? "Paused" : (remaining <= 0 ? "पूरा!" : "Speaking");
+}
+
+function renderIdlePanel() {
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => {
+    const on = b.dataset.mode === state.mode;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  byId("modeHelp").textContent = MODE_HELP[state.mode] || "";
+  const s = srsSummary();
+  byId("queueInfo").textContent = s.total
+    ? `${s.due} due for review · ${s.fresh} new ${s.fresh === 1 ? "phrase" : "phrases"} waiting`
+    : "No phrases match your filters. Change them in Settings.";
+}
+
+function updatePracticeUI() {
+  const active = !!session;
+  const paused = active && session.paused;
+  byId("idlePanel").style.display = active ? "none" : "";
+  byId("sessionControls").style.display = active ? "" : "none";
+  byId("pauseBtn").textContent = paused ? "▶ Resume" : "⏸ Pause";
+  ["btnSpeak", "btnSlow", "btnMic", "btnKnown", "btnReveal", "btnAgain", "btnGood", "prevBtn", "nextBtn"].forEach(id => {
+    byId(id).disabled = !active || paused;
+  });
+  if (paused) document.querySelectorAll("#optionsArea button, #buildArea button").forEach(b => { b.disabled = true; });
+  byId("practiceSub").textContent = !active
+    ? "Pick a mode and press Start. The timer only runs while you practice."
+    : (paused ? "Paused. Press Resume to continue." : "Listen, repeat, and feel the rhythm.");
+  if (!active) renderIdlePanel();
+}
+
+/* ---------- Card rendering ---------- */
+function showCard(autoplay) {
+  renderPracticePhrase();
+  updatePracticeUI();
+  if (autoplay && session) {
+    const c = currentCard();
+    if (c && (c.mode === "repeat" || c.mode === "listen")) speakCurrent("normal");
+  }
+}
+
+function renderPracticePhrase() {
+  const hideAlso = ["modeChip", "regBadge", "phrasePrompt", "phraseRom", "phrasePron", "phraseEn", "phrasePair", "modeHint",
+                    "optionsArea", "buildArea", "audioRow", "recallRow", "gradeRow", "transcript", "feedback"];
+  if (!session) {
+    hideAlso.forEach(id => { byId(id).hidden = true; });
+    byId("phraseCategory").textContent = "—";
+    byId("phraseHi").hidden = false;
+    byId("phraseHi").textContent = "Press Start to begin";
+    byId("phraseProgress").textContent = "Phrase 0 / 0";
+    byId("phraseDots").innerHTML = "";
+    byId("btnKnown").classList.remove("active");
+    return;
+  }
+  const card = currentCard();
+  const p = card.p;
+  if (!card.mode) {
+    card.mode = modeFor(p);
+    if (card.mode === "repeat" && !state.srs[p.id]) { ensureSrs(p); card.intro = true; }
+  }
+  session.viewed.add(p.id);
+  const m = card.mode, ans = !!card.answered;
+  const showDe = m === "repeat" || ans;
+
+  byId("phraseCategory").textContent = CAT_LABEL[p.cat] || p.cat;
+  const chip = byId("modeChip");
+  chip.hidden = false;
+  chip.textContent = (m === "repeat" && card.intro) ? "New phrase · listen & repeat" : MODE_LABEL[m];
+  const badge = byId("regBadge");
+  badge.hidden = p.reg === "neutral";
+  badge.className = "reg-badge " + p.reg;
+  badge.textContent = p.reg === "formal" ? "आप · polite" : "तुम · casual";
+
+  const prompt = byId("phrasePrompt");
+  prompt.hidden = !(m === "recall" || m === "build");
+  prompt.textContent = p.en;
+  const de = byId("phraseHi"); de.hidden = !showDe; de.textContent = p.hi;
+  const rom = byId("phraseRom"); rom.hidden = !showDe; rom.textContent = p.rom;
+  const pr = byId("phrasePron"); pr.hidden = !showDe; pr.textContent = p.pron ? `"${p.pron}"` : "";
+  const en = byId("phraseEn"); en.hidden = !(m === "repeat" || (m === "listen" && ans)); en.textContent = p.en;
+
+  // The other form of the same phrase (polite <-> casual). Hidden until the answer is visible.
+  const pair = byId("phrasePair");
+  const pp = p.pair ? PHRASE_BY_ID[p.pair] : null;
+  pair.hidden = !(showDe && pp);
+  if (pp) {
+    pair.dataset.id = pp.id;
+    pair.replaceChildren();
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = (pp.reg === "informal" ? "Casual (तुम): " : "Polite (आप): ");
+    const txt = document.createElement("span");
+    txt.lang = "hi"; txt.textContent = pp.hi;
+    const romEl = document.createElement("span");
+    romEl.textContent = " · " + pp.rom;
+    pair.append(lbl, txt, romEl, " 🔊");
+  }
+
+  const hint = byId("modeHint");
+  hint.hidden = ans && m !== "repeat";
+  hint.textContent = MODE_HINT[m];
+
+  byId("optionsArea").hidden = m !== "listen";
+  if (m === "listen") renderOptions(card);
+  byId("buildArea").hidden = m !== "build";
+  if (m === "build") renderBuild(card);
+
+  const vSpeak = showDe || m === "listen";
+  const vMic = m === "repeat" || (m === "recall" && !ans);
+  const vKnown = m === "repeat";
+  byId("btnSpeak").hidden = !vSpeak;
+  byId("btnSlow").hidden = !vSpeak;
+  byId("btnMic").hidden = !vMic;
+  byId("btnKnown").hidden = !vKnown;
+  byId("audioRow").hidden = !(vSpeak || vMic || vKnown);
+  byId("btnKnown").classList.toggle("active", isLearned(p.id));
+  byId("recallRow").hidden = !(m === "recall" && !ans);
+  byId("gradeRow").hidden = !(m === "recall" && ans && !card.graded);
+
+  const tr = byId("transcript");
+  tr.hidden = !(m === "repeat" || m === "recall");
+  if (card.transcript) {
+    tr.textContent = card.transcript.text;
+    tr.className = "transcript mt-2 " + card.transcript.cls;
+  } else {
+    tr.textContent = m === "recall" ? "Say it out loud with the mic 🎤, or tap Show answer." : "Tap the mic 🎤 and speak the Hindi phrase.";
+    tr.className = "transcript mt-2";
+  }
+  const fb = byId("feedback");
+  fb.hidden = !card.feedback;
+  if (card.feedback) { fb.textContent = card.feedback.text; fb.className = "feedback " + card.feedback.cls; }
+
+  byId("phraseProgress").textContent = `Phrase ${session.index + 1} / ${session.list.length}`;
+  renderPracticeDots();
+}
+
+function renderPracticeDots() {
+  const dots = byId("phraseDots");
+  if (!session || !dots) return;
+  dots.innerHTML = "";
+  for (let i = 0; i < session.list.length; i++) {
+    const s = document.createElement("span");
+    if (i < session.index) s.classList.add("done");
+    dots.appendChild(s);
+  }
+}
+
+/* ---------- Grading ---------- */
+function requeue(card, offset) {
+  if (!session || session.requeued.has(card.p.id)) return;
+  session.requeued.add(card.p.id);
+  const at = Math.min(session.list.length, session.index + 1 + offset);
+  session.list.splice(at, 0, { p: card.p });
+}
+
+// Only the first result for a phrase in a session changes its schedule.
+function gradeCard(card, ok) {
+  if (!session || card.graded) return;
+  card.graded = true;
+  card.result = ok;
+  const id = card.p.id;
+  let note = "";
+  if (!session.locked.has(id)) {
+    session.locked.add(id);
+    recordResult(card.p, ok);
+    if (ok) note = scheduleNote(id);
+  }
+  if (!session.graded.has(id)) session.graded.set(id, ok);
+  card.feedback = ok ? { text: "✓ Correct!" + note, cls: "success" }
+                     : { text: "✗ Not quite. We'll practice it again soon.", cls: "error" };
+  if (!ok) requeue(card, 4);
+}
+
+function selfGrade(ok) {
+  const c = currentCard();
+  if (!session || session.paused || !c || !c.answered || c.graded) return;
+  gradeCard(c, ok);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+function revealCard(card) {
+  if (!session || session.paused || card.answered) return;
+  card.answered = true;
+  renderPracticePhrase(); updatePracticeUI();
+  speakCurrent("normal");
+}
+
+// Called by the mic matcher when the spoken phrase matches.
+function onMicPass(card) {
+  if (!session || card !== currentCard()) return;
+  if (card.mode === "recall" && !card.answered) { card.answered = true; gradeCard(card, true); }
+  else if (card.mode === "repeat") gradeCard(card, true);
+  else return;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Listening quiz ---------- */
+function makeOptions(p) {
+  const base = plainEn(p).toLowerCase();
+  const bad = PHRASES.filter(q => q.id !== p.id && q.id !== p.pair && plainEn(q).toLowerCase() !== base);
+  const same = shuffle(bad.filter(q => q.cat === p.cat));
+  const other = shuffle(bad.filter(q => q.cat !== p.cat));
+  const seen = new Set([base]);
+  const picks = [];
+  for (const q of [...same.slice(0, 2), ...other, ...same.slice(2)]) {
+    const k = plainEn(q).toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k); picks.push(q);
+    if (picks.length === 3) break;
+  }
+  return shuffle([{ text: plainEn(p), correct: true }, ...picks.map(q => ({ text: plainEn(q), correct: false }))]);
+}
+
+function renderOptions(card) {
+  const box = byId("optionsArea");
+  if (!card.options) card.options = makeOptions(card.p);
+  box.replaceChildren();
+  card.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = o.text;
+    if (card.answered) {
+      b.disabled = true;
+      if (o.correct) b.classList.add("correct");
+      else if (i === card.chosen) b.classList.add("wrong");
+    }
+    b.addEventListener("click", () => chooseOption(card, i));
+    box.appendChild(b);
+  });
+}
+
+function chooseOption(card, i) {
+  if (!session || session.paused || card.answered) return;
+  card.chosen = i;
+  card.answered = true;
+  gradeCard(card, !!card.options[i].correct);
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Word order ---------- */
+function makeBuild(p) {
+  const orig = buildTokens(p).map((t, i) => ({ t, orig: i }));
+  let toks = shuffle(orig);
+  for (let k = 0; k < 6 && toks.every((x, i) => x.orig === i); k++) toks = shuffle(orig);
+  return { toks, answer: [], attempts: 0, wrong: false };
+}
+
+function renderBuild(card) {
+  if (!card.build) card.build = makeBuild(card.p);
+  const b = card.build;
+  const ansBox = byId("buildAnswer"), bank = byId("buildBank");
+  ansBox.replaceChildren(); bank.replaceChildren();
+  ansBox.dataset.empty = b.answer.length ? "" : "1";
+  ansBox.classList.toggle("ok", !!card.answered && !b.revealed);
+  ansBox.classList.toggle("wrong", b.wrong && !card.answered);
+  b.answer.forEach(idx => {
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok"; t.lang = "hi";
+    t.textContent = b.toks[idx].t;
+    t.disabled = !!card.answered;
+    t.addEventListener("click", () => buildRemove(card, idx));
+    ansBox.appendChild(t);
+  });
+  b.toks.forEach((tok, idx) => {
+    const used = b.answer.includes(idx);
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "tok" + (used ? " ghost" : ""); t.lang = "hi";
+    t.textContent = tok.t;
+    t.disabled = used || !!card.answered;
+    t.addEventListener("click", () => buildAdd(card, idx));
+    bank.appendChild(t);
+  });
+  byId("buildActions").hidden = !!card.answered;
+  byId("btnCheck").disabled = !!card.answered || b.answer.length !== b.toks.length;
+  byId("btnClear").disabled = !!card.answered || !b.answer.length;
+}
+
+function buildAdd(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  if (!b.answer.includes(idx)) b.answer.push(idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function buildRemove(card, idx) {
+  if (!session || session.paused || card.answered) return;
+  const b = card.build;
+  b.answer = b.answer.filter(i => i !== idx);
+  b.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+function clearBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  card.build.answer = []; card.build.wrong = false;
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+// The first check decides the schedule. A wrong first check can be retried once;
+// a second wrong check shows the correct order.
+function checkBuild(card) {
+  if (!session || session.paused || card.answered || !card.build) return;
+  const b = card.build;
+  if (b.answer.length !== b.toks.length) return;
+  b.attempts++;
+  const got = b.answer.map(i => b.toks[i].t).join(" ");
+  const ok = fold(normalizeHindi(got)) === fold(normalizeHindi(card.p.hi));
+  if (ok) {
+    card.answered = true;
+    if (b.attempts === 1) gradeCard(card, true);
+    else card.feedback = { text: "✓ That's it. This one will come back soon.", cls: "success" };
+    renderPracticePhrase(); updatePracticeUI();
+    speakCurrent("normal");
+    return;
+  }
+  if (b.attempts === 1) {
+    gradeCard(card, false);
+    card.feedback = { text: "✗ Not quite. Try once more.", cls: "error" };
+    b.wrong = true;
+  } else {
+    card.answered = true;
+    b.revealed = true;
+    b.answer = b.toks.map((t, i) => i).sort((x, y) => b.toks[x].orig - b.toks[y].orig);
+    card.feedback = { text: "✗ Here's the correct order.", cls: "error" };
+    speakCurrent("normal");
+  }
+  renderPracticePhrase(); updatePracticeUI();
+}
+
+/* ---------- Navigation ---------- */
+function nextPhrase() {
+  if (!session || session.paused) return;
+  const card = currentCard();
+  // A new phrase that wasn't recalled yet comes back soon for a quick memory check.
+  if (card.intro && !session.locked.has(card.p.id) && state.mode !== "repeat") requeue(card, 5);
+  if (session.index < session.list.length - 1) {
+    session.index++;
+    showCard(true);
+  } else if (sessionElapsedSec() >= session.totalSec - 5) {
+    finishSession(true);
+  } else {
+    // End of the queue with time left: build another batch, skipping what was just practiced.
+    const more = buildQueue(new Set(session.graded.keys()));
+    if (!more.length) { finishSession(true); return; }
+    session.list = more;
+    session.index = 0;
+    showToast("और वाक्य! (More phrases!) ✨");
+    showCard(true);
+  }
+}
+function prevPhrase() {
+  if (!session || session.paused) return;
+  session.index = Math.max(0, session.index - 1);
+  showCard(false);
+}
+
+function endSessionEarly() {
+  if (!session) { go("home"); return; }
+  finishSession(false);
+}
+
+function finishSession(completed) {
+  if (!session) return;
+  const s = session;
+  const elapsedMs = Math.min(sessionElapsedMs(), s.totalSec * 1000);
+  const sec = Math.floor(elapsedMs / 1000);
+  stopTimer();
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  try { if (recognizing && recognition) recognition.abort(); } catch {}
+  session = null;
+
+  // Don't count accidental sessions.
+  if (!completed && sec < MIN_SESSION_SEC) {
+    renderPracticePhrase(); renderTimer(); updatePracticeUI();
+    showToast(`Session under ${MIN_SESSION_SEC} s, so it wasn't counted`);
+    go("home");
+    return;
+  }
+
+  const practicedMinutes = elapsedMs / 60000;
+  const k = todayKey();
+  const oldHist = state.history[k] || { min: 0, done: false };
+  state.history[k] = {
+    min: +(oldHist.min + practicedMinutes).toFixed(2),
+    done: (oldHist.min + practicedMinutes) >= state.lengthMin
+  };
+  state.totalMin = +(state.totalMin + practicedMinutes).toFixed(2);
+  state.sessions += 1;
+  state.lastPracticedDay = k;
+  saveState();
+
+  renderPracticePhrase(); renderTimer(); updatePracticeUI();
+
+  let correct = 0;
+  s.graded.forEach(v => { if (v) correct++; });
+  const reachedGoal = (state.history[k].min >= state.lengthMin);
+  const title = reachedGoal
+    ? (completed ? "🎉 लक्ष्य पूरा!" : "✅ पूरा हुआ (Done)")
+    : "Session ended";
+  const body = `You practiced for <strong>${practicedMinutes.toFixed(1)} min</strong> and saw <strong>${s.viewed.size}</strong> phrases.` +
+               (s.graded.size ? `<br>Reviewed <strong>${s.graded.size}</strong>, <strong>${correct}</strong> correct.` : "") + `<br>` +
+               (reachedGoal
+                 ? `Streak is now <strong>${streakCount()} days</strong>! शाबाश! (Keep it up!)`
+                 : `Today's progress: <strong>${state.history[k].min.toFixed(1)} / ${state.lengthMin} min</strong>.`);
+  showModal(title, body, "Back to home", "Keep practicing",
+    () => go("home"),
+    () => { go("practice"); startSession(); },
+    false);
+  if (reachedGoal && practicedMinutes >= state.lengthMin * 0.9) launchConfetti();
+  renderHome();
+}
+
+/* ===============================================================
+   Speech synthesis — Hindi voice (hi-IN)
+   =============================================================== */
+let voices = [];
+function loadVoices() {
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices().filter(v => /^hi([-_]|$)/i.test(v.lang)) : [];
+  return voices;
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    loadVoices();
+    populateVoices();
+  };
+}
+
+function speak(text, opts = {}) {
+  if (!window.speechSynthesis) {
+    showToast("Speech not supported on this browser", "error");
+    return;
+  }
+  try { window.speechSynthesis.cancel(); } catch {}
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "hi-IN";
+  u.rate = opts.rate ?? state.rate;
+  u.pitch = 1.0;
+  let v = voices.find(v => v.name === state.voiceName);
+  if (!v) v = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("hi"));
+  if (v) u.voice = v;
+  u.onerror = () => {};
+  window.speechSynthesis.speak(u);
+}
+
+function speakCurrent(mode) {
+  if (!session) return;
+  const card = currentCard();
+  if (!card) return;
+  speak(card.p.hi, { rate: mode === "slow" ? 0.55 : state.rate });
+}
+
+/* ===============================================================
+   Speech recognition — Hindi STT (hi-IN)
+   =============================================================== */
+let recognition = null;
+let recognizing = false;
+
+function setupRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = "hi-IN";
+  r.interimResults = true;
+  r.continuous = false;
+  r.maxAlternatives = 3;
+  return r;
+}
+
+// Normalize Hindi for matching: composed (NFC) text, Devanagari and Arabic numerals turned into
+// Hindi number words (speech-to-text often returns "3 बजे" for तीन बजे), "wifi" written in Latin letters
+// mapped to the Devanagari spelling, and whitespace/punctuation (including the danda ।) dropped.
+const HI_NUM = ["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ","दस",
+  "ग्यारह","बारह","तेरह","चौदह","पंद्रह","सोलह","सत्रह","अठारह","उन्नीस","बीस",
+  "इक्कीस","बाईस","तेईस","चौबीस","पच्चीस","छब्बीस","सत्ताईस","अट्ठाईस","उनतीस","तीस",
+  "इकतीस","बत्तीस","तैंतीस","चौंतीस","पैंतीस","छत्तीस","सैंतीस","अड़तीस","उनतालीस","चालीस",
+  "इकतालीस","बयालीस","तैंतालीस","चौवालीस","पैंतालीस","छियालीस","सैंतालीस","अड़तालीस","उनचास","पचास",
+  "इक्यावन","बावन","तिरपन","चौवन","पचपन","छप्पन","सत्तावन","अट्ठावन","उनसठ","साठ",
+  "इकसठ","बासठ","तिरसठ","चौंसठ","पैंसठ","छियासठ","सड़सठ","अड़सठ","उनहत्तर","सत्तर",
+  "इकहत्तर","बहत्तर","तिहत्तर","चौहत्तर","पचहत्तर","छिहत्तर","सतहत्तर","अठहत्तर","उनासी","अस्सी",
+  "इक्यासी","बयासी","तिरासी","चौरासी","पचासी","छियासी","सत्तासी","अट्ठासी","नवासी","नब्बे",
+  "इक्यानवे","बानवे","तिरानवे","चौरानवे","पंचानवे","छियानवे","सत्तानवे","अट्ठानवे","निन्यानवे","सौ"];
+function numToHi(n) { return (n >= 0 && n < HI_NUM.length) ? HI_NUM[n] : String(n); }
+const DEV_DIGITS = "०१२३४५६७८९";
+function normalizeHindi(s) {
+  return s.normalize("NFC").toLowerCase()
+    .replace(/[०-९]/g, d => String(DEV_DIGITS.indexOf(d)))
+    .replace(/wi[\s-]?fi/g, "वाईफ़ाई")
+    .replace(/\d{1,3}/g, d => numToHi(+d))
+    .replace(/[\s.,!?;:'"’‘“”()\-–—…·।॥]/g, "");
+}
+// Speech-to-text spells Hindi in several equally valid ways, so both the heard text and the target are
+// folded before comparing: nukta dots (क़ ज़ फ़), chandrabindu vs anusvara (हूँ / हूं), and long vs
+// short ि/ी and ु/ू. Vowel length is not something a recognizer can judge reliably.
+function fold(s) {
+  return s.normalize("NFD")
+    .replace(/\u093C/g, "")
+    .replace(/\u0901/g, "\u0902")
+    .replace(/\u0940/g, "\u093F").replace(/\u0942/g, "\u0941")
+    .replace(/\u0908/g, "\u0907").replace(/\u090A/g, "\u0909")
+    .normalize("NFC");
+}
+
+// Longest common subsequence of heard vs wanted characters; `hit` holds the wanted indices matched.
+function lcsAlign(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] + 1 : Math.max(dp[i-1][j], dp[i][j-1]);
+    }
+  }
+  const hit = new Set();
+  let i = m, j = n;
+  while (i > 0 && j > 0) {
+    if (a[i-1] === b[j-1]) { hit.add(j - 1); i--; j--; }
+    else if (dp[i-1][j] >= dp[i][j-1]) i--;
+    else j--;
+  }
+  return { len: dp[m][n], hit };
+}
+
+// Score what was heard against the target phrase, in order.
+//   recall    = share of the target's characters that were said
+//   precision = share of the spoken characters that belong to the target
+// Pass needs both: saying only आप doesn't pass आप कैसे हैं?, and neither does a long
+// sentence that happens to contain it. `missed` lists the words that were mostly missing.
+function scoreAttempt(heardRaw, targetRaw) {
+  const prep = s => [...fold(normalizeHindi(s))];
+  const heard = prep(heardRaw);
+  const words = targetRaw.split(/\s+/)
+    .map(w => ({ show: w.replace(/[।॥.,!?;:'"’‘“”()…]+/g, ""), code: prep(w) }))
+    .filter(w => w.code.length);
+  const want = [], owner = [];
+  words.forEach((w, wi) => w.code.forEach(ch => { want.push(ch); owner.push(wi); }));
+  const { len, hit } = lcsAlign(heard, want);
+  const cover = words.map(() => 0);
+  hit.forEach(k => { cover[owner[k]]++; });
+  const missed = words.filter((w, wi) => cover[wi] / w.code.length < 0.7).map(w => w.show);
+  const recall = want.length ? len / want.length : 0;
+  const precision = heard.length ? len / heard.length : 0;
+  return { recall, precision, missed, pass: recall >= 0.75 && precision >= 0.5 };
+}
+
+function startListening() {
+  if (!session || session.paused) return;
+  if (!recognition) recognition = setupRecognition();
+  if (!recognition) {
+    showToast("Speech recognition not supported here. You can still listen and repeat aloud 🙏", "error");
+    return;
+  }
+  if (recognizing) return;
+  const sess = session;
+  const card = currentCard();
+  const target = card.p;
+  const transcript = document.getElementById("transcript");
+  const micBtn = document.getElementById("btnMic");
+  transcript.className = "transcript mt-2";
+  transcript.textContent = "Listening…";
+  micBtn.classList.add("listening");
+  recognizing = true;
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const res = event.results[i];
+      if (!res.isFinal) { interim += res[0].transcript; continue; }
+      // Final result: keep the best of the recognizer's alternatives.
+      let best = null, bestText = "";
+      for (let j = 0; j < res.length; j++) {
+        const sc = scoreAttempt(res[j].transcript, target.hi);
+        if (!best || (sc.recall + sc.precision) > (best.recall + best.precision)) {
+          best = sc; bestText = res[j].transcript;
+        }
+      }
+      if (sess !== session) return;
+      let text, cls;
+      if (best && best.pass) {
+        text = `✓ "${bestText.trim()}"`; cls = "success";
+        sess.matched.add(target.id);
+      } else {
+        const miss = best && best.missed.length ? ` (missing: ${best.missed.join(" ")})` : "";
+        text = `Heard: "${bestText.trim()}"${miss}. Try again.`; cls = "error";
+      }
+      card.transcript = { text, cls };
+      if (card === currentCard()) {
+        transcript.className = "transcript mt-2 " + cls;
+        transcript.textContent = text;
+      }
+      if (cls === "success") onMicPass(card);
+      return;
+    }
+    if (interim && card === currentCard()) transcript.textContent = interim;
+  };
+  recognition.onerror = (e) => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+    if (e.error === "aborted") return; // we aborted it (pause / end of session)
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      showToast("Microphone access blocked. Check browser permissions.", "error");
+    } else if (e.error === "no-speech") {
+      showToast("No speech detected. Try again.", "error");
+    } else {
+      showToast("Mic error: " + e.error, "error");
+    }
+  };
+  recognition.onend = () => {
+    recognizing = false;
+    micBtn.classList.remove("listening");
+  };
+  try { recognition.start(); } catch { recognizing = false; micBtn.classList.remove("listening"); }
+}
+
+/* ===============================================================
+   Practice binders
+   =============================================================== */
+function bindPractice() {
+  document.getElementById("startPracticeBtn").addEventListener("click", () => {
+    go("practice");
+    if (!session) startSession(); else resumeSession();
+  });
+  document.getElementById("startSessionBtn").addEventListener("click", () => startSession());
+  document.getElementById("pauseBtn").addEventListener("click", () => {
+    if (!session) return;
+    if (session.paused) resumeSession(); else pauseSession(false);
+  });
+
+  document.getElementById("btnSpeak").addEventListener("click", () => speakCurrent("normal"));
+  document.getElementById("btnSlow").addEventListener("click", () => speakCurrent("slow"));
+  document.getElementById("btnMic").addEventListener("click", () => startListening());
+  byId("btnKnown").addEventListener("click", () => {
+    const card = currentCard();
+    if (!session || session.paused || !card) return;
+    toggleKnown(card.p);
+    renderPracticePhrase(); updatePracticeUI();
+  });
+  byId("btnReveal").addEventListener("click", () => { const c = currentCard(); if (c) revealCard(c); });
+  byId("btnGood").addEventListener("click", () => selfGrade(true));
+  byId("btnAgain").addEventListener("click", () => selfGrade(false));
+  byId("btnCheck").addEventListener("click", () => { const c = currentCard(); if (c) checkBuild(c); });
+  byId("btnClear").addEventListener("click", () => { const c = currentCard(); if (c) clearBuild(c); });
+  const playPair = () => { const p = PHRASE_BY_ID[byId("phrasePair").dataset.id]; if (p) speak(p.hi); };
+  byId("phrasePair").addEventListener("click", playPair);
+  byId("phrasePair").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); playPair(); } });
+  document.querySelectorAll("#modePicker [data-mode]").forEach(b => b.addEventListener("click", () => {
+    state.mode = b.dataset.mode; saveState(); renderIdlePanel();
+  }));
+  document.getElementById("nextBtn").addEventListener("click", nextPhrase);
+  document.getElementById("prevBtn").addEventListener("click", prevPhrase);
+  document.getElementById("endSessionBtn").addEventListener("click", endSessionEarly);
+}
+
+/* ===============================================================
+   Phrases library
+   =============================================================== */
+let currentCat = "all";
+
+// Lower-case, strip accents from Latin letters and nukta dots from Devanagari, keep text composed.
+function foldSearch(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f\u093C]/g, "").normalize("NFC");
+}
+
+// Phrases that pass the politeness + difficulty settings and the search box (before the category filter).
+function libraryMatches() {
+  const q = foldSearch((document.getElementById("searchInput").value || "").trim());
+  let items = eligiblePhrases();
+  if (q) items = items.filter(p =>
+    foldSearch(p.hi).includes(q) || foldSearch(p.rom).includes(q) || foldSearch(p.en).includes(q) || foldSearch(p.pron).includes(q)
+  );
+  return items;
+}
+
+// One button per category, each with the number of phrases it holds right now.
+function renderCategoryBar(matches = libraryMatches()) {
+  const bar = document.getElementById("categoryBar");
+  bar.innerHTML = "";
+  const counts = {};
+  matches.forEach(p => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+  CATEGORIES.forEach(c => {
+    const n = c.id === "all" ? matches.length : (counts[c.id] || 0);
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.className = "cat-pill" + (c.id === currentCat ? " active" : "") + (n === 0 ? " empty" : "");
+    pill.setAttribute("aria-pressed", c.id === currentCat ? "true" : "false");
+    pill.append(c.label + " ");
+    const badge = document.createElement("span");
+    badge.className = "count";
+    badge.textContent = n;
+    pill.appendChild(badge);
+    pill.addEventListener("click", () => { currentCat = c.id; renderPhrases(); });
+    bar.appendChild(pill);
+  });
+}
+
+function phraseRow(p) {
+  const row = document.createElement("div");
+  row.className = "phrase-item";
+  const r = state.srs[p.id];
+  const badge = p.reg === "neutral" ? "" : `<span class="reg-badge ${p.reg}">${p.reg === "formal" ? "आप" : "तुम"}</span>`;
+  const status = !r ? "" : (r.box >= LEARNED_BOX ? '<span class="status learned">✓ learned</span>' : '<span class="status">learning</span>');
+  row.innerHTML = `
+    <div class="text">
+      <div class="hi" lang="hi">${escapeHtml(p.hi)}</div>
+      <div class="rom">${escapeHtml(p.rom)}</div>
+      <div class="en">${escapeHtml(p.en)}</div>
+      <div class="pron">${escapeHtml(p.pron)}</div>
+      ${(badge || status) ? `<div class="meta">${badge}${status}</div>` : ""}
+    </div>
+    <button class="audio-btn" aria-label="Play"><svg viewBox="0 0 24 24" fill="none"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/></svg></button>
+  `;
+  row.addEventListener("click", () => speak(p.hi));
+  return row;
+}
+
+function renderPhrases() {
+  if (!document.getElementById("phraseList")) return;
+  const matches = libraryMatches();
+  renderCategoryBar(matches);
+  const listEl = document.getElementById("phraseList");
+  listEl.innerHTML = "";
+  const items = currentCat === "all" ? matches : matches.filter(p => p.cat === currentCat);
+  if (items.length === 0) {
+    listEl.innerHTML = '<div class="empty">No phrases match. Try a different search or check your Politeness and difficulty settings.</div>';
+    return;
+  }
+  // Group the phrases under a heading for each category, in the same order as the buttons above.
+  CATEGORIES.filter(c => c.id !== "all").forEach(c => {
+    const group = items.filter(p => p.cat === c.id);
+    if (!group.length) return;
+    const h = document.createElement("h2");
+    h.className = "cat-header";
+    const name = document.createElement("span");
+    name.textContent = c.label;
+    const num = document.createElement("span");
+    num.className = "n";
+    num.textContent = `${group.length} ${group.length === 1 ? "phrase" : "phrases"}`;
+    h.append(name, num);
+    listEl.appendChild(h);
+    group.forEach(p => listEl.appendChild(phraseRow(p)));
+  });
+}
+
+function escapeHtml(s) {
+  return (s == null ? "" : String(s)).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+
+/* ===============================================================
+   Settings
+   =============================================================== */
+function populateVoices() {
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  const previous = sel.value || state.voiceName;
+  sel.innerHTML = "";
+  const optAuto = document.createElement("option");
+  optAuto.value = ""; optAuto.textContent = voices.length ? `Auto (${voices.length} Hindi voices)` : "No Hindi voices available";
+  sel.appendChild(optAuto);
+  voices.forEach(v => {
+    const o = document.createElement("option");
+    o.value = v.name;
+    o.textContent = `${v.name} (${v.lang})`;
+    sel.appendChild(o);
+  });
+  if (previous && [...sel.options].some(o => o.value === previous)) sel.value = previous;
+  else sel.value = "";
+}
+
+function renderSettings() {
+  document.getElementById("lengthSelect").value = String(state.lengthMin);
+  document.getElementById("difficultySelect").value = state.difficulty;
+  document.getElementById("registerSelect").value = state.register;
+  document.getElementById("rateSelect").value = String(state.rate);
+  populateVoices();
+}
+
+function exportProgress() {
+  const payload = { app: "hindiFive", version: 1, exported: new Date().toISOString(), state };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `hindi-five-backup-${todayKey()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Backup downloaded", "success");
+}
+
+// Validate an imported backup field by field; never trust the file's shape.
+function sanitizeImported(raw) {
+  const src = raw && typeof raw === "object" && raw.state ? raw.state : raw;
+  if (!src || typeof src !== "object" || Array.isArray(src)) return null;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const num = v => (Number.isFinite(+v) && +v >= 0) ? +v : 0;
+  const ids = new Set(PHRASES.map(p => p.id));
+  const out = structuredClone(defaultSettings);
+  if (src.theme === "dark" || src.theme === "light") out.theme = src.theme;
+  if ([3, 5, 7, 10].includes(+src.lengthMin)) out.lengthMin = +src.lengthMin;
+  if (["all", "beginner", "intermediate"].includes(src.difficulty)) out.difficulty = src.difficulty;
+  if (typeof src.voiceName === "string") out.voiceName = src.voiceName.slice(0, 200);
+  if ([0.7, 0.9, 1.1].includes(+src.rate)) out.rate = +src.rate;
+  if (Array.isArray(src.known)) out.known = [...new Set(src.known.filter(id => ids.has(id)))];
+  if (["all", "polite", "casual"].includes(src.register)) out.register = src.register;
+  if (MODES.includes(src.mode)) out.mode = src.mode;
+  if (src.srs && typeof src.srs === "object" && !Array.isArray(src.srs)) {
+    for (const [id, r] of Object.entries(src.srs)) {
+      if (!ids.has(id) || !r || typeof r !== "object") continue;
+      const box = Math.floor(+r.box);
+      if (!(box >= 0 && box <= MAX_BOX)) continue;
+      out.srs[id] = {
+        box,
+        due: DATE_RE.test(r.due) ? r.due : todayKey(),
+        seen: Math.floor(num(r.seen)),
+        hits: Math.floor(num(r.hits)),
+        last: DATE_RE.test(r.last) ? r.last : ""
+      };
+    }
+  }
+  out.sessions = Math.floor(num(src.sessions));
+  out.totalMin = +num(src.totalMin).toFixed(2);
+  if (src.history && typeof src.history === "object") {
+    for (const [k, v] of Object.entries(src.history)) {
+      if (DATE_RE.test(k) && v && typeof v === "object") out.history[k] = { min: +num(v.min).toFixed(2), done: !!v.done };
+    }
+  }
+  if (typeof src.lastPracticedDay === "string" && DATE_RE.test(src.lastPracticedDay)) out.lastPracticedDay = src.lastPracticedDay;
+  return out;
+}
+
+function importProgress(file) {
+  const reader = new FileReader();
+  reader.onerror = () => showToast("Couldn't read that file", "error");
+  reader.onload = () => {
+    let parsed = null;
+    try { parsed = JSON.parse(reader.result); } catch {}
+    const clean = sanitizeImported(parsed);
+    if (!clean) { showToast("That isn't a valid Hindi Five backup", "error"); return; }
+    showModal(
+      "Restore this backup?",
+      `It contains <strong>${clean.sessions}</strong> sessions, <strong>${Math.round(clean.totalMin)}</strong> minutes and <strong>${Object.values(clean.srs).filter(r => r.box >= LEARNED_BOX).length + clean.known.filter(id => !clean.srs[id]).length}</strong> learned phrases. This replaces your current progress and settings.`,
+      "Cancel", "Restore",
+      () => {},
+      () => {
+        stopTimer(); session = null;
+        state = clean;
+        normalizeState();
+        saveState();
+        applyTheme(state.theme);
+        renderHome(); renderSettings();
+        showToast("Backup restored", "success");
+      }
+    );
+  };
+  reader.readAsText(file);
+}
+
+function bindSettings() {
+  document.getElementById("exportBtn").addEventListener("click", exportProgress);
+  document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+  document.getElementById("importFile").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importProgress(f);
+    e.target.value = "";
+  });
+  document.getElementById("lengthSelect").addEventListener("change", e => {
+    state.lengthMin = parseInt(e.target.value, 10) || 5;
+    saveState();
+    showToast(`Session length: ${state.lengthMin} min`);
+  });
+  document.getElementById("difficultySelect").addEventListener("change", e => {
+    state.difficulty = e.target.value;
+    saveState();
+  });
+  document.getElementById("registerSelect").addEventListener("change", e => {
+    state.register = e.target.value;
+    saveState();
+  });
+  document.getElementById("rateSelect").addEventListener("change", e => {
+    state.rate = parseFloat(e.target.value);
+    saveState();
+  });
+  document.getElementById("voiceSelect").addEventListener("change", e => {
+    state.voiceName = e.target.value;
+    saveState();
+  });
+  document.getElementById("testVoiceBtn").addEventListener("click", () => {
+    speak("नमस्ते! आप कैसे हैं?", { rate: state.rate });
+  });
+  document.getElementById("resetProgressBtn").addEventListener("click", () => {
+    showModal(
+      "Reset all progress?",
+      "This will clear your streak, minutes, known phrases, and history. This cannot be undone.",
+      "Cancel",
+      "Reset everything",
+      () => {},
+      () => {
+        // Reset progress only; keep the user's settings.
+        const keep = { theme: state.theme, lengthMin: state.lengthMin, difficulty: state.difficulty,
+                       voiceName: state.voiceName, rate: state.rate, register: state.register, mode: state.mode };
+        stopTimer(); session = null;
+        state = Object.assign(structuredClone(defaultSettings), keep);
+        saveState();
+        applyTheme(state.theme);
+        renderHome();
+        showToast("Progress reset", "success");
+      }
+    );
+  });
+}
+
+/* ===============================================================
+   Modal / Toast
+   =============================================================== */
+function showToast(msg, kind = "") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (kind ? " " + kind : "");
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(() => t.classList.remove("show"), 2400);
+}
+let modalHandlers = null;
+function showModal(title, body, cancelLabel, confirmLabel, onCancel, onConfirm, danger = true) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = body;
+  document.getElementById("modalCancel").textContent = cancelLabel;
+  document.getElementById("modalConfirm").textContent = confirmLabel;
+  document.getElementById("modalConfirm").className = danger ? "btn btn-danger" : "btn";
+  document.getElementById("modal").classList.add("show");
+  modalHandlers = { onCancel, onConfirm };
+}
+function bindModal() {
+  document.getElementById("modalCancel").addEventListener("click", () => {
+    document.getElementById("modal").classList.remove("show");
+    if (modalHandlers?.onCancel) modalHandlers.onCancel();
+  });
+  document.getElementById("modalConfirm").addEventListener("click", () => {
+    document.getElementById("modal").classList.remove("show");
+    if (modalHandlers?.onConfirm) modalHandlers.onConfirm();
+  });
+  document.getElementById("modal").addEventListener("click", e => {
+    if (e.target.id === "modal") {
+      document.getElementById("modal").classList.remove("show");
+      if (modalHandlers?.onCancel) modalHandlers.onCancel();
+    }
+  });
+}
+
+/* ===============================================================
+   Confetti
+   =============================================================== */
+function launchConfetti() {
+  const wrap = document.createElement("div"); wrap.className = "confetti";
+  const colors = ["#c2410c","#fbbf24","#16a34a","#2563eb","#9333ea","#0891b2"];
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.background = colors[Math.floor(Math.random()*colors.length)];
+    s.style.animationDelay = (Math.random() * 0.6) + "s";
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    wrap.appendChild(s);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 2400);
+}
+
+/* ===============================================================
+   Search binding
+   =============================================================== */
+function bindPhrases() {
+  const input = document.getElementById("searchInput");
+  let t;
+  input.addEventListener("input", () => {
+    clearTimeout(t);
+    t = setTimeout(renderPhrases, 120);
+  });
+}
+
+/* ===============================================================
+   Init
+   =============================================================== */
+function init() {
+  applyTheme(state.theme);
+  bindTheme();
+  bindNav();
+  bindPractice();
+  bindSettings();
+  bindPhrases();
+  bindModal();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadVoices();
+    else pauseSession(false); // screen locked / tab hidden: stop the clock
+  });
+
+  go("home");
+}
+init();
+</script>
+</body>
+</html>
